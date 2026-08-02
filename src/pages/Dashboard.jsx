@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Home, FilePlus, Settings, LogOut, Bell, Zap, FileText, CheckCircle, Download, Eye } from 'lucide-react';
+import { Home, FilePlus, Settings, LogOut, Bell, Zap, FileText, CheckCircle, Download, Eye, Menu, X } from 'lucide-react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 
@@ -8,6 +8,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Dummy data for recent reports
   const recentReports = [
@@ -38,14 +39,25 @@ const Dashboard = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#1C1C1E] flex font-sans">
+    <div className="min-h-screen bg-[#1C1C1E] flex font-sans relative">
       
+      {/* Mobile Menu Overlay */}
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-20 lg:hidden transition-opacity"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <div className="w-[260px] bg-[#2C2C2E] text-white rounded-r-[2.5rem] py-10 px-6 flex flex-col justify-between fixed h-screen shadow-xl z-20">
+      <div className={`w-[260px] bg-[#2C2C2E] text-white rounded-r-[2.5rem] py-10 px-6 flex flex-col justify-between fixed h-screen shadow-xl z-30 transition-transform duration-300 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         <div>
           {/* Logo Area */}
-          <div className="flex items-center mb-16 px-2">
+          <div className="flex items-center justify-between mb-16 px-2">
             <img src="/logo.png" alt="Log AI Logo" className="h-8 w-auto object-contain brightness-0 invert" />
+            <button className="lg:hidden text-white/50 hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
+              <X size={20} />
+            </button>
           </div>
 
           {/* Nav Links */}
@@ -78,16 +90,24 @@ const Dashboard = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 ml-[260px] p-8 md:p-12 overflow-y-auto h-screen">
+      <div className="flex-1 lg:ml-[260px] p-6 md:p-12 overflow-y-auto h-screen w-full">
         
         {/* Top Bar */}
-        <div className="flex items-center justify-between mb-12">
-          <div>
-            <h1 className="text-3xl font-bold text-white mb-1">Dashboard</h1>
-            <p className="text-white/50 text-sm font-medium">Welcome back, John.</p>
+        <div className="flex items-center justify-between mb-8 md:mb-12">
+          <div className="flex items-center gap-4">
+            <button 
+              className="lg:hidden text-white/70 hover:text-white transition-colors"
+              onClick={() => setIsMobileMenuOpen(true)}
+            >
+              <Menu size={24} />
+            </button>
+            <div>
+              <h1 className="text-2xl md:text-3xl font-bold text-white mb-1">Dashboard</h1>
+              <p className="text-white/50 text-xs md:text-sm font-medium">Welcome back, John.</p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-6 md:gap-8">
             <button className="relative text-white/50 hover:text-white/60 transition-colors">
               <Bell size={24} />
               <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#1C1C1E]"></span>
