@@ -1,0 +1,131 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { CheckSquare, Clock, FileText, FileDown, Layers, FileSignature } from 'lucide-react';
+
+const LandingPage = () => {
+  return (
+    <div className="bg-[#1C1C1E] font-sans text-white flex flex-col">
+      {/* Main Container Wrapper */}
+      <div className="px-4 md:px-6 pb-6 pt-4 flex-1 flex flex-col">
+        {/* The Rounded Container */}
+        <div className="relative bg-[#2C2C2E] rounded-[2.5rem] border border-white/5 shadow-sm flex-1 flex flex-col overflow-hidden min-h-[calc(100vh-6rem)]">
+          
+          {/* Dotted Background restricted to this inner container */}
+          <div 
+            className="absolute inset-0 z-0 opacity-20 pointer-events-none"
+            style={{
+              backgroundImage: 'radial-gradient(#ffffff 1.5px, transparent 1.5px)',
+              backgroundSize: '24px 24px'
+            }}
+          />
+
+          {/* Hero Section */}
+          <main className="relative z-10 w-full max-w-7xl mx-auto px-8 pt-24 pb-40 flex-1 flex flex-col items-center justify-center">
+            <div className="text-center max-w-4xl mx-auto">
+              <h1 className="text-5xl md:text-7xl font-semibold tracking-tight text-white mb-6 leading-tight">
+                SIWES made <br/>
+                <span className="text-white/40">easier.</span>
+              </h1>
+              <p className="text-lg text-white/60 mb-10 max-w-xl mx-auto">
+                Automatically format your rough daily SIWES notes into supervisor-approved technical reports and logbooks.
+              </p>
+              <Link 
+                to="/signup" 
+                className="inline-block px-10 py-5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white font-bold text-sm tracking-[0.2em] uppercase btn-cut transition-all hover:-translate-y-0.5 rounded-none shadow-xl shadow-black/20"
+              >
+                GET STARTED FREE
+              </Link>
+            </div>
+
+            {/* Floating Elements */}
+            
+            {/* Top Left Sticky Note */}
+            <div className="hidden xl:block absolute top-12 left-8 transform -rotate-6 animate-pulse" style={{animationDuration: '5s'}}>
+              <div className="bg-[#fef08a] w-56 h-56 rounded-br-3xl shadow-lg p-6 relative border border-yellow-200">
+                <div className="absolute top-3 left-1/2 w-4 h-4 bg-red-500 rounded-full shadow-md -translate-x-1/2 border border-red-600"></div>
+                <p className="font-handwriting text-white/90 text-lg leading-relaxed mt-4">
+                  Track every work day and make reports easier.
+                </p>
+              </div>
+              <div className="absolute -bottom-6 -right-6 bg-[#1C1C1E] p-4 rounded-2xl shadow-xl transform rotate-12 border border-white/5">
+                <div className="bg-blue-500 p-2 rounded-lg text-white shadow-inner">
+                  <CheckSquare size={28} strokeWidth={3} />
+                </div>
+              </div>
+            </div>
+
+            {/* Top Right Card */}
+            <div className="hidden xl:block absolute top-16 right-10 transform rotate-3">
+              <div className="bg-[#1C1C1E]/80 backdrop-blur-md rounded-2xl shadow-xl p-5 w-64 border border-white">
+                <h3 className="font-semibold text-white/90 mb-3 text-sm">Submission Reminder</h3>
+                <div className="space-y-3">
+                  <div className="bg-[#1C1C1E] p-3 rounded-xl shadow-sm border border-white/5">
+                    <p className="text-sm font-semibold text-white/90">Week 4 Logbook</p>
+                    <p className="text-xs text-white/40 font-medium mb-3">Ready for formatting</p>
+                    <div className="flex items-center justify-center gap-2 text-blue-500 text-xs font-medium bg-blue-50 px-2 py-1.5 rounded w-full">
+                      <Clock size={14} />
+                      <span>Due Friday, 5:00 PM</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="absolute top-8 -left-10 bg-[#1C1C1E] p-4 rounded-2xl shadow-xl transform -rotate-6 border border-white/5">
+                <Clock size={32} className="text-white/90" strokeWidth={2} />
+              </div>
+            </div>
+
+            {/* Bottom Left Card */}
+            <div className="hidden xl:block absolute bottom-16 left-24 transform -rotate-2">
+              <div className="bg-[#1C1C1E]/90 backdrop-blur-md rounded-2xl shadow-xl p-6 w-72 border border-white">
+                <h3 className="font-semibold text-white/90 mb-4 text-sm">Formatting Progress</h3>
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex justify-between text-xs mb-2">
+                      <span className="flex items-center gap-2 font-medium">
+                        <span className="bg-orange-100 text-orange-600 px-1.5 rounded text-[10px] font-bold">AI</span>
+                        Technical Tone
+                      </span>
+                      <span className="font-semibold text-white/50">85%</span>
+                    </div>
+                    <div className="w-full bg-[#2C2C2E] rounded-full h-1.5"><div className="bg-orange-500 h-1.5 rounded-full" style={{width: '85%'}}></div></div>
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-xs mb-2 mt-4">
+                      <span className="flex items-center gap-2 font-medium">
+                        <span className="bg-green-100 text-green-600 px-1.5 rounded text-[10px] font-bold">✓</span>
+                        Grammar Check
+                      </span>
+                      <span className="font-semibold text-white/50">100%</span>
+                    </div>
+                    <div className="w-full bg-[#2C2C2E] rounded-full h-1.5"><div className="bg-green-500 h-1.5 rounded-full" style={{width: '100%'}}></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Right Card */}
+            <div className="hidden xl:block absolute bottom-12 right-32 transform rotate-6">
+              <div className="bg-[#1C1C1E]/90 backdrop-blur-md rounded-2xl shadow-xl p-6 w-64 border border-white">
+                <h3 className="font-semibold text-white/90 mb-4 text-sm">Supported Exports</h3>
+                <div className="flex gap-3 items-center">
+                  <div className="bg-[#1C1C1E] p-3 rounded-2xl shadow-md border border-white/5 flex items-center justify-center transform -rotate-6">
+                    <FileDown size={28} className="text-red-500" strokeWidth={2.5} />
+                  </div>
+                  <div className="bg-[#1C1C1E] p-4 rounded-2xl shadow-lg border border-white/5 flex items-center justify-center transform scale-110 z-10">
+                    <FileSignature size={32} className="text-purple-600" strokeWidth={2.5} />
+                  </div>
+                  <div className="bg-[#1C1C1E] p-3 rounded-2xl shadow-md border border-white/5 flex items-center justify-center transform rotate-6">
+                    <FileText size={28} className="text-blue-600" strokeWidth={2.5} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default LandingPage;
+

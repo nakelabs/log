@@ -1,0 +1,223 @@
+import React from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { CheckCircle2, Check, CheckCircle, ArrowLeft } from 'lucide-react';
+import { PaystackButton } from 'react-paystack';
+
+const CheckIcon = () => (
+  <div className="bg-[#1a1a1a] rounded-full p-0.5 flex-shrink-0">
+    <Check size={12} className="text-white" strokeWidth={3} />
+  </div>
+);
+
+const Pricing = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isFromDashboard = location.state?.fromDashboard;
+
+  const publicKey = "pk_test_placeholder_key_for_log_ai";
+  
+  const handlePaystackSuccessAction = (reference) => {
+    console.log("Sending transaction reference to backend:", reference);
+    alert(`Payment successful! Transaction Reference: ${reference.reference}`);
+  };
+
+  const handlePaystackCloseAction = () => {
+    console.log("Paystack dialog closed by user.");
+  };
+
+  const getPaystackProps = (amountInNaira, text) => ({
+    email: "johnsmith@gmail.com",
+    amount: amountInNaira * 100, // Paystack takes amount in kobo
+    metadata: {
+      name: "John Smith",
+      phone: "08000000000",
+    },
+    publicKey,
+    text,
+    onSuccess: (reference) => handlePaystackSuccessAction(reference),
+    onClose: handlePaystackCloseAction,
+  });
+
+  return (
+    <div className="min-h-screen bg-[#1C1C1E] pt-24 pb-32 px-4 md:px-8 font-sans relative">
+      {isFromDashboard && (
+        <button 
+          onClick={() => navigate(-1)} 
+          className="absolute top-8 left-8 text-white/50 hover:text-white transition-colors flex items-center gap-2 font-medium"
+        >
+          <ArrowLeft size={20} />
+          <span>Back</span>
+        </button>
+      )}
+      <div className="max-w-6xl mx-auto">
+        <h1 className="text-5xl md:text-6xl font-semibold text-center text-white mb-16 tracking-tight">
+          Get started for free
+        </h1>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+          {/* Card 1: Trial Tier */}
+          <div className="flex flex-col">
+            <div className="bg-[#1C1C1E] rounded-[2rem] p-8 shadow-sm border border-white/5 mb-8 min-h-[280px] flex flex-col">
+              <h3 className="text-xl font-medium text-white mb-3">Trial Tier</h3>
+              <p className="text-[15px] text-white/50 mb-6 leading-relaxed flex-1">
+                Start formatting your SIWES notes immediately. Perfect for trying out the platform.
+              </p>
+              <div className="text-4xl font-semibold text-white mb-8 tracking-tight">Free Plan</div>
+              <Link to="/signup" className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors flex items-center justify-center gap-2">
+                Get Started
+              </Link>
+            </div>
+
+            <div className="px-2">
+              <p className="text-xs font-bold text-white/40 uppercase tracking-widest mb-6">GET STARTED WITH</p>
+              <ul className="space-y-4">
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight">2 Free Weekly Logbook generations</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight">Access to standard text output</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight text-white/40 line-through">Split-Screen layout locked</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight text-white/40 line-through">Previewer locked</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Card 2: Monthly Pass */}
+          <div className="flex flex-col">
+            <div className="bg-[#1C1C1E] rounded-[2rem] p-8 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] border border-white/5 mb-8 min-h-[280px] flex flex-col relative">
+              <h3 className="text-xl font-medium text-white mb-3">Monthly Pass</h3>
+              <p className="text-[15px] text-white/50 mb-6 leading-relaxed flex-1">
+                Full access to the core logbook automation workspace, valid for 30 days.
+              </p>
+              <div className="flex items-end gap-1 mb-8">
+                <span className="text-4xl font-semibold text-white tracking-tight">₦3,000</span>
+                <span className="text-white/50 font-medium mb-1">/Month</span>
+              </div>
+              {isFromDashboard ? (
+                <PaystackButton
+                  {...getPaystackProps(3000, "Get Monthly Pass")}
+                  className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors shadow-lg shadow-black/10 flex items-center justify-center"
+                />
+              ) : (
+                <Link to="/signup" className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors shadow-lg shadow-black/10 flex items-center justify-center">
+                  Get Monthly Pass
+                </Link>
+              )}
+            </div>
+
+            <div className="px-2">
+              <p className="text-xs font-bold text-white/40 uppercase tracking-widest mb-6">EVERYTHING IN TRIAL PLUS</p>
+              <ul className="space-y-4">
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight">Unlimited weekly log generations</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight">Pre-set vocabulary engines</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight">Split-screen workspace access</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight">Live logbook page previews</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight">PDF & Word Document Exports</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Card 3: 2-Month Bundle */}
+          <div className="flex flex-col">
+            <div className="bg-[#1C1C1E] rounded-[2rem] p-8 shadow-sm border border-white/5 mb-8 min-h-[280px] flex flex-col">
+              <h3 className="text-xl font-medium text-white mb-3">Optimization Bundle</h3>
+              <p className="text-[15px] text-white/50 mb-6 leading-relaxed flex-1">
+                60 days of complete unlimited workspace access for your entire SIWES duration.
+              </p>
+              <div className="flex items-end gap-1 mb-8">
+                <span className="text-4xl font-semibold text-white tracking-tight">₦5,000</span>
+                <span className="text-white/50 font-medium mb-1">/60 Days</span>
+              </div>
+              {isFromDashboard ? (
+                <PaystackButton
+                  {...getPaystackProps(5000, "Get Bundle")}
+                  className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors flex items-center justify-center"
+                />
+              ) : (
+                <Link to="/signup" className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors flex items-center justify-center">
+                  Get Bundle
+                </Link>
+              )}
+            </div>
+
+            <div className="px-2">
+              <p className="text-xs font-bold text-white/40 uppercase tracking-widest mb-6">EVERYTHING IN MONTHLY PLUS</p>
+              <ul className="space-y-4">
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight">Full 60-day SIWES cycle access</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight">Save ₦1,000 compared to monthly</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight">Priority AI processing speed</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckIcon />
+                  <span className="text-[15px] text-gray-700 font-medium leading-tight">Dedicated email support</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Add-ons Section */}
+        <div className="mt-32 max-w-4xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-semibold text-white mb-4 tracking-tight">End-Of-Program Add-ons</h2>
+            <p className="text-white/50 text-lg">One-time standalone purchases available at the end of your SIWES cycle.</p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-[#1C1C1E] rounded-3xl p-8 border border-white/10 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow cursor-pointer">
+              <div>
+                <h4 className="text-lg font-semibold text-white mb-1">Technical Report Generator</h4>
+                <p className="text-sm text-white/50 max-w-[250px]">Compiles all weekly logs into a standard 5-chapter Word document.</p>
+              </div>
+              <div className="text-2xl font-semibold text-white">₦2,000</div>
+            </div>
+
+            <div className="bg-[#1C1C1E] rounded-3xl p-8 border border-white/10 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow cursor-pointer">
+              <div>
+                <h4 className="text-lg font-semibold text-white mb-1">Defense Slide Deck Engine</h4>
+                <p className="text-sm text-white/50 max-w-[250px]">Automatically generates your summary PowerPoint presentation.</p>
+              </div>
+              <div className="text-2xl font-semibold text-white">₦1,500</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+};
+
+export default Pricing;
+

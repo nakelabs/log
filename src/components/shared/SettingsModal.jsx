@@ -1,0 +1,228 @@
+import React, { useState, useEffect } from 'react';
+import { X, Settings as SettingsIcon, User, Shield, CreditCard, Box, Clock, Code, BookOpen, Link as LinkIcon, Puzzle, RotateCcw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+
+const SettingsModal = ({ isOpen, onClose }) => {
+  const [activeTab, setActiveTab] = useState('general');
+  const navigate = useNavigate();
+
+  // Close on escape key
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) document.addEventListener('keydown', handleEsc);
+    return () => document.removeEventListener('keydown', handleEsc);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center">
+      {/* Overlay */}
+      <div 
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      
+      {/* Modal Body */}
+      <div className="relative w-full max-w-[900px] h-[75vh] min-h-[600px] bg-[#1C1C1E] rounded-3xl shadow-2xl flex overflow-hidden border border-white/10 animate-in zoom-in-95 duration-200">
+        
+        {/* Close Button */}
+        <button 
+          onClick={onClose}
+          className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors z-50 p-2"
+        >
+          <X size={20} />
+        </button>
+
+        {/* Left Sidebar */}
+        <div className="w-[240px] bg-[#2C2C2E]/50 border-r border-white/5 flex flex-col py-6">
+          <div className="px-6 mb-6">
+            <div className="relative">
+              <input 
+                type="text" 
+                placeholder="Search" 
+                className="w-full bg-[#1C1C1E] border border-white/10 rounded-xl px-9 py-2 text-sm text-white focus:outline-none focus:border-white/20"
+              />
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </span>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-3 space-y-1 custom-scrollbar">
+            <div className="px-3 mb-2">
+              <span className="text-[11px] font-semibold text-white/40 uppercase tracking-wider">Settings</span>
+            </div>
+            
+            <button 
+              onClick={() => setActiveTab('general')}
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${activeTab === 'general' ? 'bg-white/10 text-white font-medium' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
+            >
+              <SettingsIcon size={16} /> General
+            </button>
+            <button 
+              onClick={() => setActiveTab('account')}
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${activeTab === 'account' ? 'bg-white/10 text-white font-medium' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
+            >
+              <User size={16} /> Account
+            </button>
+            <button 
+              onClick={() => setActiveTab('privacy')}
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${activeTab === 'privacy' ? 'bg-white/10 text-white font-medium' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
+            >
+              <Shield size={16} /> Privacy
+            </button>
+
+
+          </div>
+        </div>
+
+        {/* Right Content Area */}
+        <div className="flex-1 bg-[#1C1C1E] overflow-y-auto">
+          <div className="p-10 max-w-[600px]">
+            
+            {/* General / Profile Tab */}
+            {activeTab === 'general' && (
+              <div className="space-y-8 animate-in fade-in">
+                <h2 className="text-xl font-semibold text-white">Profile</h2>
+                
+                <div className="flex items-center justify-between py-4 border-b border-white/10">
+                  <span className="text-sm font-medium text-white/80">Avatar</span>
+                  <div className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center font-bold text-lg">
+                    J
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-sm font-medium text-white/80 mb-2">Full name</label>
+                    <input 
+                      type="text" 
+                      value="John Smith" 
+                      readOnly 
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-white/80 mb-2">Email address</label>
+                    <input 
+                      type="text" 
+                      value="johnsmith@gmail.com" 
+                      readOnly 
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-white/80 mb-2">Institution</label>
+                    <input 
+                      type="text" 
+                      value="University of Lagos" 
+                      readOnly 
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-white/80 mb-2">Matric Number</label>
+                    <input 
+                      type="text" 
+                      value="19/ENG04/000" 
+                      readOnly 
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-white/80 mb-2">Current Tier</label>
+                    <div className="w-full flex items-center justify-between bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                        <span className="text-sm text-white font-medium">Trial Tier</span>
+                      </div>
+                      <button 
+                        onClick={() => { onClose(); navigate('/pricing', { state: { fromDashboard: true } }); }}
+                        className="text-xs text-[#5D5FEF] font-semibold hover:text-white transition-colors"
+                      >
+                        Upgrade
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-8">
+                  <h2 className="text-xl font-semibold text-white mb-4">Preferences</h2>
+                  <div className="bg-[#2C2C2E] border border-white/10 rounded-2xl p-6 opacity-60">
+                    <p className="text-sm text-white/70 mb-2">Global Instructions</p>
+                    <p className="text-xs text-white/40">AI will keep these in mind across all your logs within SIWES guidelines.</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Account Tab */}
+            {activeTab === 'account' && (
+              <div className="animate-in fade-in">
+                <h2 className="text-xl font-semibold text-white mb-6">Account</h2>
+                
+                <div className="flex flex-col">
+                  {/* Row 1: Log out */}
+                  <div className="flex items-center justify-between py-5 border-b border-white/10">
+                    <span className="text-sm font-medium text-white/90">Log out of all devices</span>
+                    <button 
+                      onClick={() => { onClose(); navigate('/'); }}
+                      className="px-4 py-1.5 bg-[#2C2C2E] hover:bg-[#3C3C3E] text-white text-sm font-medium rounded-lg transition-colors border border-white/10"
+                    >
+                      Log out
+                    </button>
+                  </div>
+
+                  {/* Row 2: Delete account */}
+                  <div className="flex items-center justify-between py-5 border-b border-white/10">
+                    <span className="text-sm font-medium text-white/90">Delete your account</span>
+                    <button className="px-4 py-1.5 bg-white hover:bg-gray-100 text-black text-sm font-medium rounded-lg transition-colors">
+                      Delete account
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            )}
+
+            {/* Privacy Tab */}
+            {activeTab === 'privacy' && (
+              <div className="space-y-8 animate-in fade-in">
+                <h2 className="text-xl font-semibold text-white mb-6">Privacy Policy</h2>
+                
+                <div className="prose prose-sm prose-invert max-w-none">
+                  <p className="text-white/70 leading-relaxed">
+                    Log AI takes your privacy seriously. Your logbook entries are securely stored and strictly used to generate your SIWES documents. We do not sell your personal academic data to third parties.
+                  </p>
+                  <ul className="space-y-3 mt-6">
+                    <li>
+                      <a href="#" className="text-[#5D5FEF] hover:underline flex items-center gap-2">
+                        Terms of Service <LinkIcon size={12} />
+                      </a>
+                    </li>
+                    <li>
+                      <a href="#" className="text-[#5D5FEF] hover:underline flex items-center gap-2">
+                        Privacy Policy <LinkIcon size={12} />
+                      </a>
+                    </li>
+                    <li>
+                      <a href="#" className="text-[#5D5FEF] hover:underline flex items-center gap-2">
+                        Data Processing Agreement <LinkIcon size={12} />
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SettingsModal;

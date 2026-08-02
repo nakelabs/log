@@ -1,0 +1,209 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Home, FilePlus, Settings, LogOut, Bell, Zap, FileText, CheckCircle, Download, Eye } from 'lucide-react';
+import ProfileDropdown from '../components/shared/ProfileDropdown';
+import SettingsModal from '../components/shared/SettingsModal';
+
+const Dashboard = () => {
+  const navigate = useNavigate();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  // Dummy data for recent reports
+  const recentReports = [
+    {
+      id: 1,
+      week: 'Week 1',
+      title: 'Introduction to SIWES and Company Orientation',
+      status: 'Completed',
+      date: 'Aug 12',
+      time: '14:30'
+    },
+    {
+      id: 2,
+      week: 'Week 2',
+      title: 'Software Development Lifecycle Basics',
+      status: 'Draft',
+      date: 'Aug 19',
+      time: '09:15'
+    },
+    {
+      id: 3,
+      week: 'Week 3',
+      title: 'Frontend Component Architecture',
+      status: 'Pending',
+      date: 'Aug 26',
+      time: '11:00'
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#1C1C1E] flex font-sans">
+      
+      {/* Sidebar */}
+      <div className="w-[260px] bg-[#2C2C2E] text-white rounded-r-[2.5rem] py-10 px-6 flex flex-col justify-between fixed h-screen shadow-xl z-20">
+        <div>
+          {/* Logo Area */}
+          <div className="flex items-center mb-16 px-2">
+            <img src="/logo.png" alt="Log AI Logo" className="h-8 w-auto object-contain brightness-0 invert" />
+          </div>
+
+          {/* Nav Links */}
+          <nav className="space-y-4">
+            <Link to="/dashboard" className="flex items-center gap-4 px-4 py-3.5 bg-white/20 rounded-2xl font-medium transition-colors">
+              <Home size={20} />
+              Dashboard
+            </Link>
+            <button onClick={() => navigate('/workspace/new')} className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
+              <FilePlus size={20} />
+              Create New Log
+            </button>
+          </nav>
+        </div>
+
+        {/* Bottom Links */}
+        <div className="space-y-4">
+          <button 
+            onClick={() => setIsSettingsOpen(true)}
+            className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white"
+          >
+            <Settings size={20} />
+            Settings
+          </button>
+          <button onClick={() => navigate('/')} className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
+            <LogOut size={20} />
+            Logout
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="flex-1 ml-[260px] p-8 md:p-12 overflow-y-auto h-screen">
+        
+        {/* Top Bar */}
+        <div className="flex items-center justify-between mb-12">
+          <div>
+            <h1 className="text-3xl font-bold text-white mb-1">Dashboard</h1>
+            <p className="text-white/50 text-sm font-medium">Welcome back, John.</p>
+          </div>
+
+          <div className="flex items-center gap-8">
+            <button className="relative text-white/50 hover:text-white/60 transition-colors">
+              <Bell size={24} />
+              <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#1C1C1E]"></span>
+            </button>
+            <div className="relative">
+              <button 
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                className="flex items-center gap-3 hover:bg-white/5 p-1 pr-3 rounded-full transition-colors cursor-pointer"
+              >
+                <div className="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center font-bold text-lg border-2 border-white/20 shadow-sm">
+                  J
+                </div>
+                <div className="hidden md:block text-left">
+                  <p className="text-sm font-bold text-white leading-tight">John Smith</p>
+                  <p className="text-xs text-white/50 font-medium mt-0.5">johnsmith@gmail.com</p>
+                </div>
+              </button>
+              
+              <ProfileDropdown 
+                isOpen={isDropdownOpen}
+                onClose={() => setIsDropdownOpen(false)}
+                onOpenSettings={() => setIsSettingsOpen(true)}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Metrics/Credit Banner */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          {/* Card 1 */}
+          <div className="bg-[#2C2C2E] rounded-[2rem] p-8 shadow-sm border border-white/5 flex flex-col justify-between hover:bg-[#333335] transition-colors">
+            <div className="mb-8">
+              <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Active Plan</span>
+            </div>
+            <div>
+              <h3 className="text-3xl font-bold text-white mb-1">Trial Tier</h3>
+              <p className="text-xs text-green-400 font-medium">Free forever</p>
+            </div>
+          </div>
+
+          {/* Card 2 */}
+          <div className="bg-[#2C2C2E] rounded-[2rem] p-8 shadow-sm border border-white/5 flex flex-col justify-between hover:bg-[#333335] transition-colors">
+            <div className="mb-8">
+              <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Logs Available</span>
+            </div>
+            <div>
+              <h3 className="text-3xl font-bold text-white mb-1">2 / 2</h3>
+              <p className="text-xs text-white/50 font-medium">Refreshes next Monday</p>
+            </div>
+          </div>
+
+          {/* Card 3 */}
+          <div className="bg-[#2C2C2E] rounded-[2rem] p-8 shadow-sm border border-white/5 flex flex-col justify-between hover:bg-[#333335] transition-colors">
+            <div className="mb-8">
+              <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Total Generated</span>
+            </div>
+            <div>
+              <h3 className="text-3xl font-bold text-white mb-1">0</h3>
+              <p className="text-xs text-white/50 font-medium">Ready to start</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Recent Reports List */}
+        <div className="bg-[#2C2C2E] rounded-[2rem] p-8 md:p-10 shadow-sm border border-white/5">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-xl font-bold text-white">Recent Reports</h2>
+            <button className="text-sm font-semibold text-white/50 hover:text-white transition-colors">View All</button>
+          </div>
+
+          <div className="space-y-3">
+            {recentReports.map((report) => (
+              <div key={report.id} className="flex flex-col md:flex-row items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-colors border border-transparent hover:border-white/5 gap-4 md:gap-0 cursor-pointer group">
+                
+                <div className="flex items-center gap-5 w-full md:w-1/3">
+                  <div className="w-12 h-12 rounded-full bg-white/5 group-hover:bg-white/10 flex items-center justify-center text-gray-300 font-bold shrink-0 transition-colors">
+                    W{report.id}
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-white">{report.week}</h4>
+                    <p className="text-xs text-white/50 font-medium truncate max-w-[200px] mt-0.5">{report.title}</p>
+                  </div>
+                </div>
+
+                <div className="w-full md:w-1/4 flex items-center justify-start md:justify-center">
+                  <span className="px-3 py-1 text-[11px] font-bold rounded-full uppercase tracking-wider text-white/50 bg-white/10">
+                    {report.status}
+                  </span>
+                </div>
+
+                <div className="w-full md:w-1/4 flex items-center justify-start md:justify-end gap-2 text-xs text-white/50 font-medium">
+                  {report.date} &nbsp;•&nbsp; {report.time}
+                </div>
+
+                <div className="w-full md:w-auto flex items-center justify-start md:justify-end gap-2 shrink-0">
+                  <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View">
+                    <Eye size={18} />
+                  </button>
+                  <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="Download">
+                    <Download size={18} />
+                  </button>
+                </div>
+                
+              </div>
+            ))}
+          </div>
+        </div>
+
+      </div>
+
+      <SettingsModal 
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+      />
+    </div>
+  );
+};
+
+export default Dashboard;

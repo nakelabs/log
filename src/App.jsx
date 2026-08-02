@@ -1,0 +1,32 @@
+import React from 'react'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import Header from './components/shared/Header'
+import LandingPage from './pages/LandingPage'
+import HowItWorks from './pages/HowItWorks'
+import Features from './pages/Features'
+import Pricing from './pages/Pricing'
+import Auth from './pages/Auth'
+import Dashboard from './pages/Dashboard'
+import Workspace from './pages/Workspace'
+
+function App() {
+  return (
+    <Router>
+      <div className="min-h-screen bg-white flex flex-col">
+        <Header />
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/features" element={<Features />} />
+          <Route path="/pricing" element={<Pricing />} />
+          <Route path="/signin" element={<Auth initialMode="signin" />} />
+          <Route path="/signup" element={<Auth initialMode="signup" />} />
+          <Route path="/dashboard/*" element={<Dashboard />} />
+          <Route path="/workspace/:week_id" element={<Workspace />} />
+        </Routes>
+      </div>
+    </Router>
+  )
+}
+
+export default App

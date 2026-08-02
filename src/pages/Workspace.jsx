@@ -1,0 +1,356 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Play, Download, Sparkles, Send, FileText, Briefcase, CheckCircle } from 'lucide-react';
+
+const Workspace = () => {
+  const { week_id } = useParams();
+  const navigate = useNavigate();
+  
+  // App State
+  const [workspaceMode, setWorkspaceMode] = useState('initial'); // 'initial' | 'split'
+  const [field, setField] = useState('Software Engineering');
+  const [roughNotes, setRoughNotes] = useState('');
+  const [selectedWeek, setSelectedWeek] = useState(week_id === 'new' ? '1' : (week_id || '1'));
+  
+  // Right Pane State
+  const [isCompiled, setIsCompiled] = useState(false);
+  const [isCompiling, setIsCompiling] = useState(false);
+  const [chatMessage, setChatMessage] = useState('');
+  const [showRightPane, setShowRightPane] = useState(false);
+  const [isChatExpanded, setIsChatExpanded] = useState(false);
+
+  const handleInitialCompile = () => {
+    if (!roughNotes.trim()) return;
+    
+    // Transition to split mode
+    setWorkspaceMode('split');
+    setIsCompiling(true);
+    
+    // Delay to simulate AI generation animation
+    setTimeout(() => {
+      setShowRightPane(true);
+      setTimeout(() => {
+        setIsCompiled(true);
+        setIsCompiling(false);
+      }, 800);
+    }, 100);
+  };
+
+  const handleRecompile = () => {
+    if (!roughNotes.trim()) return;
+    setIsCompiled(false);
+    setIsCompiling(true);
+    
+    setTimeout(() => {
+      setIsCompiled(true);
+      setIsCompiling(false);
+    }, 1500);
+  };
+
+  // --- PHASE 1: INITIAL PROMPT SCREEN (Gemini Style) ---
+  if (workspaceMode === 'initial') {
+    return (
+      <div className="min-h-screen bg-[#1C1C1E] flex font-sans animate-in fade-in duration-500 relative overflow-hidden">
+        
+
+
+
+        {/* Minimal Left Sidebar */}
+        <div className="w-[70px] h-full flex flex-col items-center py-6 shrink-0 z-10 border-r border-white/5">
+           {/* Top Logo */}
+           <div className="mb-12 flex items-center justify-center">
+             <img src="/logo.png" alt="Log AI Logo" className="w-8 h-8 object-contain brightness-0 invert" />
+           </div>
+           
+           {/* Nav Icons */}
+           <div className="flex flex-col gap-8 text-white/50">
+              <button onClick={() => navigate('/dashboard')} className="hover:text-white transition-colors" title="Back to Dashboard"><ArrowLeft size={20} /></button>
+              <button className="hover:text-white transition-colors" title="Logs"><FileText size={20} /></button>
+           </div>
+        </div>
+
+        {/* Center Content */}
+        <div className="flex-1 flex flex-col items-center justify-center p-6 z-10">
+            
+            {/* Week Selector Pill */}
+            <div className="mb-6 bg-[#1A1A1E] focus-within:bg-[#202024] transition-colors border border-white/5 focus-within:border-white/20 rounded-full px-5 py-2 flex items-center gap-2 cursor-text shadow-lg">
+              <span className="text-sm font-medium text-white/50">Week</span>
+              <input 
+                type="text"
+                value={selectedWeek}
+                onChange={(e) => setSelectedWeek(e.target.value)}
+                className="bg-transparent text-sm font-bold text-gray-100 focus:outline-none w-8 text-center"
+                placeholder="1"
+              />
+            </div>
+
+            <h1 className="text-3xl md:text-4xl font-medium text-gray-100 mb-8 tracking-wide text-center">
+              Where should we start?
+            </h1>
+
+            {/* The Tall Rounded Input Box */}
+            <div className="w-full max-w-3xl bg-[#2C2C2E] rounded-[20px] shadow-2xl border border-white/5 flex flex-col transition-all focus-within:border-white/10">
+              
+              {/* Text Area */}
+              <textarea
+                value={roughNotes}
+                onChange={(e) => setRoughNotes(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleInitialCompile(); }}
+                placeholder="Paste your rough notes for the week..."
+                className="w-full h-[140px] bg-transparent text-gray-200 text-base placeholder:text-white/50 focus:outline-none px-5 pt-5 pb-3 resize-none leading-relaxed"
+              />
+              
+              {/* Bottom Bar */}
+              <div className="border-t border-white/5 px-4 py-3 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/50 cursor-pointer transition-colors">
+                    <span className="text-lg font-light leading-none mb-0.5">+</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <select 
+                    value={field}
+                    onChange={(e) => setField(e.target.value)}
+                    className="bg-transparent text-sm font-semibold text-white/50 focus:outline-none cursor-pointer hover:text-white transition-colors appearance-none"
+                  >
+                    <option value="Software Engineering" className="text-black">Software</option>
+                    <option value="Computer Science" className="text-black">Comp Sci</option>
+                    <option value="Information Technology" className="text-black">IT</option>
+                    <option value="Electrical Engineering" className="text-black">Electrical</option>
+                  </select>
+                  <button 
+                    onClick={handleInitialCompile}
+                    disabled={!roughNotes.trim()}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all shrink-0 ${
+                      roughNotes.trim() 
+                        ? 'bg-white text-black hover:bg-gray-200 shadow-[0_0_12px_rgba(255,255,255,0.25)]' 
+                        : 'bg-white/5 text-white/60 cursor-not-allowed'
+                    }`}
+                  >
+                    <Send size={14} className={roughNotes.trim() ? "ml-0.5" : ""} />
+                  </button>
+                </div>
+              </div>
+
+            </div>
+            
+            <p className="text-white/50 text-xs mt-6 text-center font-medium">
+              Log AI will automatically format your notes into standard SIWES chapters.
+            </p>
+
+        </div>
+      </div>
+    );
+  }
+
+  // --- PHASE 2: SPLIT SCREEN WORKSPACE ---
+  return (
+    <div className="h-screen w-full flex bg-[#1C1C1E] font-sans overflow-hidden animate-in fade-in duration-500">
+      
+      {/* LEFT PANE: INPUT ENGINE (Now single field) */}
+      <div className="w-full md:w-[450px] lg:w-[500px] bg-[#2C2C2E] border-r border-white/5 flex flex-col h-full z-10 shrink-0 shadow-xl relative">
+        
+        {/* Header */}
+        <div className="p-6 border-b border-white/5 flex items-center justify-between shrink-0 bg-[#2C2C2E]">
+          <div className="flex items-center gap-4">
+            <Link to="/dashboard" className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors text-gray-300">
+              <ArrowLeft size={18} />
+            </Link>
+            <div>
+              <h1 className="text-lg font-black text-white tracking-tight">Week {selectedWeek}</h1>
+              <p className="text-xs font-bold text-white/50 uppercase tracking-widest mt-0.5">Rough Notes</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Scrollable Input Area */}
+        <div className="flex-1 overflow-y-auto p-6 flex flex-col">
+          
+          <div className="flex items-center gap-3 mb-6 bg-white/5 p-3 rounded-2xl border border-white/5">
+            <Briefcase size={16} className="text-white/50 ml-2" />
+            <select 
+              value={field}
+              onChange={(e) => setField(e.target.value)}
+              className="bg-transparent flex-1 text-sm font-bold text-gray-300 focus:outline-none cursor-pointer hover:text-white appearance-none"
+            >
+              <option value="Software Engineering">Software Engineering</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Computer Engineering">Computer Engineering</option>
+              <option value="Electrical Engineering">Electrical Engineering</option>
+            </select>
+          </div>
+
+          <div className="flex-1 flex flex-col relative group">
+            <textarea
+              value={roughNotes}
+              onChange={(e) => setRoughNotes(e.target.value)}
+              placeholder="Dump all your rough notes here..."
+            className="w-full flex-1 bg-[#2C2C2E] border border-white/10 group-hover:border-white/20 text-gray-200 text-base rounded-3xl p-6 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all resize-none placeholder:text-white/60 leading-relaxed"
+            />
+          </div>
+          
+        </div>
+
+        {/* Footer / Compile Button */}
+        <div className="p-6 border-t border-white/5 bg-[#2C2C2E] shrink-0">
+          <button 
+            onClick={handleRecompile}
+            disabled={isCompiling}
+            className="w-full py-4 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+          >
+            {isCompiling ? (
+              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+            ) : (
+              <>
+                <Sparkles size={16} className="text-[#5D5FEF]" />
+                Regenerate Logbook
+              </>
+            )}
+          </button>
+        </div>
+
+      </div>
+
+      {/* RIGHT PANE: CANVAS & PREVIEW */}
+      <div className={`flex-1 flex flex-col h-full bg-[#1C1C1E] relative hidden md:flex transition-opacity duration-700 ${showRightPane ? 'opacity-100' : 'opacity-0'}`}>
+        
+        {/* Canvas Toolbar */}
+        <div className="h-20 border-b border-white/5 bg-[#2C2C2E]/80 backdrop-blur-md px-10 flex items-center justify-between shrink-0 w-full z-10">
+          <div className="flex items-center gap-3 text-sm font-bold text-gray-200">
+            <div className="w-8 h-8 rounded-lg bg-green-900/50 text-green-400 flex items-center justify-center">
+              <CheckCircle size={16} />
+            </div>
+            <span>Generation Complete</span>
+          </div>
+          <button 
+            className={`px-6 py-3 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${isCompiled ? 'bg-[#2C2C2E] text-white hover:bg-[#3a3a3c]' : 'bg-gray-800 text-white/50 cursor-not-allowed'}`}
+            disabled={!isCompiled}
+          >
+            <Download size={16} />
+            Download PDF
+          </button>
+        </div>
+
+        {/* Canvas Area (The Document) */}
+        <div className="flex-1 overflow-hidden p-8 lg:px-12 lg:pt-8 flex justify-center relative">
+          
+          {isCompiling ? (
+             <div className="absolute inset-0 flex flex-col items-center justify-center z-20 bg-[#1C1C1E]/90 backdrop-blur-sm animate-in fade-in duration-300">
+               <div className="w-16 h-16 bg-[#1A1A1E] rounded-full shadow-lg flex items-center justify-center mb-6">
+                 <div className="w-8 h-8 border-4 border-[#5D5FEF]/30 border-t-[#5D5FEF] rounded-full animate-spin"></div>
+               </div>
+               <h3 className="text-xl font-bold text-white mb-2">AI is structuring your week</h3>
+               <p className="text-white/50 font-medium">Applying technical terminology for {field}...</p>
+             </div>
+          ) : null}
+
+          <div className={`w-full max-w-[900px] h-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-y-auto transition-all duration-700 ease-in-out relative flex flex-col ${isCompiled && !isCompiling ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-12 scale-95'}`}>
+            
+            {/* Binder Rings decoration */}
+            <div className="absolute left-6 top-16 bottom-16 flex flex-col justify-between py-10 opacity-20">
+              {[...Array(8)].map((_, i) => (
+                <div key={i} className="w-4 h-4 rounded-full border-2 border-gray-400"></div>
+              ))}
+            </div>
+
+            <div className="pl-12 p-12 md:p-16 lg:p-20 prose prose-sm md:prose-base max-w-none text-gray-800 flex-1">
+              <div className="border-b-4 border-black pb-6 mb-12 flex justify-between items-end">
+                <div>
+                  <p className="text-sm font-bold text-gray-500 uppercase tracking-widest mb-2">Student Industrial Work Experience Scheme</p>
+                  <h2 className="text-4xl font-black uppercase tracking-tight m-0">Week {selectedWeek} Summary</h2>
+                </div>
+                <span className="text-sm font-black text-white bg-black px-4 py-1.5 rounded-full uppercase tracking-widest">{field}</span>
+              </div>
+              
+              <div className="space-y-12">
+                <div>
+                  <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Monday
+                  </h3>
+                  <p className="leading-relaxed text-gray-700 text-lg">
+                    Conducted initial system analysis and environment setup for the primary application stack. Configured local development servers, resolved dependency conflicts in the Node.js environment, and verified database connection strings.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Tuesday
+                  </h3>
+                  <p className="leading-relaxed text-gray-700 text-lg">
+                    Implemented the authentication middleware using JSON Web Tokens (JWT). Refactored existing routing logic to enforce secure private endpoints and updated the user schema to support password hashing via bcrypt.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Wednesday
+                  </h3>
+                  <p className="leading-relaxed text-gray-700 text-lg">
+                    Initiated frontend component architecture mapping. Designed reusable React components for the data visualization dashboard, ensuring responsive constraints and accessibility (a11y) standards were met across breakpoints.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Thursday
+                  </h3>
+                  <p className="leading-relaxed text-gray-700 text-lg">
+                    Integrated third-party RESTful APIs for real-time data fetching. Addressed Cross-Origin Resource Sharing (CORS) policies and optimized asynchronous request handling using async/await and Axios interceptors.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Friday
+                  </h3>
+                  <p className="leading-relaxed text-gray-700 text-lg">
+                    Executed comprehensive unit testing on the week's core modules using Jest. Documented API endpoints via Postman and pushed finalized code blocks to the staging repository for code review and continuous integration (CI) pipelines.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+
+        </div>
+
+        {/* AI Tone Chat Bar */}
+        <div className="absolute bottom-8 left-0 right-0 flex justify-center pointer-events-none z-30">
+          <div 
+            className={`bg-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-100 pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] flex items-center overflow-hidden
+            ${isCompiled && !isCompiling ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}
+            ${isChatExpanded ? 'w-[90%] max-w-[700px] h-16 rounded-3xl px-2' : 'w-14 h-14 rounded-full cursor-pointer hover:shadow-xl hover:-translate-y-1 px-0 justify-center'}
+            `}
+            onClick={() => { if (!isChatExpanded) setIsChatExpanded(true); }}
+            title={!isChatExpanded ? "Adjust Tone with AI" : ""}
+          >
+            <div className={`shrink-0 flex items-center justify-center transition-all duration-500 ${isChatExpanded ? 'w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-100/50' : 'w-14 h-14 text-[#5D5FEF]'}`}>
+              <Sparkles size={isChatExpanded ? 22 : 24} className={isChatExpanded ? "text-[#5D5FEF]" : ""} />
+            </div>
+            
+            <div className={`flex-1 flex items-center gap-3 transition-all duration-500 ${isChatExpanded ? 'opacity-100 ml-3' : 'opacity-0 w-0 hidden'}`}>
+              <input 
+                type="text" 
+                value={chatMessage}
+                onChange={(e) => setChatMessage(e.target.value)}
+                placeholder="Tell AI to adjust tone (e.g., 'Make it sound more advanced')"
+                className="flex-1 bg-transparent border-none focus:outline-none text-base font-medium text-gray-900 placeholder:text-gray-400 w-full"
+                disabled={!isCompiled || isCompiling || !isChatExpanded}
+                autoFocus={isChatExpanded}
+                onBlur={() => { if (!chatMessage.trim()) setIsChatExpanded(false); }}
+                onKeyDown={(e) => { if (e.key === 'Escape') setIsChatExpanded(false); }}
+              />
+              <button 
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shrink-0 ${chatMessage.trim() ? 'bg-black text-white hover:bg-gray-800 shadow-md' : 'bg-gray-100 text-white/50'}`}
+                disabled={!chatMessage.trim() || !isCompiled || isCompiling}
+              >
+                <Send size={18} className={chatMessage.trim() ? "ml-0.5" : ""} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  );
+};
+
+export default Workspace;

@@ -1,0 +1,81 @@
+import React, { useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Settings, Globe, HelpCircle, ArrowUpCircle, DownloadCloud, Info, LogOut } from 'lucide-react';
+
+const ProfileDropdown = ({ isOpen, onClose, onOpenSettings }) => {
+  const dropdownRef = useRef(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        onClose();
+      }
+    };
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div 
+      ref={dropdownRef}
+      className="absolute top-14 right-0 w-72 bg-[#2C2C2E] border border-white/10 rounded-2xl shadow-2xl py-2 z-50 animate-in slide-in-from-top-2 fade-in duration-200"
+    >
+      <div className="px-4 py-3 border-b border-white/5 mb-1 text-white/50 text-sm font-medium">
+        johnsmith@gmail.com
+      </div>
+      
+      <div className="px-2">
+        <button 
+          onClick={() => { onClose(); onOpenSettings(); }}
+          className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <Settings size={18} className="text-white/70" />
+            <span className="font-medium text-sm">Settings</span>
+          </div>
+          <span className="text-white/30 text-xs">Ctrl+⇧+,</span>
+        </button>
+        
+        <button className="w-full flex items-center gap-3 px-3 py-2.5 bg-white/10 hover:bg-white/15 rounded-xl text-white transition-colors mb-2">
+          <HelpCircle size={18} className="text-white/70" />
+          <span className="font-medium text-sm">Get help</span>
+        </button>
+        
+        <div className="h-px bg-white/5 my-1 mx-2"></div>
+
+        <button 
+          onClick={() => { onClose(); navigate('/pricing', { state: { fromDashboard: true } }); }}
+          className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors mt-2"
+        >
+          <ArrowUpCircle size={18} className="text-white/70" />
+          <span className="font-medium text-sm">Upgrade plan</span>
+        </button>
+
+        <button className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors">
+          <div className="flex items-center gap-3">
+            <Info size={18} className="text-white/70" />
+            <span className="font-medium text-sm">Learn more</span>
+          </div>
+          <span className="text-white/30">&rsaquo;</span>
+        </button>
+
+        <div className="h-px bg-white/5 my-1 mx-2"></div>
+
+        <button 
+          onClick={() => { onClose(); navigate('/'); }}
+          className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors mt-2"
+        >
+          <LogOut size={18} className="text-white/70" />
+          <span className="font-medium text-sm">Log out</span>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default ProfileDropdown;
