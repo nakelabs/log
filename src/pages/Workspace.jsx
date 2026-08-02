@@ -56,7 +56,7 @@ const Workspace = () => {
 
 
         {/* Minimal Left Sidebar */}
-        <div className="w-[70px] h-full flex flex-col items-center py-6 shrink-0 z-10 border-r border-white/5">
+        <div className="hidden md:flex w-[70px] h-full flex-col items-center py-6 shrink-0 z-10 border-r border-white/5">
            {/* Top Logo */}
            <div className="mb-12 flex items-center justify-center">
              <img src="/logo.png" alt="Log AI Logo" className="w-8 h-8 object-contain brightness-0 invert" />
@@ -70,10 +70,19 @@ const Workspace = () => {
         </div>
 
         {/* Center Content */}
-        <div className="flex-1 flex flex-col items-center justify-center p-6 z-10">
+        <div className="flex-1 flex flex-col items-center justify-center p-4 md:p-6 z-10 w-full relative">
             
+            {/* Mobile Top Nav */}
+            <div className="md:hidden absolute top-6 left-6 right-6 flex items-center justify-between">
+              <button onClick={() => navigate('/dashboard')} className="text-white/50 hover:text-white transition-colors" title="Back to Dashboard">
+                <ArrowLeft size={20} />
+              </button>
+              <img src="/logo.png" alt="Log AI Logo" className="h-6 w-auto object-contain brightness-0 invert" />
+              <div className="w-5"></div>
+            </div>
+
             {/* Week Selector Pill */}
-            <div className="mb-6 bg-[#1A1A1E] focus-within:bg-[#202024] transition-colors border border-white/5 focus-within:border-white/20 rounded-full px-5 py-2 flex items-center gap-2 cursor-text shadow-lg">
+            <div className="mt-12 md:mt-0 mb-6 bg-[#1A1A1E] focus-within:bg-[#202024] transition-colors border border-white/5 focus-within:border-white/20 rounded-full px-5 py-2 flex items-center gap-2 cursor-text shadow-lg">
               <span className="text-sm font-medium text-white/50">Week</span>
               <input 
                 type="text"
