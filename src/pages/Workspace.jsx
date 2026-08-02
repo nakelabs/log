@@ -18,6 +18,7 @@ const Workspace = () => {
   const [chatMessage, setChatMessage] = useState('');
   const [showRightPane, setShowRightPane] = useState(false);
   const [isChatExpanded, setIsChatExpanded] = useState(false);
+  const [mobileTab, setMobileTab] = useState('editor');
 
   const handleInitialCompile = () => {
     if (!roughNotes.trim()) return;
@@ -25,6 +26,7 @@ const Workspace = () => {
     // Transition to split mode
     setWorkspaceMode('split');
     setIsCompiling(true);
+    setMobileTab('preview');
     
     // Delay to simulate AI generation animation
     setTimeout(() => {
@@ -40,6 +42,7 @@ const Workspace = () => {
     if (!roughNotes.trim()) return;
     setIsCompiled(false);
     setIsCompiling(true);
+    setMobileTab('preview');
     
     setTimeout(() => {
       setIsCompiled(true);
@@ -154,10 +157,26 @@ const Workspace = () => {
 
   // --- PHASE 2: SPLIT SCREEN WORKSPACE ---
   return (
-    <div className="h-screen w-full flex bg-[#1C1C1E] font-sans overflow-hidden animate-in fade-in duration-500">
+    <div className="h-screen w-full flex flex-col md:flex-row bg-[#1C1C1E] font-sans overflow-hidden animate-in fade-in duration-500">
       
+      {/* Mobile Tab Switcher */}
+      <div className="md:hidden flex items-center bg-[#2C2C2E] p-2 border-b border-white/5 shrink-0 z-20">
+        <button 
+          onClick={() => setMobileTab('editor')}
+          className={`flex-1 py-2 text-sm font-bold rounded-lg transition-colors ${mobileTab === 'editor' ? 'bg-[#1C1C1E] text-white shadow-sm' : 'text-white/50 hover:text-white/70'}`}
+        >
+          Editor
+        </button>
+        <button 
+          onClick={() => setMobileTab('preview')}
+          className={`flex-1 py-2 text-sm font-bold rounded-lg transition-colors ${mobileTab === 'preview' ? 'bg-[#1C1C1E] text-white shadow-sm' : 'text-white/50 hover:text-white/70'}`}
+        >
+          Preview
+        </button>
+      </div>
+
       {/* LEFT PANE: INPUT ENGINE (Now single field) */}
-      <div className="w-full md:w-[450px] lg:w-[500px] bg-[#2C2C2E] border-r border-white/5 flex flex-col h-full z-10 shrink-0 shadow-xl relative">
+      <div className={`w-full md:w-[450px] lg:w-[500px] bg-[#2C2C2E] border-r border-white/5 flex-col h-full z-10 shrink-0 shadow-xl relative ${mobileTab === 'editor' ? 'flex' : 'hidden md:flex'}`}>
         
         {/* Header */}
         <div className="p-6 border-b border-white/5 flex items-center justify-between shrink-0 bg-[#2C2C2E]">
@@ -222,7 +241,7 @@ const Workspace = () => {
       </div>
 
       {/* RIGHT PANE: CANVAS & PREVIEW */}
-      <div className={`flex-1 flex flex-col h-full bg-[#1C1C1E] relative hidden md:flex transition-opacity duration-700 ${showRightPane ? 'opacity-100' : 'opacity-0'}`}>
+      <div className={`flex-1 flex-col h-full bg-[#1C1C1E] relative transition-opacity duration-700 ${showRightPane ? 'opacity-100' : 'opacity-0'} ${mobileTab === 'preview' ? 'flex' : 'hidden md:flex'}`}>
         
         {/* Canvas Toolbar */}
         <div className="h-20 border-b border-white/5 bg-[#2C2C2E]/80 backdrop-blur-md px-10 flex items-center justify-between shrink-0 w-full z-10">
