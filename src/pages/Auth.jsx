@@ -242,7 +242,7 @@ const Auth = ({ initialMode }) => {
         </div>
 
         {/* Right Side: Folder Shaped Card */}
-        <div className="flex-1 flex flex-col min-h-[600px] mt-4 lg:mt-0">
+        <div className="hidden lg:flex flex-1 flex-col min-h-[600px]">
           {/* Top Folder Tab */}
           <div className="flex items-end">
             <div className="bg-[#2C2C2E] border-t border-l border-r border-white/5 rounded-t-[1.25rem] px-8 py-3.5 relative z-10 -mb-[1px]">
