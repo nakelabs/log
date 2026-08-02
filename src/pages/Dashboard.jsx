@@ -184,13 +184,13 @@ const Dashboard = () => {
                 
                 {/* Top Section (Mobile) / Left Section (Desktop) */}
                 <div className="flex items-start md:items-center justify-between w-full md:w-1/3 gap-4 md:gap-5">
-                  <div className="flex items-center gap-4 md:gap-5">
+                  <div className="flex items-center gap-4 md:gap-5 flex-1 min-w-0">
                     <div className="w-12 h-12 rounded-full bg-white/5 group-hover:bg-white/10 flex items-center justify-center text-gray-300 font-bold shrink-0 transition-colors">
                       W{report.id}
                     </div>
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <h4 className="text-sm font-bold text-white">{report.week}</h4>
-                      <p className="text-xs text-white/50 font-medium truncate max-w-[150px] sm:max-w-[200px] mt-0.5">{report.title}</p>
+                      <p className="text-xs text-white/50 font-medium truncate mt-0.5">{report.title}</p>
                     </div>
                   </div>
                   
