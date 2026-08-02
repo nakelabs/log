@@ -176,7 +176,7 @@ const Workspace = () => {
       </div>
 
       {/* LEFT PANE: INPUT ENGINE (Now single field) */}
-      <div className={`w-full md:w-[450px] lg:w-[500px] bg-[#2C2C2E] border-r border-white/5 flex-col h-full z-10 shrink-0 shadow-xl relative ${mobileTab === 'editor' ? 'flex' : 'hidden md:flex'}`}>
+      <div className={`flex-1 md:flex-none w-full md:w-[450px] lg:w-[500px] bg-[#2C2C2E] border-r border-white/5 flex-col md:h-full min-h-0 z-10 shrink-0 shadow-xl relative ${mobileTab === 'editor' ? 'flex' : 'hidden md:flex'}`}>
         
         {/* Header */}
         <div className="p-6 border-b border-white/5 flex items-center justify-between shrink-0 bg-[#2C2C2E]">
@@ -241,7 +241,7 @@ const Workspace = () => {
       </div>
 
       {/* RIGHT PANE: CANVAS & PREVIEW */}
-      <div className={`flex-1 flex-col h-full bg-[#1C1C1E] relative transition-opacity duration-700 ${showRightPane ? 'opacity-100' : 'opacity-0'} ${mobileTab === 'preview' ? 'flex' : 'hidden md:flex'}`}>
+      <div className={`flex-1 flex-col min-h-0 md:h-full bg-[#1C1C1E] relative transition-opacity duration-700 ${showRightPane ? 'opacity-100' : 'opacity-0'} ${mobileTab === 'preview' ? 'flex' : 'hidden md:flex'}`}>
         
         {/* Canvas Toolbar */}
         <div className="h-20 border-b border-white/5 bg-[#2C2C2E]/80 backdrop-blur-md px-10 flex items-center justify-between shrink-0 w-full z-10">
@@ -344,32 +344,32 @@ const Workspace = () => {
           <div 
             className={`bg-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-100 pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] flex items-center overflow-hidden
             ${isCompiled && !isCompiling ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}
-            ${isChatExpanded ? 'w-[90%] max-w-[700px] h-16 rounded-3xl px-2' : 'w-14 h-14 rounded-full cursor-pointer hover:shadow-xl hover:-translate-y-1 px-0 justify-center'}
+            ${isChatExpanded ? 'w-[calc(100%-2rem)] md:w-[90%] max-w-[700px] h-14 md:h-16 rounded-[2rem] px-1.5 md:px-2' : 'w-14 h-14 rounded-full cursor-pointer hover:shadow-xl hover:-translate-y-1 px-0 justify-center'}
             `}
             onClick={() => { if (!isChatExpanded) setIsChatExpanded(true); }}
             title={!isChatExpanded ? "Adjust Tone with AI" : ""}
           >
-            <div className={`shrink-0 flex items-center justify-center transition-all duration-500 ${isChatExpanded ? 'w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-100/50' : 'w-14 h-14 text-[#5D5FEF]'}`}>
-              <Sparkles size={isChatExpanded ? 22 : 24} className={isChatExpanded ? "text-[#5D5FEF]" : ""} />
+            <div className={`shrink-0 flex items-center justify-center transition-all duration-500 ${isChatExpanded ? 'w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-100/50' : 'w-14 h-14 text-[#5D5FEF]'}`}>
+              <Sparkles size={isChatExpanded ? 20 : 24} className={isChatExpanded ? "text-[#5D5FEF] md:w-5 md:h-5 w-4 h-4" : ""} />
             </div>
             
-            <div className={`flex-1 flex items-center gap-3 transition-all duration-500 ${isChatExpanded ? 'opacity-100 ml-3' : 'opacity-0 w-0 hidden'}`}>
+            <div className={`flex-1 flex items-center gap-2 md:gap-3 transition-all duration-500 min-w-0 ${isChatExpanded ? 'opacity-100 ml-2 md:ml-3' : 'opacity-0 w-0 hidden'}`}>
               <input 
                 type="text" 
                 value={chatMessage}
                 onChange={(e) => setChatMessage(e.target.value)}
                 placeholder="Tell AI to adjust tone (e.g., 'Make it sound more advanced')"
-                className="flex-1 bg-transparent border-none focus:outline-none text-base font-medium text-gray-900 placeholder:text-gray-400 w-full"
+                className="flex-1 min-w-0 bg-transparent border-none focus:outline-none text-sm md:text-base font-medium text-gray-900 placeholder:text-gray-400 w-full truncate"
                 disabled={!isCompiled || isCompiling || !isChatExpanded}
                 autoFocus={isChatExpanded}
                 onBlur={() => { if (!chatMessage.trim()) setIsChatExpanded(false); }}
                 onKeyDown={(e) => { if (e.key === 'Escape') setIsChatExpanded(false); }}
               />
               <button 
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shrink-0 ${chatMessage.trim() ? 'bg-black text-white hover:bg-gray-800 shadow-md' : 'bg-gray-100 text-white/50'}`}
+                className={`w-11 h-11 md:w-12 md:h-12 rounded-2xl flex items-center justify-center transition-all shrink-0 ${chatMessage.trim() ? 'bg-black text-white hover:bg-gray-800 shadow-md' : 'bg-gray-100 text-white/50'}`}
                 disabled={!chatMessage.trim() || !isCompiled || isCompiling}
               >
-                <Send size={18} className={chatMessage.trim() ? "ml-0.5" : ""} />
+                <Send size={16} className={chatMessage.trim() ? "ml-0.5 md:w-4 md:h-4 w-3.5 h-3.5" : "md:w-4 md:h-4 w-3.5 h-3.5"} />
               </button>
             </div>
           </div>
