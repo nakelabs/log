@@ -283,12 +283,12 @@ const Workspace = () => {
             </div>
 
             <div className="pl-12 p-12 md:p-16 lg:p-20 prose prose-sm md:prose-base max-w-none text-gray-800 flex-1">
-              <div className="border-b-4 border-black pb-6 mb-12 flex justify-between items-end">
+              <div className="border-b-4 border-black pb-6 mb-8 md:mb-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 md:gap-4">
                 <div>
-                  <p className="text-sm font-bold text-gray-500 uppercase tracking-widest mb-2">Student Industrial Work Experience Scheme</p>
-                  <h2 className="text-4xl font-black uppercase tracking-tight m-0">Week {selectedWeek} Summary</h2>
+                  <p className="text-xs md:text-sm font-bold text-gray-500 uppercase tracking-widest mb-2">Student Industrial Work Experience Scheme</p>
+                  <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight m-0">Week {selectedWeek} Summary</h2>
                 </div>
-                <span className="text-sm font-black text-white bg-black px-4 py-1.5 rounded-full uppercase tracking-widest">{field}</span>
+                <span className="text-xs md:text-sm font-black text-white bg-black px-4 py-1.5 rounded-full uppercase tracking-widest shrink-0">{field}</span>
               </div>
               
               <div className="space-y-12">
@@ -349,7 +349,15 @@ const Workspace = () => {
             onClick={() => { if (!isChatExpanded) setIsChatExpanded(true); }}
             title={!isChatExpanded ? "Adjust Tone with AI" : ""}
           >
-            <div className={`shrink-0 flex items-center justify-center transition-all duration-500 ${isChatExpanded ? 'w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-100/50' : 'w-14 h-14 text-[#5D5FEF]'}`}>
+            <div 
+              onClick={(e) => {
+                if (isChatExpanded) {
+                  e.stopPropagation();
+                  setIsChatExpanded(false);
+                }
+              }}
+              className={`shrink-0 flex items-center justify-center transition-all duration-500 cursor-pointer ${isChatExpanded ? 'w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-100/50 hover:bg-purple-100/50' : 'w-14 h-14 text-[#5D5FEF]'}`}
+            >
               <Sparkles size={isChatExpanded ? 20 : 24} className={isChatExpanded ? "text-[#5D5FEF] md:w-5 md:h-5 w-4 h-4" : ""} />
             </div>
             

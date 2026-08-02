@@ -4,11 +4,11 @@ import { CheckSquare, Clock, FileText, FileDown, Layers, FileSignature } from 'l
 
 const LandingPage = () => {
   return (
-    <div className="bg-[#1C1C1E] font-sans text-white flex flex-col">
+    <div className="bg-[#1C1C1E] font-sans text-white flex flex-col h-screen overflow-hidden">
       {/* Main Container Wrapper */}
-      <div className="px-4 md:px-6 pb-6 pt-4 flex-1 flex flex-col">
+      <div className="px-4 md:px-6 pb-6 pt-4 flex-1 flex flex-col h-full overflow-hidden">
         {/* The Rounded Container */}
-        <div className="relative bg-[#2C2C2E] rounded-[2.5rem] border border-white/5 shadow-sm flex-1 flex flex-col overflow-hidden min-h-[calc(100vh-6rem)]">
+        <div className="relative bg-[#2C2C2E] rounded-[2.5rem] border border-white/5 shadow-sm flex-1 flex flex-col overflow-hidden min-h-0">
           
           {/* Dotted Background restricted to this inner container */}
           <div 

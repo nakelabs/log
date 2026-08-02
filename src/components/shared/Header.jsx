@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 
 const Header = () => {
   const location = useLocation();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   if (location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/workspace') || location.state?.fromDashboard) {
     return null;
@@ -19,12 +21,34 @@ const Header = () => {
         <Link to="/pricing" className="hover:text-white transition-colors">Pricing</Link>
       </div>
 
-      <div className="flex items-center gap-4 text-sm font-medium">
+      <div className="hidden md:flex items-center gap-4 text-sm font-medium">
         <Link to="/signin" className="text-white/60 hover:text-white transition-colors">Sign in</Link>
         <Link to="/signup" className="px-6 py-2.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white font-bold text-xs tracking-[0.15em] uppercase btn-cut-sm transition-colors rounded-none inline-block">
           GET DEMO
         </Link>
       </div>
+
+      {/* Mobile Menu Button */}
+      <button 
+        className="md:hidden text-white hover:text-white/80 transition-colors z-50 relative"
+        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+      >
+        {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+      </button>
+
+      {/* Mobile Dropdown Overlay */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-40 bg-[#1C1C1E]/95 backdrop-blur-md md:hidden flex flex-col items-center justify-center gap-8 animate-in fade-in duration-200">
+          <Link to="/features" onClick={() => setIsMobileMenuOpen(false)} className="text-xl font-bold text-white hover:text-white/70 transition-colors">Features</Link>
+          <Link to="/how-it-works" onClick={() => setIsMobileMenuOpen(false)} className="text-xl font-bold text-white hover:text-white/70 transition-colors">How it Works</Link>
+          <Link to="/pricing" onClick={() => setIsMobileMenuOpen(false)} className="text-xl font-bold text-white hover:text-white/70 transition-colors">Pricing</Link>
+          <div className="h-px w-20 bg-white/10 my-2"></div>
+          <Link to="/signin" onClick={() => setIsMobileMenuOpen(false)} className="text-xl font-bold text-white/60 hover:text-white transition-colors">Sign in</Link>
+          <Link to="/signup" onClick={() => setIsMobileMenuOpen(false)} className="px-8 py-4 bg-white text-black font-black text-sm tracking-[0.15em] uppercase btn-cut-sm transition-colors rounded-none mt-4">
+            GET DEMO
+          </Link>
+        </div>
+      )}
     </nav>
   );
 };

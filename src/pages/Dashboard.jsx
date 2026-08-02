@@ -178,37 +178,50 @@ const Dashboard = () => {
             <button className="text-sm font-semibold text-white/50 hover:text-white transition-colors">View All</button>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-4 md:space-y-3">
             {recentReports.map((report) => (
-              <div key={report.id} className="flex flex-col md:flex-row items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-colors border border-transparent hover:border-white/5 gap-4 md:gap-0 cursor-pointer group">
+              <div key={report.id} className="flex flex-col md:flex-row md:items-center justify-between p-5 md:p-4 hover:bg-white/5 rounded-2xl transition-colors border border-white/5 md:border-transparent hover:border-white/5 gap-4 md:gap-0 cursor-pointer group bg-white/[0.02] md:bg-transparent">
                 
-                <div className="flex items-center gap-5 w-full md:w-1/3">
-                  <div className="w-12 h-12 rounded-full bg-white/5 group-hover:bg-white/10 flex items-center justify-center text-gray-300 font-bold shrink-0 transition-colors">
-                    W{report.id}
+                {/* Top Section (Mobile) / Left Section (Desktop) */}
+                <div className="flex items-start md:items-center justify-between w-full md:w-1/3 gap-4 md:gap-5">
+                  <div className="flex items-center gap-4 md:gap-5">
+                    <div className="w-12 h-12 rounded-full bg-white/5 group-hover:bg-white/10 flex items-center justify-center text-gray-300 font-bold shrink-0 transition-colors">
+                      W{report.id}
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-white">{report.week}</h4>
+                      <p className="text-xs text-white/50 font-medium truncate max-w-[150px] sm:max-w-[200px] mt-0.5">{report.title}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-white">{report.week}</h4>
-                    <p className="text-xs text-white/50 font-medium truncate max-w-[200px] mt-0.5">{report.title}</p>
+                  
+                  {/* Status Pill (Mobile only) */}
+                  <div className="md:hidden shrink-0 mt-1">
+                    <span className="px-2.5 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider text-white/50 bg-white/10">
+                      {report.status}
+                    </span>
                   </div>
                 </div>
 
-                <div className="w-full md:w-1/4 flex items-center justify-start md:justify-center">
+                {/* Status Pill (Desktop only) */}
+                <div className="hidden md:flex w-1/4 items-center justify-center">
                   <span className="px-3 py-1 text-[11px] font-bold rounded-full uppercase tracking-wider text-white/50 bg-white/10">
                     {report.status}
                   </span>
                 </div>
 
-                <div className="w-full md:w-1/4 flex items-center justify-start md:justify-end gap-2 text-xs text-white/50 font-medium">
-                  {report.date} &nbsp;•&nbsp; {report.time}
-                </div>
-
-                <div className="w-full md:w-auto flex items-center justify-start md:justify-end gap-2 shrink-0">
-                  <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View">
-                    <Eye size={18} />
-                  </button>
-                  <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="Download">
-                    <Download size={18} />
-                  </button>
+                {/* Bottom Section (Mobile) / Right Section (Desktop) */}
+                <div className="flex items-center justify-between w-full md:w-auto md:flex-1 md:justify-end gap-4 border-t border-white/5 md:border-t-0 pt-4 md:pt-0 mt-1 md:mt-0">
+                  <div className="text-xs text-white/50 font-medium">
+                    {report.date} &nbsp;•&nbsp; {report.time}
+                  </div>
+                  <div className="flex items-center gap-1 md:gap-2 shrink-0">
+                    <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View">
+                      <Eye size={18} />
+                    </button>
+                    <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="Download">
+                      <Download size={18} />
+                    </button>
+                  </div>
                 </div>
                 
               </div>
