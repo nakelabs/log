@@ -115,12 +115,22 @@ const SettingsModal = ({ isOpen, onClose, profile }) => {
                     />
                   </div>
                   <div>
+                    <label className="block text-sm font-medium text-white/80 mb-2">Institution</label>
+                    <input 
+                      type="text" 
+                      value={profile?.institution || ''} 
+                      placeholder="Pending backend update..."
+                      readOnly 
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                    />
+                  </div>
+                  <div>
                     <label className="block text-sm font-medium text-white/80 mb-2">Matric Number</label>
                     <input 
                       type="text" 
                       value={profile?.matric_number || ''} 
                       readOnly 
-                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed uppercase"
                     />
                   </div>
                   <div>

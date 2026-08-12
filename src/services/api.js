@@ -48,7 +48,11 @@ async function request(path, { params, headers = {}, ...rest } = {}) {
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
   }
 
-  const response = await fetch(url.toString(), { headers, ...rest });
+  const response = await fetch(url.toString(), { 
+    headers, 
+    cache: 'no-store', // Prevent browser from caching GET requests (e.g. for reports)
+    ...rest 
+  });
 
   // 204 / empty body
   if (response.status === 204 || response.headers.get('content-length') === '0') {

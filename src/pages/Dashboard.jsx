@@ -73,6 +73,10 @@ const Dashboard = () => {
               <Home size={20} />
               Dashboard
             </Link>
+            <Link to="/reports" className="flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
+              <FileText size={20} />
+              All Reports
+            </Link>
             <button onClick={() => navigate('/workspace/new')} className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
               <FilePlus size={20} />
               Create New Log
@@ -129,7 +133,7 @@ const Dashboard = () => {
                 </div>
                 <div className="hidden md:block text-left">
                   <p className="text-sm font-bold text-white leading-tight">{profile?.name || 'User'}</p>
-                  <p className="text-xs text-white/50 font-medium mt-0.5">{profile?.matric_number || ''}</p>
+                  <p className="text-xs text-white/50 font-medium mt-0.5 uppercase">{profile?.matric_number || ''}</p>
                 </div>
               </button>
               

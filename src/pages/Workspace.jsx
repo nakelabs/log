@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Play, Download, Sparkles, Send, FileText, Briefcase, CheckCircle } from 'lucide-react';
+import { sendChatMessage } from '../services/api';
 
 const Workspace = () => {
   const { week_id } = useParams();
@@ -11,6 +12,7 @@ const Workspace = () => {
   const [field, setField] = useState('Software Engineering');
   const [roughNotes, setRoughNotes] = useState('');
   const [selectedWeek, setSelectedWeek] = useState(week_id === 'new' ? '1' : (week_id || '1'));
+  const [reportData, setReportData] = useState(null);
   
   // Right Pane State
   const [isCompiled, setIsCompiled] = useState(false);
@@ -20,7 +22,7 @@ const Workspace = () => {
   const [isChatExpanded, setIsChatExpanded] = useState(false);
   const [mobileTab, setMobileTab] = useState('editor');
 
-  const handleInitialCompile = () => {
+  const handleInitialCompile = async () => {
     if (!roughNotes.trim()) return;
     
     // Transition to split mode
@@ -28,26 +30,68 @@ const Workspace = () => {
     setIsCompiling(true);
     setMobileTab('preview');
     
-    // Delay to simulate AI generation animation
-    setTimeout(() => {
+    try {
+      const response = await sendChatMessage({
+        week_number: parseInt(selectedWeek) || 1,
+        user_message: roughNotes
+      });
+      setReportData(response);
       setShowRightPane(true);
-      setTimeout(() => {
-        setIsCompiled(true);
-        setIsCompiling(false);
-      }, 800);
-    }, 100);
+      setIsCompiled(true);
+    } catch (err) {
+      console.error(err);
+      alert(err.detail || 'Failed to generate logbook');
+      setWorkspaceMode('initial');
+    } finally {
+      setIsCompiling(false);
+    }
   };
 
-  const handleRecompile = () => {
+  const handleRecompile = async () => {
     if (!roughNotes.trim()) return;
     setIsCompiled(false);
     setIsCompiling(true);
     setMobileTab('preview');
     
-    setTimeout(() => {
+    try {
+      const response = await sendChatMessage({
+        week_number: parseInt(selectedWeek) || 1,
+        user_message: roughNotes
+      });
+      setReportData(response);
       setIsCompiled(true);
+    } catch (err) {
+      console.error(err);
+      alert(err.detail || 'Failed to regenerate logbook');
+      setIsCompiled(true);
+    } finally {
       setIsCompiling(false);
-    }, 1500);
+    }
+  };
+
+  const handleToneChat = async () => {
+    if (!chatMessage.trim()) return;
+    
+    const msg = chatMessage;
+    setChatMessage('');
+    setIsChatExpanded(false);
+    setIsCompiled(false);
+    setIsCompiling(true);
+    
+    try {
+      const response = await sendChatMessage({
+        week_number: parseInt(selectedWeek) || 1,
+        user_message: msg
+      });
+      setReportData(response);
+      setIsCompiled(true);
+    } catch (err) {
+      console.error(err);
+      alert(err.detail || 'Failed to update tone');
+      setIsCompiled(true);
+    } finally {
+      setIsCompiling(false);
+    }
   };
 
   // --- PHASE 1: INITIAL PROMPT SCREEN (Gemini Style) ---
@@ -252,6 +296,7 @@ const Workspace = () => {
             <span>Generation Complete</span>
           </div>
           <button 
+            onClick={() => window.print()}
             className={`px-6 py-3 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${isCompiled ? 'bg-[#2C2C2E] text-white hover:bg-[#3a3a3c]' : 'bg-gray-800 text-white/50 cursor-not-allowed'}`}
             disabled={!isCompiled}
           >
@@ -273,7 +318,7 @@ const Workspace = () => {
              </div>
           ) : null}
 
-          <div className={`w-full max-w-[900px] h-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-y-auto transition-all duration-700 ease-in-out relative flex flex-col ${isCompiled && !isCompiling ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-12 scale-95'}`}>
+          <div id="print-container" className={`w-full max-w-[900px] h-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-y-auto transition-all duration-700 ease-in-out relative flex flex-col ${isCompiled && !isCompiling ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-12 scale-95'}`}>
             
             {/* Binder Rings decoration */}
             <div className="absolute left-6 top-16 bottom-16 flex flex-col justify-between py-10 opacity-20">
@@ -296,40 +341,40 @@ const Workspace = () => {
                   <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Monday
                   </h3>
-                  <p className="leading-relaxed text-gray-700 text-lg">
-                    Conducted initial system analysis and environment setup for the primary application stack. Configured local development servers, resolved dependency conflicts in the Node.js environment, and verified database connection strings.
+                  <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
+                    {reportData?.monday || 'No data generated for Monday.'}
                   </p>
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Tuesday
                   </h3>
-                  <p className="leading-relaxed text-gray-700 text-lg">
-                    Implemented the authentication middleware using JSON Web Tokens (JWT). Refactored existing routing logic to enforce secure private endpoints and updated the user schema to support password hashing via bcrypt.
+                  <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
+                    {reportData?.tuesday || 'No data generated for Tuesday.'}
                   </p>
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Wednesday
                   </h3>
-                  <p className="leading-relaxed text-gray-700 text-lg">
-                    Initiated frontend component architecture mapping. Designed reusable React components for the data visualization dashboard, ensuring responsive constraints and accessibility (a11y) standards were met across breakpoints.
+                  <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
+                    {reportData?.wednesday || 'No data generated for Wednesday.'}
                   </p>
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Thursday
                   </h3>
-                  <p className="leading-relaxed text-gray-700 text-lg">
-                    Integrated third-party RESTful APIs for real-time data fetching. Addressed Cross-Origin Resource Sharing (CORS) policies and optimized asynchronous request handling using async/await and Axios interceptors.
+                  <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
+                    {reportData?.thursday || 'No data generated for Thursday.'}
                   </p>
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Friday
                   </h3>
-                  <p className="leading-relaxed text-gray-700 text-lg">
-                    Executed comprehensive unit testing on the week's core modules using Jest. Documented API endpoints via Postman and pushed finalized code blocks to the staging repository for code review and continuous integration (CI) pipelines.
+                  <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
+                    {reportData?.friday || 'No data generated for Friday.'}
                   </p>
                 </div>
               </div>
@@ -371,9 +416,13 @@ const Workspace = () => {
                 disabled={!isCompiled || isCompiling || !isChatExpanded}
                 autoFocus={isChatExpanded}
                 onBlur={() => { if (!chatMessage.trim()) setIsChatExpanded(false); }}
-                onKeyDown={(e) => { if (e.key === 'Escape') setIsChatExpanded(false); }}
+                onKeyDown={(e) => { 
+                  if (e.key === 'Escape') setIsChatExpanded(false); 
+                  if (e.key === 'Enter') handleToneChat();
+                }}
               />
               <button 
+                onClick={handleToneChat}
                 className={`w-11 h-11 md:w-12 md:h-12 rounded-2xl flex items-center justify-center transition-all shrink-0 ${chatMessage.trim() ? 'bg-black text-white hover:bg-gray-800 shadow-md' : 'bg-gray-100 text-white/50'}`}
                 disabled={!chatMessage.trim() || !isCompiled || isCompiling}
               >

@@ -7,6 +7,7 @@ import Features from './pages/Features'
 import Pricing from './pages/Pricing'
 import Auth from './pages/Auth'
 import Dashboard from './pages/Dashboard'
+import Reports from './pages/Reports'
 import Workspace from './pages/Workspace'
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
           <Route path="/signin" element={<Auth initialMode="signin" />} />
           <Route path="/signup" element={<Auth initialMode="signup" />} />
           <Route path="/dashboard/*" element={<Dashboard />} />
+          <Route path="/reports" element={<Reports />} />
           <Route path="/workspace/:week_id" element={<Workspace />} />
         </Routes>
       </div>

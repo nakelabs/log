@@ -16,3 +16,25 @@
 body {
   @apply bg-gray-50 text-gray-900 antialiased;
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #print-container, #print-container * {
+    visibility: visible;
+  }
+  #print-container {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    transform: none !important;
+  }
+}
