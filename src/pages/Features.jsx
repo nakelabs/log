@@ -5,13 +5,13 @@ const featuresData = [
   {
     id: '01',
     label: 'CAPTURE',
-    tagline: 'quick daily entries',
-    title: 'Never lose a detail of your workday.',
-    description: 'Jot down quick notes, activities, and tasks as they happen. Log AI stores everything safely until you are ready to format.',
+    tagline: 'weekly rough notes',
+    title: 'Dump your weekly notes in one place.',
+    description: 'Paste all your rough, informal notes for the entire week into our smart editor. No formatting or categorization required.',
     bullets: [
       'Simple, distraction-free text input',
-      'Works completely offline, syncs later',
-      'Auto-saves every keystroke'
+      'Paste from any note-taking app',
+      'Zero formatting needed'
     ],
     mockupType: 'capture'
   },
@@ -37,7 +37,7 @@ const featuresData = [
     bullets: [
       'Weekly summaries auto-generated',
       'Visual timeline of your progress',
-      'Easy drag-and-drop editing'
+      'Continuous AI chat refinement'
     ],
     mockupType: 'organize'
   },
@@ -46,20 +46,20 @@ const featuresData = [
     label: 'EXPORT',
     tagline: 'print-ready documents',
     title: 'Ready for your supervisor\'s signature.',
-    description: 'Export your beautifully formatted logbook into PDF or Word format with one click. Exactly as your university demands.',
+    description: 'Export your beautifully formatted weekly logbook directly into a print-ready PDF with one click. Exactly as your university demands.',
     bullets: [
       'Standard university formatting',
       'Clean, print-ready PDF generation',
-      'Editable Word document exports'
+      'Instant direct download'
     ],
     mockupType: 'export'
   },
   {
     id: '05',
-    label: 'REPORT',
+    label: 'REPORT (Soon)',
     tagline: 'automated final compilation',
     title: 'Your final technical report, generated instantly.',
-    description: 'Compiles all your weekly logs into a standard 5-chapter Word document ready for submission.',
+    description: 'Compiles all your weekly logs into a standard 5-chapter Word document ready for submission. (Upcoming Feature)',
     bullets: [
       'Standard 5-chapter format',
       'Automatic compilation',
@@ -69,10 +69,10 @@ const featuresData = [
   },
   {
     id: '06',
-    label: 'SLIDES',
+    label: 'SLIDES (Soon)',
     tagline: 'defense presentation',
     title: 'Defense slides ready in minutes.',
-    description: 'Automatically generates a summary PowerPoint presentation for your final SIWES defense.',
+    description: 'Automatically generates a summary PowerPoint presentation for your final SIWES defense. (Upcoming Feature)',
     bullets: [
       'Professional slide layouts',
       'Key points highlighted',
@@ -136,6 +136,7 @@ const Mockup = ({ type }) => {
   if (type === 'report') {
     return (
       <div className="bg-[#1C1C1E] w-full h-full rounded-2xl p-6 flex flex-col relative border border-white/5 shadow-inner">
+        <div className="absolute top-4 right-4 bg-orange-500/20 text-orange-400 text-[10px] font-bold px-2 py-1 rounded border border-orange-500/20">COMING SOON</div>
         <div className="flex-1 flex flex-col gap-4 justify-center items-center">
           <div className="bg-orange-500/20 text-orange-400 p-5 rounded-full mb-2">
             <FileText size={40} />
@@ -150,6 +151,7 @@ const Mockup = ({ type }) => {
   if (type === 'slides') {
     return (
       <div className="bg-[#1C1C1E] w-full h-full rounded-2xl p-6 flex flex-col relative border border-white/5 shadow-inner">
+        <div className="absolute top-4 right-4 bg-purple-500/20 text-purple-400 text-[10px] font-bold px-2 py-1 rounded border border-purple-500/20">COMING SOON</div>
         <div className="flex-1 flex flex-col gap-4 justify-center items-center">
           <div className="bg-purple-500/20 text-purple-400 p-5 rounded-full mb-2">
             <AlignLeft size={40} />
@@ -214,44 +216,18 @@ const Mockup = ({ type }) => {
         </div>
         <div className="bg-[#2C2C2E] text-white/70 border border-white/5 text-[10px] font-bold px-3 py-1.5 rounded-full tracking-wider flex items-center gap-2">
           <div className="w-1.5 h-1.5 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
-          WEEK 1-4 COMPLETE
+          WEEK 1 COMPLETE
         </div>
       </div>
 
       <div className="flex-1 flex flex-col gap-3 justify-center">
-        <div className="bg-orange-500/10 border border-orange-500/20 p-4 rounded-xl flex items-center gap-4">
-          <div className="bg-orange-500/20 text-orange-400 p-2.5 rounded-lg">
+        <div className="bg-[#2C2C2E] border border-white/5 p-4 rounded-xl flex items-center gap-4 shadow-sm">
+          <div className="bg-orange-500/10 text-orange-400 p-2.5 rounded-lg border border-orange-500/20">
             <FileText size={20} />
           </div>
           <div className="flex-1">
-            <h4 className="font-semibold text-sm text-white mb-0.5">Complete Logbook.pdf</h4>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">24 pages • Generated Today</p>
-          </div>
-          <div className="bg-orange-500 text-white text-[10px] font-bold px-3 py-1 rounded-md shadow-sm">
-            PDF
-          </div>
-        </div>
-        
-        <div className="bg-[#2C2C2E] border border-white/5 p-4 rounded-xl flex items-center gap-4 shadow-sm">
-          <div className="bg-blue-500/10 text-blue-400 p-2.5 rounded-lg border border-blue-500/20">
-            <AlignLeft size={20} />
-          </div>
-          <div className="flex-1">
-            <h4 className="font-semibold text-sm text-white mb-0.5">Week 4 Summary.docx</h4>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">2 pages • Word Document</p>
-          </div>
-          <div className="text-white/40">
-            <Download size={18} />
-          </div>
-        </div>
-
-        <div className="bg-[#2C2C2E] border border-white/5 p-4 rounded-xl flex items-center gap-4 shadow-sm">
-          <div className="bg-purple-500/10 text-purple-400 p-2.5 rounded-lg border border-purple-500/20">
-            <Calendar size={20} />
-          </div>
-          <div className="flex-1">
-            <h4 className="font-semibold text-sm text-white mb-0.5">Attendance Sheet.pdf</h4>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">1 page • Signed</p>
+            <h4 className="font-semibold text-sm text-white mb-0.5">SIWES_Week_1_Logbook.pdf</h4>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Formatted Document • Generated Today</p>
           </div>
           <div className="text-white/40">
             <Download size={18} />
