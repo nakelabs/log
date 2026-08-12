@@ -50,6 +50,7 @@ const Workspace = () => {
           const currentReport = allReports.find(r => r.week_number === parseInt(week_id));
           if (currentReport) {
             setReportData({
+              is_log_data: true,
               monday: currentReport.monday_log || '',
               tuesday: currentReport.tuesday_log || '',
               wednesday: currentReport.wednesday_log || '',
@@ -411,69 +412,81 @@ const Workspace = () => {
              </div>
           ) : null}
 
-          <div id="print-container" className={`w-full max-w-[900px] h-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-y-auto transition-all duration-700 ease-in-out relative flex flex-col ${isCompiled && !isCompiling ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-12 scale-95'}`}>
-            
-            {/* Binder Rings decoration */}
-            <div className="absolute left-6 top-16 bottom-16 flex flex-col justify-between py-10 opacity-20">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="w-4 h-4 rounded-full border-2 border-gray-400"></div>
-              ))}
-            </div>
+          {reportData?.is_log_data ? (
+            <div id="print-container" className={`w-full max-w-[900px] h-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-y-auto transition-all duration-700 ease-in-out relative flex flex-col ${isCompiled && !isCompiling ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-12 scale-95'}`}>
+              
+              {/* Binder Rings decoration */}
+              <div className="absolute left-6 top-16 bottom-16 flex flex-col justify-between py-10 opacity-20">
+                {[...Array(8)].map((_, i) => (
+                  <div key={i} className="w-4 h-4 rounded-full border-2 border-gray-400"></div>
+                ))}
+              </div>
 
-            <div className="pl-12 p-12 md:p-16 lg:p-20 pb-40 md:pb-48 lg:pb-56 prose prose-sm md:prose-base max-w-none text-gray-800 flex-1">
-              <div className="border-b-4 border-black pb-6 mb-8 md:mb-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 md:gap-4">
-                <div>
-                  <p className="text-xs md:text-sm font-bold text-gray-500 uppercase tracking-widest mb-2">Student Industrial Work Experience Scheme</p>
-                  <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight m-0">Week {selectedWeek} Summary</h2>
+              <div className="pl-12 p-12 md:p-16 lg:p-20 pb-40 md:pb-48 lg:pb-56 prose prose-sm md:prose-base max-w-none text-gray-800 flex-1">
+                <div className="border-b-4 border-black pb-6 mb-8 md:mb-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 md:gap-4">
+                  <div>
+                    <p className="text-xs md:text-sm font-bold text-gray-500 uppercase tracking-widest mb-2">Student Industrial Work Experience Scheme</p>
+                    <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight m-0">Week {selectedWeek} Summary</h2>
+                  </div>
+                  <span className="text-xs md:text-sm font-black text-white bg-black px-4 py-1.5 rounded-full uppercase tracking-widest shrink-0">{field}</span>
                 </div>
-                <span className="text-xs md:text-sm font-black text-white bg-black px-4 py-1.5 rounded-full uppercase tracking-widest shrink-0">{field}</span>
+                
+                <div className="space-y-12">
+                  <div>
+                    <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Monday
+                    </h3>
+                    <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
+                      {reportData?.monday || 'No data generated for Monday.'}
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Tuesday
+                    </h3>
+                    <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
+                      {reportData?.tuesday || 'No data generated for Tuesday.'}
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Wednesday
+                    </h3>
+                    <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
+                      {reportData?.wednesday || 'No data generated for Wednesday.'}
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Thursday
+                    </h3>
+                    <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
+                      {reportData?.thursday || 'No data generated for Thursday.'}
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Friday
+                    </h3>
+                    <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
+                      {reportData?.friday || 'No data generated for Friday.'}
+                    </p>
+                  </div>
+                </div>
               </div>
               
-              <div className="space-y-12">
-                <div>
-                  <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Monday
-                  </h3>
-                  <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
-                    {reportData?.monday || 'No data generated for Monday.'}
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Tuesday
-                  </h3>
-                  <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
-                    {reportData?.tuesday || 'No data generated for Tuesday.'}
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Wednesday
-                  </h3>
-                  <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
-                    {reportData?.wednesday || 'No data generated for Wednesday.'}
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Thursday
-                  </h3>
-                  <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
-                    {reportData?.thursday || 'No data generated for Thursday.'}
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Friday
-                  </h3>
-                  <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap">
-                    {reportData?.friday || 'No data generated for Friday.'}
-                  </p>
-                </div>
-              </div>
             </div>
-            
-          </div>
+          ) : (
+            !isCompiling && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center z-20 bg-[#1C1C1E] animate-in fade-in duration-300">
+                 <div className="w-16 h-16 bg-[#2C2C2E] rounded-full flex items-center justify-center mb-6">
+                   <FileText size={24} className="text-white/30" />
+                 </div>
+                 <h3 className="text-xl font-bold text-white mb-2">Awaiting Log Details</h3>
+                 <p className="text-white/50 font-medium max-w-sm text-center">Tell Log AI about your week in the chat to generate your professional SIWES report.</p>
+              </div>
+            )
+          )}
 
         </div>
 
