@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Play, Download, Sparkles, Send, FileText, Briefcase, CheckCircle } from 'lucide-react';
-import { sendChatMessage } from '../services/api';
+import { sendChatMessage, getChatHistory, getReports } from '../services/api';
 
 const Workspace = () => {
   const { week_id } = useParams();
@@ -18,9 +18,56 @@ const Workspace = () => {
   const [isCompiled, setIsCompiled] = useState(false);
   const [isCompiling, setIsCompiling] = useState(false);
   const [chatMessage, setChatMessage] = useState('');
+  const [aiMessage, setAiMessage] = useState('');
   const [showRightPane, setShowRightPane] = useState(false);
   const [isChatExpanded, setIsChatExpanded] = useState(false);
   const [mobileTab, setMobileTab] = useState('editor');
+  const [chatHistory, setChatHistory] = useState([]);
+
+  useEffect(() => {
+    if (week_id && week_id !== 'new') {
+      const fetchHistory = async () => {
+        try {
+          const [data, allReports] = await Promise.all([
+            getChatHistory(week_id),
+            getReports()
+          ]);
+          
+          if (data && data.messages && data.messages.length > 0) {
+            setChatHistory(data.messages);
+            
+            const lastAiMsg = data.messages.slice().reverse().find(m => m.sender === 'AI' || m.sender === 'ai');
+            if (lastAiMsg) {
+              try {
+                const parsed = JSON.parse(lastAiMsg.content);
+                setAiMessage(parsed.message || '');
+              } catch(e) {
+                setAiMessage('');
+              }
+            }
+          }
+          
+          const currentReport = allReports.find(r => r.week_number === parseInt(week_id));
+          if (currentReport) {
+            setReportData({
+              monday: currentReport.monday_log || '',
+              tuesday: currentReport.tuesday_log || '',
+              wednesday: currentReport.wednesday_log || '',
+              thursday: currentReport.thursday_log || '',
+              friday: currentReport.friday_log || ''
+            });
+          }
+          
+          setWorkspaceMode('split');
+          setShowRightPane(true);
+          setIsCompiled(true);
+        } catch (err) {
+          console.error('Failed to load history', err);
+        }
+      };
+      fetchHistory();
+    }
+  }, [week_id]);
 
   const handleInitialCompile = async () => {
     if (!roughNotes.trim()) return;
@@ -36,6 +83,11 @@ const Workspace = () => {
         user_message: roughNotes
       });
       setReportData(response);
+      setAiMessage(response.message || '');
+      setChatHistory([
+        { id: Date.now(), sender: 'USER', content: roughNotes },
+        { id: Date.now() + 1, sender: 'AI', content: JSON.stringify(response) }
+      ]);
       setShowRightPane(true);
       setIsCompiled(true);
     } catch (err) {
@@ -59,6 +111,7 @@ const Workspace = () => {
         user_message: roughNotes
       });
       setReportData(response);
+      setAiMessage(response.message || '');
       setIsCompiled(true);
     } catch (err) {
       console.error(err);
@@ -78,12 +131,17 @@ const Workspace = () => {
     setIsCompiled(false);
     setIsCompiling(true);
     
+    // Optimistically add user message to history
+    setChatHistory(prev => [...prev, { id: Date.now(), sender: 'USER', content: msg }]);
+    
     try {
       const response = await sendChatMessage({
         week_number: parseInt(selectedWeek) || 1,
         user_message: msg
       });
       setReportData(response);
+      setAiMessage(response.message || '');
+      setChatHistory(prev => [...prev, { id: Date.now() + 1, sender: 'AI', content: JSON.stringify(response) }]);
       setIsCompiled(true);
     } catch (err) {
       console.error(err);
@@ -253,33 +311,68 @@ const Workspace = () => {
             </select>
           </div>
 
-          <div className="flex-1 flex flex-col relative group">
-            <textarea
-              value={roughNotes}
-              onChange={(e) => setRoughNotes(e.target.value)}
-              placeholder="Dump all your rough notes here..."
-            className="w-full flex-1 bg-[#2C2C2E] border border-white/10 group-hover:border-white/20 text-gray-200 text-base rounded-3xl p-6 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all resize-none placeholder:text-white/60 leading-relaxed"
-            />
-          </div>
+          {chatHistory.length > 0 ? (
+            <div className="flex-1 overflow-y-auto space-y-4 pr-2 custom-scrollbar">
+              {chatHistory.map((msg, idx) => {
+                let displayContent = msg.content;
+                const isUser = msg.sender === 'USER' || msg.sender === 'user';
+                
+                if (!isUser) {
+                  try {
+                    const parsed = JSON.parse(msg.content);
+                    displayContent = parsed.message || 'Logbook updated.';
+                  } catch(e) {}
+                }
+                
+                return (
+                  <div key={msg.id || idx} className={`p-4 rounded-2xl text-sm ${isUser ? 'bg-white/10 text-white ml-8 border border-white/10' : 'bg-[#1C1C1E] text-gray-300 border border-white/5 mr-8 shadow-inner'}`}>
+                    <span className="font-bold text-[10px] uppercase tracking-wider opacity-50 block mb-2">{isUser ? 'You' : 'Log AI'}</span>
+                    <p className="leading-relaxed whitespace-pre-wrap">{displayContent}</p>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex-1 flex flex-col relative group">
+              <textarea
+                value={roughNotes}
+                onChange={(e) => setRoughNotes(e.target.value)}
+                placeholder="Dump all your rough notes here..."
+                className="w-full flex-1 bg-[#2C2C2E] border border-white/10 group-hover:border-white/20 text-gray-200 text-base rounded-3xl p-6 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all resize-none placeholder:text-white/60 leading-relaxed"
+              />
+            </div>
+          )}
           
         </div>
 
-        {/* Footer / Compile Button */}
-        <div className="p-6 border-t border-white/5 bg-[#2C2C2E] shrink-0">
-          <button 
-            onClick={handleRecompile}
-            disabled={isCompiling}
-            className="w-full py-4 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
-          >
-            {isCompiling ? (
-              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-            ) : (
-              <>
-                <Sparkles size={16} className="text-[#5D5FEF]" />
-                Regenerate Logbook
-              </>
-            )}
-          </button>
+        {/* Footer / Chat Input */}
+        <div className="p-4 md:p-6 border-t border-white/5 bg-[#2C2C2E] shrink-0">
+          <div className="bg-[#1C1C1E] border border-white/10 rounded-2xl p-2 flex items-center focus-within:border-white/20 transition-colors shadow-inner">
+            <input 
+              type="text"
+              value={chatMessage}
+              onChange={(e) => setChatMessage(e.target.value)}
+              placeholder="Ask AI to refine or add details..."
+              className="flex-1 bg-transparent text-sm text-gray-200 focus:outline-none px-3 placeholder:text-white/40"
+              disabled={isCompiling}
+              onKeyDown={(e) => { 
+                if (e.key === 'Enter') handleToneChat();
+              }}
+            />
+            <button 
+              onClick={handleToneChat}
+              disabled={!chatMessage.trim() || isCompiling}
+              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all shrink-0 ${
+                chatMessage.trim() ? 'bg-[#5D5FEF] text-white shadow-md hover:bg-[#4B4DDF]' : 'bg-white/5 text-white/30 cursor-not-allowed'
+              }`}
+            >
+              {isCompiling ? (
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+              ) : (
+                <Send size={14} className={chatMessage.trim() ? "ml-0.5" : ""} />
+              )}
+            </button>
+          </div>
         </div>
 
       </div>
@@ -327,7 +420,7 @@ const Workspace = () => {
               ))}
             </div>
 
-            <div className="pl-12 p-12 md:p-16 lg:p-20 prose prose-sm md:prose-base max-w-none text-gray-800 flex-1">
+            <div className="pl-12 p-12 md:p-16 lg:p-20 pb-40 md:pb-48 lg:pb-56 prose prose-sm md:prose-base max-w-none text-gray-800 flex-1">
               <div className="border-b-4 border-black pb-6 mb-8 md:mb-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 md:gap-4">
                 <div>
                   <p className="text-xs md:text-sm font-bold text-gray-500 uppercase tracking-widest mb-2">Student Industrial Work Experience Scheme</p>
@@ -382,54 +475,6 @@ const Workspace = () => {
             
           </div>
 
-        </div>
-
-        {/* AI Tone Chat Bar */}
-        <div className="absolute bottom-8 left-0 right-0 flex justify-center pointer-events-none z-30">
-          <div 
-            className={`bg-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-100 pointer-events-auto transition-all duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] flex items-center overflow-hidden
-            ${isCompiled && !isCompiling ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'}
-            ${isChatExpanded ? 'w-[calc(100%-2rem)] md:w-[90%] max-w-[700px] h-14 md:h-16 rounded-[2rem] px-1.5 md:px-2' : 'w-14 h-14 rounded-full cursor-pointer hover:shadow-xl hover:-translate-y-1 px-0 justify-center'}
-            `}
-            onClick={() => { if (!isChatExpanded) setIsChatExpanded(true); }}
-            title={!isChatExpanded ? "Adjust Tone with AI" : ""}
-          >
-            <div 
-              onClick={(e) => {
-                if (isChatExpanded) {
-                  e.stopPropagation();
-                  setIsChatExpanded(false);
-                }
-              }}
-              className={`shrink-0 flex items-center justify-center transition-all duration-500 cursor-pointer ${isChatExpanded ? 'w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-gradient-to-br from-purple-50 to-blue-50 border border-purple-100/50 hover:bg-purple-100/50' : 'w-14 h-14 text-[#5D5FEF]'}`}
-            >
-              <Sparkles size={isChatExpanded ? 20 : 24} className={isChatExpanded ? "text-[#5D5FEF] md:w-5 md:h-5 w-4 h-4" : ""} />
-            </div>
-            
-            <div className={`flex-1 flex items-center gap-2 md:gap-3 transition-all duration-500 min-w-0 ${isChatExpanded ? 'opacity-100 ml-2 md:ml-3' : 'opacity-0 w-0 hidden'}`}>
-              <input 
-                type="text" 
-                value={chatMessage}
-                onChange={(e) => setChatMessage(e.target.value)}
-                placeholder="Tell AI to adjust tone (e.g., 'Make it sound more advanced')"
-                className="flex-1 min-w-0 bg-transparent border-none focus:outline-none text-sm md:text-base font-medium text-gray-900 placeholder:text-gray-400 w-full truncate"
-                disabled={!isCompiled || isCompiling || !isChatExpanded}
-                autoFocus={isChatExpanded}
-                onBlur={() => { if (!chatMessage.trim()) setIsChatExpanded(false); }}
-                onKeyDown={(e) => { 
-                  if (e.key === 'Escape') setIsChatExpanded(false); 
-                  if (e.key === 'Enter') handleToneChat();
-                }}
-              />
-              <button 
-                onClick={handleToneChat}
-                className={`w-11 h-11 md:w-12 md:h-12 rounded-2xl flex items-center justify-center transition-all shrink-0 ${chatMessage.trim() ? 'bg-black text-white hover:bg-gray-800 shadow-md' : 'bg-gray-100 text-white/50'}`}
-                disabled={!chatMessage.trim() || !isCompiled || isCompiling}
-              >
-                <Send size={16} className={chatMessage.trim() ? "ml-0.5 md:w-4 md:h-4 w-3.5 h-3.5" : "md:w-4 md:h-4 w-3.5 h-3.5"} />
-              </button>
-            </div>
-          </div>
         </div>
 
       </div>
