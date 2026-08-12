@@ -6,7 +6,7 @@ const Header = () => {
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  if (location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/workspace') || location.state?.fromDashboard) {
+  if (location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/workspace') || location.pathname.startsWith('/reports') || location.state?.fromDashboard) {
     return null;
   }
   return (

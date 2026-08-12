@@ -46,7 +46,7 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#1C1C1E] flex font-sans relative">
+    <div className="min-h-screen bg-[#242528] flex font-sans relative">
       
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
@@ -101,7 +101,7 @@ const Dashboard = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:ml-[260px] p-6 md:p-12 overflow-y-auto h-screen w-full">
+      <div className="flex-1 lg:ml-[260px] p-6 md:p-12 overflow-y-auto h-screen w-full relative z-10">
         
         {/* Top Bar */}
         <div className="flex items-center justify-between mb-8 md:mb-12">
@@ -150,41 +150,58 @@ const Dashboard = () => {
         {/* Metrics/Credit Banner */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           {/* Card 1 */}
-          <div className="bg-[#2C2C2E] rounded-[2rem] p-8 shadow-sm border border-white/5 flex flex-col justify-between hover:bg-[#333335] transition-colors">
-            <div className="mb-8">
+          <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2rem] p-8 border border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),0_8px_32px_rgba(0,0,0,0.4)] flex flex-col justify-between hover:-translate-y-1 hover:bg-[#2C2C2E]/40 hover:border-white/[0.12] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-500 relative overflow-hidden group">
+            <div className="mb-8 relative z-10">
               <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Active Plan</span>
             </div>
-            <div>
-              <h3 className="text-3xl font-bold text-white mb-1">{profile?.is_premium ? profile.premium_plan : 'Trial Tier'}</h3>
-              <p className="text-xs text-green-400 font-medium">{profile?.is_premium ? 'Premium active' : 'Free forever'}</p>
+            <div className="relative z-10">
+              <h3 className="text-3xl font-black text-white mb-1 tracking-tight">{profile?.is_premium ? profile.premium_plan : 'Trial Tier'}</h3>
+              <p className="text-xs text-green-400 font-medium flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
+                {profile?.is_premium ? 'Premium active' : 'Free forever'}
+              </p>
             </div>
           </div>
 
           {/* Card 2 */}
-          <div className="bg-[#2C2C2E] rounded-[2rem] p-8 shadow-sm border border-white/5 flex flex-col justify-between hover:bg-[#333335] transition-colors">
-            <div className="mb-8">
+          <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2rem] p-8 border border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),0_8px_32px_rgba(0,0,0,0.4)] flex flex-col justify-between hover:-translate-y-1 hover:bg-[#2C2C2E]/40 hover:border-white/[0.12] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-500 relative overflow-hidden group">
+            <div className="mb-8 relative z-10">
               <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Logs Available</span>
             </div>
-            <div>
-              <h3 className="text-3xl font-bold text-white mb-1">{profile?.free_generations_left}</h3>
-              <p className="text-xs text-white/50 font-medium">Generations remaining</p>
+            <div className="flex items-end justify-between relative z-10">
+              <div>
+                <h3 className="text-3xl font-black text-white mb-1 tracking-tight">{profile?.free_generations_left}</h3>
+                <p className="text-xs text-white/50 font-medium">Generations remaining</p>
+              </div>
+              <div className="relative w-12 h-12 shrink-0">
+                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                  <path className="text-white/10" strokeDasharray="100 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
+                  <path className="text-[#5D5FEF] group-hover:text-blue-400 transition-colors duration-500" strokeDasharray={`${Math.min(((profile?.free_generations_left || 0) / 20) * 100, 100)}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
+                </svg>
+              </div>
             </div>
           </div>
 
           {/* Card 3 */}
-          <div className="bg-[#2C2C2E] rounded-[2rem] p-8 shadow-sm border border-white/5 flex flex-col justify-between hover:bg-[#333335] transition-colors">
-            <div className="mb-8">
+          <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2rem] p-8 border border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),0_8px_32px_rgba(0,0,0,0.4)] flex flex-col justify-between hover:-translate-y-1 hover:bg-[#2C2C2E]/40 hover:border-white/[0.12] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-500 relative overflow-hidden group">
+            <div className="mb-8 relative z-10">
               <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Total Generated</span>
             </div>
-            <div>
-              <h3 className="text-3xl font-bold text-white mb-1">{profile?.total_weeks_logged}</h3>
+            <div className="relative z-10">
+              <h3 className="text-3xl font-black text-white mb-1 tracking-tight">{profile?.total_weeks_logged}</h3>
               <p className="text-xs text-white/50 font-medium">Weeks logged</p>
+            </div>
+            {/* Sparkline decoration */}
+            <div className="absolute bottom-0 left-0 right-0 h-12 opacity-20 group-hover:opacity-40 transition-opacity flex items-end px-6 gap-1.5 z-0">
+              {[30, 50, 40, 70, 55, 85, 100].map((h, i) => (
+                <div key={i} className="flex-1 bg-[#5D5FEF] rounded-t-sm" style={{ height: `${h}%` }}></div>
+              ))}
             </div>
           </div>
         </div>
 
         {/* Recent Reports List */}
-        <div className="bg-[#2C2C2E] rounded-[2rem] p-8 md:p-10 shadow-sm border border-white/5">
+        <div className="bg-[#2C2C2E]/20 backdrop-blur-3xl rounded-[2rem] p-8 md:p-10 border border-white/[0.05] shadow-[inset_0_1px_1px_rgba(255,255,255,0.02),0_8px_32px_rgba(0,0,0,0.4)] relative z-10">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-xl font-bold text-white">Recent Reports</h2>
             <button className="text-sm font-semibold text-white/50 hover:text-white transition-colors">View All</button>
@@ -203,7 +220,7 @@ const Dashboard = () => {
                 const titleSnippet = report.compiled_content?.substring(0, 40) + '...' || `Week ${report.week_number} Log`;
                 
                 return (
-                  <div key={report.id} className="flex flex-col md:flex-row md:items-center justify-between p-5 md:p-4 hover:bg-white/5 rounded-2xl transition-colors border border-white/5 md:border-transparent hover:border-white/5 gap-4 md:gap-0 cursor-pointer group bg-white/[0.02] md:bg-transparent" onClick={() => navigate(`/workspace/${report.week_number}`)}>
+                  <div key={report.id} className="flex flex-col md:flex-row md:items-center justify-between p-5 md:p-4 rounded-2xl transition-all duration-500 border border-transparent md:border-transparent gap-4 md:gap-0 cursor-pointer group hover:bg-[#2C2C2E]/40 hover:backdrop-blur-3xl hover:border-white/[0.08] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),0_4px_20px_rgba(0,0,0,0.3)] hover:-translate-y-0.5" onClick={() => navigate(`/workspace/${report.week_number}`)}>
                     
                     {/* Top Section (Mobile) / Left Section (Desktop) */}
                     <div className="flex items-start md:items-center justify-between w-full md:w-1/3 gap-4 md:gap-5">
