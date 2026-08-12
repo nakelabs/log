@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Settings, Globe, HelpCircle, ArrowUpCircle, DownloadCloud, Info, LogOut } from 'lucide-react';
 
-const ProfileDropdown = ({ isOpen, onClose, onOpenSettings }) => {
+const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, profile }) => {
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -26,7 +26,7 @@ const ProfileDropdown = ({ isOpen, onClose, onOpenSettings }) => {
       className="absolute top-14 right-0 w-72 bg-[#2C2C2E] border border-white/10 rounded-2xl shadow-2xl py-2 z-50 animate-in slide-in-from-top-2 fade-in duration-200"
     >
       <div className="px-4 py-3 border-b border-white/5 mb-1 text-white/50 text-sm font-medium">
-        johnsmith@gmail.com
+        {profile?.matric_number || 'Student'}
       </div>
       
       <div className="px-2">

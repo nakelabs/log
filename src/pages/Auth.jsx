@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, ArrowRight, Hash, Building } from 'lucide-react';
+import { Mail, Lock, User, Hash, Building } from 'lucide-react';
+import { login, register, tokenStorage } from '../services/api.js';
 
 const Auth = ({ initialMode }) => {
   const location = useLocation();
@@ -18,27 +19,58 @@ const Auth = ({ initialMode }) => {
     email: '',
     matricNumber: '',
     institution: '',
+    department: '',
     password: '',
-    rememberMe: false
+    rememberMe: false,
   });
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
+    setError('');
     setFormData((prev) => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === 'checkbox' ? checked : value,
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Submitted:', formData);
-    navigate('/dashboard');
+    setError('');
+    setIsLoading(true);
+
+    try {
+      if (isSignUp) {
+        const data = await register({
+          name: formData.fullName,
+          email: formData.email,
+          matric_number: formData.matricNumber,
+          institution: formData.institution,
+          department: formData.department,
+          password: formData.password,
+        });
+        // register returns an access_token — store it so user is signed in
+        if (data?.access_token) {
+          tokenStorage.set(data.access_token);
+        }
+      } else {
+        // OAuth2 uses email as the username field
+        await login({ username: formData.email, password: formData.password });
+      }
+
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message ?? 'Something went wrong. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-[#1C1C1E] flex items-center justify-center p-4 md:p-8 font-sans">
-      <div className="w-full max-w-6xl min-h-[720px] flex flex-col lg:flex-row items-stretch gap-8">
+      <div className="w-full max-w-5xl min-h-[640px] flex flex-col lg:flex-row items-stretch gap-6 md:gap-8">
         
         {/* Left Side: Form */}
         <div className="flex-1 bg-[#1C1C1E] p-6 md:p-12 flex flex-col justify-between">
@@ -110,6 +142,23 @@ const Auth = ({ initialMode }) => {
                       />
                     </div>
                   </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#2C2C2E] uppercase tracking-wider mb-2">
+                      Department
+                    </label>
+                    <div className="relative">
+                      <Building className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" size={18} />
+                      <input
+                        type="text"
+                        name="department"
+                        value={formData.department}
+                        onChange={handleChange}
+                        placeholder="e.g. Computer Science"
+                        required
+                        className="w-full bg-transparent rounded-2xl py-3.5 pl-11 pr-4 text-sm text-white border border-white/10 shadow-sm focus:outline-none focus:border-white/30 transition-all"
+                      />
+                    </div>
+                  </div>
                 </>
               )}
 
@@ -167,11 +216,18 @@ const Auth = ({ initialMode }) => {
                 </div>
               )}
 
+              {error && (
+                <p className="text-red-400 text-xs font-medium bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">
+                  {error}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="w-full py-4 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white font-semibold text-sm rounded-2xl transition-all shadow-md hover:shadow-lg mt-6"
+                disabled={isLoading}
+                className="w-full py-4 bg-[#2C2C2E] hover:bg-[#3a3a3c] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-2xl transition-all shadow-md hover:shadow-lg mt-6"
               >
-                {isSignUp ? 'Sign up' : 'Sign in'}
+                {isLoading ? (isSignUp ? 'Creating account…' : 'Signing in…') : (isSignUp ? 'Sign up' : 'Sign in')}
               </button>
             </form>
 

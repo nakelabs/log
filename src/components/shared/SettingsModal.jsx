@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Settings as SettingsIcon, User, Shield, CreditCard, Box, Clock, Code, BookOpen, Link as LinkIcon, Puzzle, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
-const SettingsModal = ({ isOpen, onClose }) => {
+const SettingsModal = ({ isOpen, onClose, profile }) => {
   const [activeTab, setActiveTab] = useState('general');
   const navigate = useNavigate();
 
@@ -90,8 +90,8 @@ const SettingsModal = ({ isOpen, onClose }) => {
                 
                 <div className="flex items-center justify-between py-4 border-b border-white/10">
                   <span className="text-sm font-medium text-white/80">Avatar</span>
-                  <div className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center font-bold text-lg">
-                    J
+                  <div className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center font-bold text-lg uppercase">
+                    {profile?.name?.charAt(0) || 'U'}
                   </div>
                 </div>
 
@@ -100,25 +100,16 @@ const SettingsModal = ({ isOpen, onClose }) => {
                     <label className="block text-sm font-medium text-white/80 mb-2">Full name</label>
                     <input 
                       type="text" 
-                      value="John Smith" 
+                      value={profile?.name || ''} 
                       readOnly 
                       className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-white/80 mb-2">Email address</label>
+                    <label className="block text-sm font-medium text-white/80 mb-2">Department</label>
                     <input 
                       type="text" 
-                      value="johnsmith@gmail.com" 
-                      readOnly 
-                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-white/80 mb-2">Institution</label>
-                    <input 
-                      type="text" 
-                      value="University of Lagos" 
+                      value={profile?.department || ''} 
                       readOnly 
                       className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
                     />
@@ -127,7 +118,7 @@ const SettingsModal = ({ isOpen, onClose }) => {
                     <label className="block text-sm font-medium text-white/80 mb-2">Matric Number</label>
                     <input 
                       type="text" 
-                      value="19/ENG04/000" 
+                      value={profile?.matric_number || ''} 
                       readOnly 
                       className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
                     />
@@ -137,14 +128,16 @@ const SettingsModal = ({ isOpen, onClose }) => {
                     <div className="w-full flex items-center justify-between bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                        <span className="text-sm text-white font-medium">Trial Tier</span>
+                        <span className="text-sm text-white font-medium">{profile?.is_premium ? profile.premium_plan : 'Trial Tier'}</span>
                       </div>
-                      <button 
-                        onClick={() => { onClose(); navigate('/pricing', { state: { fromDashboard: true } }); }}
-                        className="text-xs text-[#5D5FEF] font-semibold hover:text-white transition-colors"
-                      >
-                        Upgrade
-                      </button>
+                      {!profile?.is_premium && (
+                        <button 
+                          onClick={() => { onClose(); navigate('/pricing', { state: { fromDashboard: true } }); }}
+                          className="text-xs text-[#5D5FEF] font-semibold hover:text-white transition-colors"
+                        >
+                          Upgrade
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

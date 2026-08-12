@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { CheckCircle2, Check, CheckCircle, ArrowLeft } from 'lucide-react';
 import { PaystackButton } from 'react-paystack';
+import { getProfile } from '../services/api.js';
 
 const CheckIcon = () => (
   <div className="bg-[#1a1a1a] rounded-full p-0.5 flex-shrink-0">
@@ -13,6 +14,20 @@ const Pricing = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const isFromDashboard = location.state?.fromDashboard;
+
+  const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const data = await getProfile();
+        setProfile(data);
+      } catch (err) {
+        // Not logged in, it's fine for the public pricing page
+      }
+    };
+    fetchUser();
+  }, []);
 
   const publicKey = "pk_test_placeholder_key_for_log_ai";
   
@@ -26,11 +41,11 @@ const Pricing = () => {
   };
 
   const getPaystackProps = (amountInNaira, text) => ({
-    email: "johnsmith@gmail.com",
+    email: profile?.matric_number ? `${profile.matric_number.replace(/\//g, '')}@log.ai` : "guest@log.ai",
     amount: amountInNaira * 100, // Paystack takes amount in kobo
     metadata: {
-      name: "John Smith",
-      phone: "08000000000",
+      name: profile?.name || "Log AI Student",
+      matric_number: profile?.matric_number || "",
     },
     publicKey,
     text,
@@ -201,7 +216,7 @@ const Pricing = () => {
                 <h4 className="text-lg font-semibold text-white mb-1">Technical Report Generator</h4>
                 <p className="text-sm text-white/50 max-w-[250px]">Compiles all weekly logs into a standard 5-chapter Word document.</p>
               </div>
-              <div className="text-2xl font-semibold text-white">₦2,000</div>
+              <div className="text-2xl font-semibold text-white">₦3,000</div>
             </div>
 
             <div className="bg-[#1C1C1E] rounded-3xl p-8 border border-white/10 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow cursor-pointer">
@@ -209,7 +224,7 @@ const Pricing = () => {
                 <h4 className="text-lg font-semibold text-white mb-1">Defense Slide Deck Engine</h4>
                 <p className="text-sm text-white/50 max-w-[250px]">Automatically generates your summary PowerPoint presentation.</p>
               </div>
-              <div className="text-2xl font-semibold text-white">₦1,500</div>
+              <div className="text-2xl font-semibold text-white">₦4,000</div>
             </div>
           </div>
         </div>

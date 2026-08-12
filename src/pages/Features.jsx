@@ -53,6 +53,32 @@ const featuresData = [
       'Editable Word document exports'
     ],
     mockupType: 'export'
+  },
+  {
+    id: '05',
+    label: 'REPORT',
+    tagline: 'automated final compilation',
+    title: 'Your final technical report, generated instantly.',
+    description: 'Compiles all your weekly logs into a standard 5-chapter Word document ready for submission.',
+    bullets: [
+      'Standard 5-chapter format',
+      'Automatic compilation',
+      'Export to Word format'
+    ],
+    mockupType: 'report'
+  },
+  {
+    id: '06',
+    label: 'SLIDES',
+    tagline: 'defense presentation',
+    title: 'Defense slides ready in minutes.',
+    description: 'Automatically generates a summary PowerPoint presentation for your final SIWES defense.',
+    bullets: [
+      'Professional slide layouts',
+      'Key points highlighted',
+      'Export to PowerPoint'
+    ],
+    mockupType: 'slides'
   }
 ];
 
@@ -102,6 +128,34 @@ const Mockup = ({ type }) => {
               Diagnosed and resolved network connectivity issues in the primary laboratory by replacing degraded CAT6 transmission cables, restoring optimal network uptime.
             </p>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'report') {
+    return (
+      <div className="bg-[#1C1C1E] w-full h-full rounded-2xl p-6 flex flex-col relative border border-white/5 shadow-inner">
+        <div className="flex-1 flex flex-col gap-4 justify-center items-center">
+          <div className="bg-orange-500/20 text-orange-400 p-5 rounded-full mb-2">
+            <FileText size={40} />
+          </div>
+          <h4 className="font-semibold text-xl text-white">Final Technical Report</h4>
+          <p className="text-sm text-white/50 text-center max-w-[200px]">Standard 5-chapter format compiled from your logs</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'slides') {
+    return (
+      <div className="bg-[#1C1C1E] w-full h-full rounded-2xl p-6 flex flex-col relative border border-white/5 shadow-inner">
+        <div className="flex-1 flex flex-col gap-4 justify-center items-center">
+          <div className="bg-purple-500/20 text-purple-400 p-5 rounded-full mb-2">
+            <AlignLeft size={40} />
+          </div>
+          <h4 className="font-semibold text-xl text-white">Defense Presentation</h4>
+          <p className="text-sm text-white/50 text-center max-w-[200px]">Summary PowerPoint for your final defense</p>
         </div>
       </div>
     );

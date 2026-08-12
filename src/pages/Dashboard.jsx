@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Home, FilePlus, Settings, LogOut, Bell, Zap, FileText, CheckCircle, Download, Eye, Menu, X } from 'lucide-react';
+import { Home, FilePlus, Settings, LogOut, Bell, Zap, FileText, CheckCircle, Download, Eye, Menu, X, Loader2 } from 'lucide-react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
+import { getProfile, getRecentReports, logout } from '../services/api.js';
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -10,33 +11,39 @@ const Dashboard = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Dummy data for recent reports
-  const recentReports = [
-    {
-      id: 1,
-      week: 'Week 1',
-      title: 'Introduction to SIWES and Company Orientation',
-      status: 'Completed',
-      date: 'Aug 12',
-      time: '14:30'
-    },
-    {
-      id: 2,
-      week: 'Week 2',
-      title: 'Software Development Lifecycle Basics',
-      status: 'Draft',
-      date: 'Aug 19',
-      time: '09:15'
-    },
-    {
-      id: 3,
-      week: 'Week 3',
-      title: 'Frontend Component Architecture',
-      status: 'Pending',
-      date: 'Aug 26',
-      time: '11:00'
-    }
-  ];
+  const [profile, setProfile] = useState(null);
+  const [recentReports, setRecentReports] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [profileData, reportsData] = await Promise.all([
+          getProfile(),
+          getRecentReports()
+        ]);
+        setProfile(profileData);
+        setRecentReports(reportsData);
+      } catch (err) {
+        console.error('Failed to load dashboard data:', err);
+        if (err.status === 401) {
+          logout();
+          navigate('/');
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchData();
+  }, [navigate]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#1C1C1E] flex items-center justify-center font-sans">
+        <Loader2 className="w-8 h-8 text-white/50 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#1C1C1E] flex font-sans relative">
@@ -103,7 +110,7 @@ const Dashboard = () => {
             </button>
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-white mb-1">Dashboard</h1>
-              <p className="text-white/50 text-xs md:text-sm font-medium">Welcome back, John.</p>
+              <p className="text-white/50 text-xs md:text-sm font-medium">Welcome back, {profile?.name?.split(' ')[0] || 'User'}.</p>
             </div>
           </div>
 
@@ -117,12 +124,12 @@ const Dashboard = () => {
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 className="flex items-center gap-3 hover:bg-white/5 p-1 pr-3 rounded-full transition-colors cursor-pointer"
               >
-                <div className="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center font-bold text-lg border-2 border-white/20 shadow-sm">
-                  J
+                <div className="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center font-bold text-lg border-2 border-white/20 shadow-sm uppercase">
+                  {profile?.name?.charAt(0) || 'U'}
                 </div>
                 <div className="hidden md:block text-left">
-                  <p className="text-sm font-bold text-white leading-tight">John Smith</p>
-                  <p className="text-xs text-white/50 font-medium mt-0.5">johnsmith@gmail.com</p>
+                  <p className="text-sm font-bold text-white leading-tight">{profile?.name || 'User'}</p>
+                  <p className="text-xs text-white/50 font-medium mt-0.5">{profile?.matric_number || ''}</p>
                 </div>
               </button>
               
@@ -130,6 +137,7 @@ const Dashboard = () => {
                 isOpen={isDropdownOpen}
                 onClose={() => setIsDropdownOpen(false)}
                 onOpenSettings={() => setIsSettingsOpen(true)}
+                profile={profile}
               />
             </div>
           </div>
@@ -143,8 +151,8 @@ const Dashboard = () => {
               <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Active Plan</span>
             </div>
             <div>
-              <h3 className="text-3xl font-bold text-white mb-1">Trial Tier</h3>
-              <p className="text-xs text-green-400 font-medium">Free forever</p>
+              <h3 className="text-3xl font-bold text-white mb-1">{profile?.is_premium ? profile.premium_plan : 'Trial Tier'}</h3>
+              <p className="text-xs text-green-400 font-medium">{profile?.is_premium ? 'Premium active' : 'Free forever'}</p>
             </div>
           </div>
 
@@ -154,8 +162,8 @@ const Dashboard = () => {
               <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Logs Available</span>
             </div>
             <div>
-              <h3 className="text-3xl font-bold text-white mb-1">2 / 2</h3>
-              <p className="text-xs text-white/50 font-medium">Refreshes next Monday</p>
+              <h3 className="text-3xl font-bold text-white mb-1">{profile?.free_generations_left}</h3>
+              <p className="text-xs text-white/50 font-medium">Generations remaining</p>
             </div>
           </div>
 
@@ -165,8 +173,8 @@ const Dashboard = () => {
               <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Total Generated</span>
             </div>
             <div>
-              <h3 className="text-3xl font-bold text-white mb-1">0</h3>
-              <p className="text-xs text-white/50 font-medium">Ready to start</p>
+              <h3 className="text-3xl font-bold text-white mb-1">{profile?.total_weeks_logged}</h3>
+              <p className="text-xs text-white/50 font-medium">Weeks logged</p>
             </div>
           </div>
         </div>
@@ -179,53 +187,66 @@ const Dashboard = () => {
           </div>
 
           <div className="space-y-4 md:space-y-3">
-            {recentReports.map((report) => (
-              <div key={report.id} className="flex flex-col md:flex-row md:items-center justify-between p-5 md:p-4 hover:bg-white/5 rounded-2xl transition-colors border border-white/5 md:border-transparent hover:border-white/5 gap-4 md:gap-0 cursor-pointer group bg-white/[0.02] md:bg-transparent">
-                
-                {/* Top Section (Mobile) / Left Section (Desktop) */}
-                <div className="flex items-start md:items-center justify-between w-full md:w-1/3 gap-4 md:gap-5">
-                  <div className="flex items-center gap-4 md:gap-5 flex-1 min-w-0">
-                    <div className="w-12 h-12 rounded-full bg-white/5 group-hover:bg-white/10 flex items-center justify-center text-gray-300 font-bold shrink-0 transition-colors">
-                      W{report.id}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="text-sm font-bold text-white">{report.week}</h4>
-                      <p className="text-xs text-white/50 font-medium truncate mt-0.5">{report.title}</p>
-                    </div>
-                  </div>
-                  
-                  {/* Status Pill (Mobile only) */}
-                  <div className="md:hidden shrink-0 mt-1">
-                    <span className="px-2.5 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider text-white/50 bg-white/10">
-                      {report.status}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Status Pill (Desktop only) */}
-                <div className="hidden md:flex w-1/4 items-center justify-center">
-                  <span className="px-3 py-1 text-[11px] font-bold rounded-full uppercase tracking-wider text-white/50 bg-white/10">
-                    {report.status}
-                  </span>
-                </div>
-
-                {/* Bottom Section (Mobile) / Right Section (Desktop) */}
-                <div className="flex items-center justify-between w-full md:w-auto md:flex-1 md:justify-end gap-4 border-t border-white/5 md:border-t-0 pt-4 md:pt-0 mt-1 md:mt-0">
-                  <div className="text-xs text-white/50 font-medium">
-                    {report.date} &nbsp;•&nbsp; {report.time}
-                  </div>
-                  <div className="flex items-center gap-1 md:gap-2 shrink-0">
-                    <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View">
-                      <Eye size={18} />
-                    </button>
-                    <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="Download">
-                      <Download size={18} />
-                    </button>
-                  </div>
-                </div>
-                
+            {recentReports.length === 0 ? (
+              <div className="py-8 text-center text-white/40 text-sm font-medium border border-dashed border-white/10 rounded-2xl">
+                No recent reports found. Time to create your first log!
               </div>
-            ))}
+            ) : (
+              recentReports.map((report) => {
+                const dateObj = new Date(report.updated_at);
+                const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                const timeStr = dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                const titleSnippet = report.compiled_content?.substring(0, 40) + '...' || `Week ${report.week_number} Log`;
+                
+                return (
+                  <div key={report.id} className="flex flex-col md:flex-row md:items-center justify-between p-5 md:p-4 hover:bg-white/5 rounded-2xl transition-colors border border-white/5 md:border-transparent hover:border-white/5 gap-4 md:gap-0 cursor-pointer group bg-white/[0.02] md:bg-transparent" onClick={() => navigate(`/workspace/${report.week_number}`)}>
+                    
+                    {/* Top Section (Mobile) / Left Section (Desktop) */}
+                    <div className="flex items-start md:items-center justify-between w-full md:w-1/3 gap-4 md:gap-5">
+                      <div className="flex items-center gap-4 md:gap-5 flex-1 min-w-0">
+                        <div className="w-12 h-12 rounded-full bg-white/5 group-hover:bg-white/10 flex items-center justify-center text-gray-300 font-bold shrink-0 transition-colors">
+                          W{report.week_number}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h4 className="text-sm font-bold text-white">Week {report.week_number}</h4>
+                          <p className="text-xs text-white/50 font-medium truncate mt-0.5">{titleSnippet}</p>
+                        </div>
+                      </div>
+                      
+                      {/* Status Pill (Mobile only) */}
+                      <div className="md:hidden shrink-0 mt-1">
+                        <span className="px-2.5 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider text-white/50 bg-white/10">
+                          Compiled
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Status Pill (Desktop only) */}
+                    <div className="hidden md:flex w-1/4 items-center justify-center">
+                      <span className="px-3 py-1 text-[11px] font-bold rounded-full uppercase tracking-wider text-white/50 bg-white/10">
+                        Compiled
+                      </span>
+                    </div>
+
+                    {/* Bottom Section (Mobile) / Right Section (Desktop) */}
+                    <div className="flex items-center justify-between w-full md:w-auto md:flex-1 md:justify-end gap-4 border-t border-white/5 md:border-t-0 pt-4 md:pt-0 mt-1 md:mt-0">
+                      <div className="text-xs text-white/50 font-medium">
+                        {dateStr} &nbsp;•&nbsp; {timeStr}
+                      </div>
+                      <div className="flex items-center gap-1 md:gap-2 shrink-0">
+                        <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View">
+                          <Eye size={18} />
+                        </button>
+                        <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="Download">
+                          <Download size={18} />
+                        </button>
+                      </div>
+                    </div>
+                    
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
 
@@ -234,6 +255,7 @@ const Dashboard = () => {
       <SettingsModal 
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
+        profile={profile}
       />
     </div>
   );
