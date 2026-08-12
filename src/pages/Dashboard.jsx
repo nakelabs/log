@@ -46,7 +46,7 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#242528] flex font-sans relative">
+    <div className="min-h-screen bg-[#38393D] flex font-sans relative">
       
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (

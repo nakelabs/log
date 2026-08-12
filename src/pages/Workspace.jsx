@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Play, Download, Sparkles, Send, FileText, Briefcase, CheckCircle } from 'lucide-react';
 import { sendChatMessage, getChatHistory, getReports } from '../services/api';
+import html2pdf from 'html2pdf.js';
 
 const Workspace = () => {
   const { week_id } = useParams();
@@ -151,6 +152,21 @@ const Workspace = () => {
     } finally {
       setIsCompiling(false);
     }
+  };
+
+  const handleDownloadPDF = () => {
+    const element = document.getElementById('print-container');
+    if (!element) return;
+    
+    const opt = {
+      margin:       0.5,
+      filename:     `SIWES_Week_${selectedWeek}_Logbook.pdf`,
+      image:        { type: 'jpeg', quality: 0.98 },
+      html2canvas:  { scale: 2, useCORS: true, logging: false },
+      jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+    };
+    
+    html2pdf().set(opt).from(element).save();
   };
 
   // --- PHASE 1: INITIAL PROMPT SCREEN (Gemini Style) ---
@@ -390,7 +406,7 @@ const Workspace = () => {
             <span>Generation Complete</span>
           </div>
           <button 
-            onClick={() => window.print()}
+            onClick={handleDownloadPDF}
             className={`px-6 py-3 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${isCompiled ? 'bg-[#2C2C2E] text-white hover:bg-[#3a3a3c]' : 'bg-gray-800 text-white/50 cursor-not-allowed'}`}
             disabled={!isCompiled}
           >
