@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { CheckCircle2, Check, CheckCircle, ArrowLeft } from 'lucide-react';
-import { PaystackButton } from 'react-paystack';
-import { getProfile } from '../services/api.js';
+import { getProfile, initializePayment } from '../services/api.js';
 
 const CheckIcon = () => (
   <div className="bg-[#1a1a1a] rounded-full p-0.5 flex-shrink-0">
@@ -29,29 +28,31 @@ const Pricing = () => {
     fetchUser();
   }, []);
 
-  const publicKey = "pk_test_placeholder_key_for_log_ai";
-  
-  const handlePaystackSuccessAction = (reference) => {
-    console.log("Sending transaction reference to backend:", reference);
-    alert(`Payment successful! Transaction Reference: ${reference.reference}`);
-  };
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
-  const handlePaystackCloseAction = () => {
-    console.log("Paystack dialog closed by user.");
+  const handleCheckout = async (planName) => {
+    if (!profile) {
+      alert("Please ensure you are signed in to upgrade.");
+      navigate('/signin');
+      return;
+    }
+    
+    setIsCheckingOut(true);
+    try {
+      const response = await initializePayment({ 
+        plan: planName,
+        callback_url: `${window.location.origin}/dashboard`
+      });
+      if (response && response.authorization_url) {
+        window.location.href = response.authorization_url; // Redirect to Paystack secure checkout
+      }
+    } catch (err) {
+      console.error("Payment initialization error:", err);
+      alert("Failed to initialize payment. Please try again.");
+    } finally {
+      setIsCheckingOut(false);
+    }
   };
-
-  const getPaystackProps = (amountInNaira, text) => ({
-    email: profile?.matric_number ? `${profile.matric_number.replace(/\//g, '')}@log.ai` : "guest@log.ai",
-    amount: amountInNaira * 100, // Paystack takes amount in kobo
-    metadata: {
-      name: profile?.name || "Log AI Student",
-      matric_number: profile?.matric_number || "",
-    },
-    publicKey,
-    text,
-    onSuccess: (reference) => handlePaystackSuccessAction(reference),
-    onClose: handlePaystackCloseAction,
-  });
 
   return (
     <div className="min-h-screen bg-[#1C1C1E] pt-24 pb-32 px-4 md:px-8 font-sans relative">
@@ -118,10 +119,13 @@ const Pricing = () => {
                 <span className="text-white/50 font-medium mb-1">/Month</span>
               </div>
               {isFromDashboard ? (
-                <PaystackButton
-                  {...getPaystackProps(3000, "Get Monthly Pass")}
-                  className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors shadow-lg shadow-black/10 flex items-center justify-center"
-                />
+                <button
+                  onClick={() => handleCheckout("Monthly Pass")}
+                  disabled={isCheckingOut}
+                  className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] disabled:opacity-50 text-white rounded-2xl font-medium text-sm transition-colors shadow-lg shadow-black/10 flex items-center justify-center"
+                >
+                  {isCheckingOut ? 'Loading...' : 'Get Monthly Pass'}
+                </button>
               ) : (
                 <Link to="/signup" className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors shadow-lg shadow-black/10 flex items-center justify-center">
                   Get Monthly Pass
@@ -168,10 +172,13 @@ const Pricing = () => {
                 <span className="text-white/50 font-medium mb-1">/60 Days</span>
               </div>
               {isFromDashboard ? (
-                <PaystackButton
-                  {...getPaystackProps(5000, "Get Bundle")}
-                  className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors flex items-center justify-center"
-                />
+                <button
+                  onClick={() => handleCheckout("Optimization bundle")}
+                  disabled={isCheckingOut}
+                  className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] disabled:opacity-50 text-white rounded-2xl font-medium text-sm transition-colors flex items-center justify-center"
+                >
+                  {isCheckingOut ? 'Loading...' : 'Get Bundle'}
+                </button>
               ) : (
                 <Link to="/signup" className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors flex items-center justify-center">
                   Get Bundle

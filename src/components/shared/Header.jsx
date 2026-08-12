@@ -24,7 +24,7 @@ const Header = () => {
       <div className="hidden md:flex items-center gap-4 text-sm font-medium">
         <Link to="/signin" className="text-white/60 hover:text-white transition-colors">Sign in</Link>
         <Link to="/signup" className="px-6 py-2.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white font-bold text-xs tracking-[0.15em] uppercase btn-cut-sm transition-colors rounded-none inline-block">
-          GET DEMO
+          GET STARTED
         </Link>
       </div>
 
@@ -45,7 +45,7 @@ const Header = () => {
           <div className="h-px w-20 bg-white/10 my-2"></div>
           <Link to="/signin" onClick={() => setIsMobileMenuOpen(false)} className="text-xl font-bold text-white/60 hover:text-white transition-colors">Sign in</Link>
           <Link to="/signup" onClick={() => setIsMobileMenuOpen(false)} className="px-8 py-4 bg-white text-black font-black text-sm tracking-[0.15em] uppercase btn-cut-sm transition-colors rounded-none mt-4">
-            GET DEMO
+            GET STARTED
           </Link>
         </div>
       )}
