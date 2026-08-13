@@ -226,7 +226,12 @@ const Workspace = () => {
               <textarea
                 value={roughNotes}
                 onChange={(e) => setRoughNotes(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleInitialCompile(); }}
+                onKeyDown={(e) => { 
+                  if (e.key === 'Enter' && !e.shiftKey) { 
+                    e.preventDefault();
+                    handleInitialCompile(); 
+                  } 
+                }}
                 placeholder="Paste your rough notes for the week..."
                 className="w-full h-[140px] bg-transparent text-gray-200 text-base placeholder:text-white/50 focus:outline-none px-5 pt-5 pb-3 resize-none leading-relaxed"
               />
@@ -239,16 +244,6 @@ const Workspace = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <select 
-                    value={field}
-                    onChange={(e) => setField(e.target.value)}
-                    className="bg-transparent text-sm font-semibold text-white/50 focus:outline-none cursor-pointer hover:text-white transition-colors appearance-none"
-                  >
-                    <option value="Software Engineering" className="text-black">Software</option>
-                    <option value="Computer Science" className="text-black">Comp Sci</option>
-                    <option value="Information Technology" className="text-black">IT</option>
-                    <option value="Electrical Engineering" className="text-black">Electrical</option>
-                  </select>
                   <button 
                     onClick={handleInitialCompile}
                     disabled={!roughNotes.trim()}
