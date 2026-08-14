@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, FileText, Download, CheckSquare, AlignLeft, Calendar } from 'lucide-react';
+import { CheckCircle, FileText, DownloadSimple, CheckSquare, TextAlignLeft, Calendar } from '@phosphor-icons/react';
 
 const featuresData = [
   {
@@ -118,7 +118,7 @@ const Mockup = ({ type }) => {
           <div className="flex justify-center -my-4 z-10">
             <div className="bg-[#1C1C1E] p-1.5 rounded-full">
               <div className="bg-orange-500 text-white p-2 rounded-full shadow-lg shadow-orange-500/20">
-                <FileText size={16} />
+                <FileText weight="bold" size={16} />
               </div>
             </div>
           </div>
@@ -139,7 +139,7 @@ const Mockup = ({ type }) => {
         <div className="absolute top-4 right-4 bg-orange-500/20 text-orange-400 text-[10px] font-bold px-2 py-1 rounded border border-orange-500/20">COMING SOON</div>
         <div className="flex-1 flex flex-col gap-4 justify-center items-center">
           <div className="bg-orange-500/20 text-orange-400 p-5 rounded-full mb-2">
-            <FileText size={40} />
+            <FileText weight="bold" size={40} />
           </div>
           <h4 className="font-semibold text-xl text-white">Final Technical Report</h4>
           <p className="text-sm text-white/50 text-center max-w-[200px]">Standard 5-chapter format compiled from your logs</p>
@@ -154,7 +154,7 @@ const Mockup = ({ type }) => {
         <div className="absolute top-4 right-4 bg-purple-500/20 text-purple-400 text-[10px] font-bold px-2 py-1 rounded border border-purple-500/20">COMING SOON</div>
         <div className="flex-1 flex flex-col gap-4 justify-center items-center">
           <div className="bg-purple-500/20 text-purple-400 p-5 rounded-full mb-2">
-            <AlignLeft size={40} />
+            <TextAlignLeft weight="bold" size={40} />
           </div>
           <h4 className="font-semibold text-xl text-white">Defense Presentation</h4>
           <p className="text-sm text-white/50 text-center max-w-[200px]">Summary PowerPoint for your final defense</p>
@@ -173,7 +173,7 @@ const Mockup = ({ type }) => {
         <div className="flex flex-col gap-5">
           <div className="flex gap-4 items-start relative">
             <div className="w-8 h-8 rounded-full bg-green-500/20 border border-green-500/30 flex items-center justify-center flex-shrink-0 relative z-10">
-              <CheckCircle2 size={14} className="text-green-400" />
+              <CheckCircle weight="bold" size={14} className="text-green-400" />
             </div>
             <div className="absolute top-8 left-4 w-[1px] h-8 bg-white/10 -translate-x-1/2"></div>
             <div>
@@ -223,14 +223,14 @@ const Mockup = ({ type }) => {
       <div className="flex-1 flex flex-col gap-3 justify-center">
         <div className="bg-[#2C2C2E] border border-white/5 p-4 rounded-xl flex items-center gap-4 shadow-sm">
           <div className="bg-orange-500/10 text-orange-400 p-2.5 rounded-lg border border-orange-500/20">
-            <FileText size={20} />
+            <FileText weight="bold" size={20} />
           </div>
           <div className="flex-1">
             <h4 className="font-semibold text-sm text-white mb-0.5">SIWES_Week_1_Logbook.pdf</h4>
             <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Formatted Document • Generated Today</p>
           </div>
           <div className="text-white/40">
-            <Download size={18} />
+            <DownloadSimple weight="bold" size={18} />
           </div>
         </div>
       </div>
@@ -303,7 +303,7 @@ const Features = () => {
                   <div className="space-y-4">
                     {feature.bullets.map((bullet, i) => (
                       <div key={i} className="flex items-center gap-4 text-white/90 font-medium">
-                        <CheckCircle2 size={20} className="text-orange-500 flex-shrink-0" />
+                        <CheckCircle weight="bold" size={20} className="text-orange-500 flex-shrink-0" />
                         <span>{bullet}</span>
                       </div>
                     ))}

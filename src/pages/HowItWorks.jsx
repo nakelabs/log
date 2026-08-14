@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bot } from 'lucide-react';
+import { Robot } from '@phosphor-icons/react';
 
 const HowItWorks = () => {
   return (
@@ -14,7 +14,7 @@ const HowItWorks = () => {
           <div className="relative w-full max-w-sm mx-auto md:mx-0">
             {/* Robot illustration placeholder */}
             <div className="w-full aspect-square flex items-center justify-center text-[#5c4d4d] opacity-90 border-b-2 border-[#5c4d4d]">
-               <Bot size={280} strokeWidth={1} />
+               <Robot weight="thin" size={280} />
             </div>
           </div>
         </div>

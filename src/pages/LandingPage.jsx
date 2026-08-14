@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CheckSquare, Clock, FileText, FileDown, Layers, FileSignature } from 'lucide-react';
+import { CheckSquare, Clock, FileText, FileArrowDown, Stack, FilePdf } from '@phosphor-icons/react';
 
 const LandingPage = () => {
   return (
@@ -49,7 +49,7 @@ const LandingPage = () => {
               </div>
               <div className="absolute -bottom-6 -right-6 bg-[#1C1C1E] p-4 rounded-2xl shadow-xl transform rotate-12 border border-white/5">
                 <div className="bg-blue-500 p-2 rounded-lg text-white shadow-inner">
-                  <CheckSquare size={28} strokeWidth={3} />
+                  <CheckSquare weight="bold" size={28} />
                 </div>
               </div>
             </div>
@@ -63,14 +63,14 @@ const LandingPage = () => {
                     <p className="text-sm font-semibold text-white/90">Week 4 Logbook</p>
                     <p className="text-xs text-white/40 font-medium mb-3">Ready for formatting</p>
                     <div className="flex items-center justify-center gap-2 text-blue-500 text-xs font-medium bg-blue-50 px-2 py-1.5 rounded w-full">
-                      <Clock size={14} />
+                      <Clock weight="bold" size={14} />
                       <span>Due Friday, 5:00 PM</span>
                     </div>
                   </div>
                 </div>
               </div>
               <div className="absolute top-8 -left-10 bg-[#1C1C1E] p-4 rounded-2xl shadow-xl transform -rotate-6 border border-white/5">
-                <Clock size={32} className="text-white/90" strokeWidth={2} />
+                <Clock weight="bold" size={32} className="text-white/90" />
               </div>
             </div>
 
@@ -109,13 +109,13 @@ const LandingPage = () => {
                 <h3 className="font-semibold text-white/90 mb-4 text-sm">Supported Exports</h3>
                 <div className="flex gap-3 items-center">
                   <div className="bg-[#1C1C1E] p-3 rounded-2xl shadow-md border border-white/5 flex items-center justify-center transform -rotate-6">
-                    <FileDown size={28} className="text-red-500" strokeWidth={2.5} />
+                    <FileArrowDown weight="bold" size={28} className="text-red-500" />
                   </div>
                   <div className="bg-[#1C1C1E] p-4 rounded-2xl shadow-lg border border-white/5 flex items-center justify-center transform scale-110 z-10">
-                    <FileSignature size={32} className="text-purple-600" strokeWidth={2.5} />
+                    <FilePdf weight="bold" size={32} className="text-purple-600" />
                   </div>
                   <div className="bg-[#1C1C1E] p-3 rounded-2xl shadow-md border border-white/5 flex items-center justify-center transform rotate-6">
-                    <FileText size={28} className="text-blue-600" strokeWidth={2.5} />
+                    <FileText weight="bold" size={28} className="text-blue-600" />
                   </div>
                 </div>
               </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Home, FilePlus, Settings, LogOut, Bell, Zap, FileText, CheckCircle, Download, Eye, Menu, X, Loader2 } from 'lucide-react';
+import { House, FilePlus, Gear, SignOut, Bell, FileText, CheckCircle, DownloadSimple, Eye, List, X, CircleNotch } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
@@ -16,6 +16,14 @@ const Dashboard = () => {
   const [profile, setProfile] = useState(null);
   const [recentReports, setRecentReports] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [greeting, setGreeting] = useState('');
+
+  useEffect(() => {
+    const hour = new Date().getHours();
+    if (hour < 12) setGreeting('Good morning');
+    else if (hour < 18) setGreeting('Good afternoon');
+    else setGreeting('Good evening');
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -42,7 +50,7 @@ const Dashboard = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-[#1C1C1E] flex items-center justify-center font-sans">
-        <Loader2 className="w-8 h-8 text-white/50 animate-spin" />
+        <CircleNotch weight="bold" className="w-8 h-8 text-white/50 animate-spin" />
       </div>
     );
   }
@@ -65,22 +73,22 @@ const Dashboard = () => {
           <div className="flex items-center justify-between mb-16 px-2">
             <img src="/logo.png" alt="Log AI Logo" className="h-8 w-auto object-contain brightness-0 invert" />
             <button className="lg:hidden text-white/50 hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
-              <X size={20} />
+              <X weight="bold" size={20} />
             </button>
           </div>
 
           {/* Nav Links */}
           <nav className="space-y-4">
             <Link to="/dashboard" className="flex items-center gap-4 px-4 py-3.5 bg-white/20 rounded-2xl font-medium transition-colors">
-              <Home size={20} />
+              <House weight="bold" size={20} />
               Dashboard
             </Link>
             <Link to="/reports" className="flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
-              <FileText size={20} />
+              <FileText weight="bold" size={20} />
               All Reports
             </Link>
             <button onClick={() => navigate('/workspace/new')} className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
-              <FilePlus size={20} />
+              <FilePlus weight="bold" size={20} />
               Create New Log
             </button>
           </nav>
@@ -92,11 +100,11 @@ const Dashboard = () => {
             onClick={() => setIsSettingsOpen(true)}
             className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white"
           >
-            <Settings size={20} />
+            <Gear weight="bold" size={20} />
             Settings
           </button>
           <button onClick={() => navigate('/')} className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
-            <LogOut size={20} />
+            <SignOut weight="bold" size={20} />
             Logout
           </button>
         </div>
@@ -112,17 +120,17 @@ const Dashboard = () => {
               className="lg:hidden text-white/70 hover:text-white transition-colors"
               onClick={() => setIsMobileMenuOpen(true)}
             >
-              <Menu size={24} />
+              <List weight="bold" size={24} />
             </button>
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-white mb-1">Dashboard</h1>
-              <p className="text-white/50 text-xs md:text-sm font-medium">Welcome back, {profile?.name?.split(' ')[0] || 'User'}.</p>
+              <p className="text-white/50 text-xs md:text-sm font-medium">{greeting}, {profile?.name?.split(' ')[0] || 'User'}.</p>
             </div>
           </div>
 
           <div className="flex items-center gap-6 md:gap-8">
             <button className="relative text-white/50 hover:text-white/60 transition-colors">
-              <Bell size={24} />
+              <Bell weight="bold" size={24} />
               <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#1C1C1E]"></span>
             </button>
             <div className="relative">
@@ -259,10 +267,10 @@ const Dashboard = () => {
                       </div>
                       <div className="flex items-center gap-1 md:gap-2 shrink-0">
                         <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View">
-                          <Eye size={18} />
+                          <Eye weight="bold" size={18} />
                         </button>
                         <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="Download">
-                          <Download size={18} />
+                          <DownloadSimple weight="bold" size={18} />
                         </button>
                       </div>
                     </div>

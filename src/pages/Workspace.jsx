@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Play, Download, Sparkles, Send, FileText, Briefcase, CheckCircle, X, Plus, Mic, ChevronDown } from 'lucide-react';
+import { ArrowLeft, Play, DownloadSimple, Sparkle, PaperPlaneRight, FileText, Briefcase, CheckCircle, X, Plus, CaretDown, Image as ImageIcon } from '@phosphor-icons/react';
 import { sendChatMessage, getChatHistory, getReports } from '../services/api';
 import html2pdf from 'html2pdf.js';
 import ReactMarkdown from 'react-markdown';
@@ -191,9 +191,6 @@ const Workspace = () => {
     return (
       <div className="min-h-screen bg-[#1C1C1E] flex font-sans animate-in fade-in duration-500 relative overflow-hidden">
         
-
-
-
         {/* Minimal Left Sidebar */}
         <div className="hidden md:flex w-[70px] h-full flex-col items-center py-6 shrink-0 z-10 border-r border-white/5">
            {/* Top Logo */}
@@ -203,8 +200,8 @@ const Workspace = () => {
            
            {/* Nav Icons */}
            <div className="flex flex-col gap-8 text-white/50">
-              <button onClick={() => navigate('/dashboard')} className="hover:text-white transition-colors" title="Back to Dashboard"><ArrowLeft size={20} /></button>
-              <button className="hover:text-white transition-colors" title="Logs"><FileText size={20} /></button>
+              <button onClick={() => navigate('/dashboard')} className="hover:text-white transition-colors" title="Back to Dashboard"><ArrowLeft weight="bold" size={20} /></button>
+              <button className="hover:text-white transition-colors" title="Logs"><FileText weight="bold" size={20} /></button>
            </div>
         </div>
 
@@ -214,7 +211,7 @@ const Workspace = () => {
             {/* Mobile Top Nav */}
             <div className="md:hidden absolute top-6 left-6 right-6 flex items-center justify-between">
               <button onClick={() => navigate('/dashboard')} className="text-white/50 hover:text-white transition-colors" title="Back to Dashboard">
-                <ArrowLeft size={20} />
+                <ArrowLeft weight="bold" size={20} />
               </button>
               <img src="/logo.png" alt="Log AI Logo" className="h-6 w-auto object-contain brightness-0 invert" />
               <div className="w-5"></div>
@@ -257,7 +254,7 @@ const Workspace = () => {
               <div className="border-t border-white/5 px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/50 cursor-pointer transition-colors">
-                    <span className="text-lg font-light leading-none mb-0.5">+</span>
+                    <Plus weight="bold" size={18} />
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -270,7 +267,7 @@ const Workspace = () => {
                         : 'bg-white/5 text-white/60 cursor-not-allowed'
                     }`}
                   >
-                    <Send size={14} className={roughNotes.trim() ? "ml-0.5" : ""} />
+                    <PaperPlaneRight weight="bold" size={14} className={roughNotes.trim() ? "ml-0.5" : ""} />
                   </button>
                 </div>
               </div>
@@ -313,7 +310,7 @@ const Workspace = () => {
         <div className={`p-6 border-b border-white/5 flex items-center justify-between shrink-0 transition-colors ${showRightPane ? 'bg-[#2C2C2E]' : 'bg-[#131314] w-full'}`}>
           <div className="flex items-center gap-4">
             <Link to="/dashboard" className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors text-gray-300">
-              <ArrowLeft size={18} />
+              <ArrowLeft weight="bold" size={18} />
             </Link>
             <div>
               <h1 className="text-lg font-black text-white tracking-tight">Week {selectedWeek}</h1>
@@ -325,7 +322,7 @@ const Workspace = () => {
               onClick={() => setShowRightPane(true)}
               className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white text-sm font-bold flex items-center gap-2 transition-colors shadow-sm"
             >
-              <FileText size={16} />
+              <FileText weight="bold" size={16} />
               View Logbook
             </button>
           )}
@@ -334,7 +331,6 @@ const Workspace = () => {
         {/* Scrollable Input Area */}
         <div className={`flex-1 overflow-y-auto p-6 flex flex-col w-full scrollbar-hide`}>
           
-
 
           {chatHistory.length > 0 ? (
             <div className={`flex-1 overflow-y-auto space-y-4 pr-2 scrollbar-hide ${!showRightPane ? 'max-w-3xl mx-auto w-full' : ''}`}>
@@ -386,7 +382,7 @@ const Workspace = () => {
           <div className={`${!showRightPane ? 'max-w-3xl mx-auto w-full' : ''}`}>
             <div className="bg-[#1E1F20] rounded-full pl-3 pr-2 py-2 md:py-2.5 flex items-center shadow-lg w-full relative">
               <button className="w-10 h-10 rounded-full flex items-center justify-center text-gray-400 hover:text-white transition-colors shrink-0" title="Upload Image">
-                <Plus size={22} />
+                <Plus weight="bold" size={22} />
               </button>
               <input 
                 type="text"
@@ -409,7 +405,7 @@ const Workspace = () => {
                     {isCompiling ? (
                       <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                     ) : (
-                      <Send size={16} className="-ml-0.5" />
+                      <PaperPlaneRight weight="bold" size={16} className="-ml-0.5" />
                     )}
                   </button>
                 )}
@@ -430,7 +426,7 @@ const Workspace = () => {
         <div className="h-20 border-b border-white/5 bg-[#2C2C2E]/80 backdrop-blur-md px-10 flex items-center justify-between shrink-0 w-full z-10">
           <div className="flex items-center gap-3 text-sm font-bold text-gray-200">
             <div className="w-8 h-8 rounded-lg bg-green-900/50 text-green-400 flex items-center justify-center">
-              <CheckCircle size={16} />
+              <CheckCircle weight="bold" size={16} />
             </div>
             <span>Generation Complete</span>
           </div>
@@ -440,7 +436,7 @@ const Workspace = () => {
               className={`px-6 py-3 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${isCompiled ? 'bg-[#2C2C2E] text-white hover:bg-[#3a3a3c]' : 'bg-gray-800 text-white/50 cursor-not-allowed'}`}
               disabled={!isCompiled}
             >
-              <Download size={16} />
+              <DownloadSimple weight="bold" size={16} />
               Download PDF
             </button>
             <button
@@ -448,7 +444,7 @@ const Workspace = () => {
               className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/5 hover:bg-white/10 text-white transition-colors"
               title="Close Preview"
             >
-              <X size={18} />
+              <X weight="bold" size={18} />
             </button>
           </div>
         </div>

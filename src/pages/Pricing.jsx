@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { CheckCircle2, Check, CheckCircle, ArrowLeft } from 'lucide-react';
+import { Check, ArrowLeft } from '@phosphor-icons/react';
 import { getProfile, initializePayment } from '../services/api.js';
 
 const CheckIcon = () => (
   <div className="bg-[#1a1a1a] rounded-full p-0.5 flex-shrink-0">
-    <Check size={12} className="text-white" strokeWidth={3} />
+    <Check weight="bold" size={12} className="text-white" />
   </div>
 );
 
@@ -61,7 +61,7 @@ const Pricing = () => {
           onClick={() => navigate(-1)} 
           className="absolute top-8 left-8 text-white/50 hover:text-white transition-colors flex items-center gap-2 font-medium"
         >
-          <ArrowLeft size={20} />
+          <ArrowLeft weight="bold" size={20} />
           <span>Back</span>
         </button>
       )}

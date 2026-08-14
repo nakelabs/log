@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Settings, Globe, HelpCircle, ArrowUpCircle, DownloadCloud, Info, LogOut } from 'lucide-react';
+import { Gear, Globe, Question, ArrowCircleUp, CloudArrowDown, Info, SignOut } from '@phosphor-icons/react';
 
 const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile }) => {
   const dropdownRef = useRef(null);
@@ -35,7 +35,7 @@ const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile 
           className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors"
         >
           <div className="flex items-center gap-3">
-            <Settings size={18} className="text-white/70" />
+            <Gear weight="bold" size={18} className="text-white/70" />
             <span className="font-medium text-sm">Settings</span>
           </div>
           <span className="text-white/30 text-xs">Ctrl+⇧+,</span>
@@ -45,7 +45,7 @@ const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile 
           onClick={() => { onClose(); onOpenHelp(); }}
           className="w-full flex items-center gap-3 px-3 py-2.5 bg-white/10 hover:bg-white/15 rounded-xl text-white transition-colors mb-2"
         >
-          <HelpCircle size={18} className="text-white/70" />
+          <Question weight="bold" size={18} className="text-white/70" />
           <span className="font-medium text-sm">Get help</span>
         </button>
         
@@ -55,13 +55,16 @@ const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile 
           onClick={() => { onClose(); navigate('/pricing', { state: { fromDashboard: true } }); }}
           className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors mt-2"
         >
-          <ArrowUpCircle size={18} className="text-white/70" />
+          <ArrowCircleUp weight="bold" size={18} className="text-white/70" />
           <span className="font-medium text-sm">Upgrade plan</span>
         </button>
 
-        <button className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors">
+        <button 
+          onClick={() => { onClose(); navigate('/learn-more'); }}
+          className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors"
+        >
           <div className="flex items-center gap-3">
-            <Info size={18} className="text-white/70" />
+            <Info weight="bold" size={18} className="text-white/70" />
             <span className="font-medium text-sm">Learn more</span>
           </div>
           <span className="text-white/30">&rsaquo;</span>
@@ -73,7 +76,7 @@ const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile 
           onClick={() => { onClose(); navigate('/'); }}
           className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors mt-2"
         >
-          <LogOut size={18} className="text-white/70" />
+          <SignOut weight="bold" size={18} className="text-white/70" />
           <span className="font-medium text-sm">Log out</span>
         </button>
       </div>

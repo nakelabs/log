@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Settings as SettingsIcon, User, Shield, CreditCard, Box, Clock, Code, BookOpen, Link as LinkIcon, Puzzle, RotateCcw } from 'lucide-react';
+import { X, Gear as SettingsIcon, User, Shield, Link as LinkIcon } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router-dom';
 
 const SettingsModal = ({ isOpen, onClose, profile }) => {
@@ -33,7 +33,7 @@ const SettingsModal = ({ isOpen, onClose, profile }) => {
           onClick={onClose}
           className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors z-50 p-2"
         >
-          <X size={20} />
+          <X weight="bold" size={20} />
         </button>
 
         {/* Left Sidebar */}
@@ -60,19 +60,19 @@ const SettingsModal = ({ isOpen, onClose, profile }) => {
               onClick={() => setActiveTab('general')}
               className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${activeTab === 'general' ? 'bg-white/10 text-white font-medium' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
             >
-              <SettingsIcon size={16} /> General
+              <SettingsIcon weight="bold" size={16} /> General
             </button>
             <button 
               onClick={() => setActiveTab('account')}
               className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${activeTab === 'account' ? 'bg-white/10 text-white font-medium' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
             >
-              <User size={16} /> Account
+              <User weight="bold" size={16} /> Account
             </button>
             <button 
               onClick={() => setActiveTab('privacy')}
               className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${activeTab === 'privacy' ? 'bg-white/10 text-white font-medium' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
             >
-              <Shield size={16} /> Privacy
+              <Shield weight="bold" size={16} /> Privacy
             </button>
 
 
@@ -203,17 +203,17 @@ const SettingsModal = ({ isOpen, onClose, profile }) => {
                   <ul className="space-y-3 mt-6">
                     <li>
                       <a href="#" className="text-[#5D5FEF] hover:underline flex items-center gap-2">
-                        Terms of Service <LinkIcon size={12} />
+                        Terms of Service <LinkIcon weight="bold" size={12} />
                       </a>
                     </li>
                     <li>
                       <a href="#" className="text-[#5D5FEF] hover:underline flex items-center gap-2">
-                        Privacy Policy <LinkIcon size={12} />
+                        Privacy Policy <LinkIcon weight="bold" size={12} />
                       </a>
                     </li>
                     <li>
                       <a href="#" className="text-[#5D5FEF] hover:underline flex items-center gap-2">
-                        Data Processing Agreement <LinkIcon size={12} />
+                        Data Processing Agreement <LinkIcon weight="bold" size={12} />
                       </a>
                     </li>
                   </ul>

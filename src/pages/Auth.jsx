@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, Hash, Building } from 'lucide-react';
+
 import { login, register, tokenStorage } from '../services/api.js';
 
 const Auth = ({ initialMode }) => {
