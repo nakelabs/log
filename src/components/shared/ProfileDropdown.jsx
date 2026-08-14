@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Settings, Globe, HelpCircle, ArrowUpCircle, DownloadCloud, Info, LogOut } from 'lucide-react';
 
-const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, profile }) => {
+const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile }) => {
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -41,7 +41,10 @@ const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, profile }) => {
           <span className="text-white/30 text-xs">Ctrl+⇧+,</span>
         </button>
         
-        <button className="w-full flex items-center gap-3 px-3 py-2.5 bg-white/10 hover:bg-white/15 rounded-xl text-white transition-colors mb-2">
+        <button 
+          onClick={() => { onClose(); onOpenHelp(); }}
+          className="w-full flex items-center gap-3 px-3 py-2.5 bg-white/10 hover:bg-white/15 rounded-xl text-white transition-colors mb-2"
+        >
           <HelpCircle size={18} className="text-white/70" />
           <span className="font-medium text-sm">Get help</span>
         </button>

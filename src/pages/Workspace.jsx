@@ -1,8 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Play, Download, Sparkles, Send, FileText, Briefcase, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Play, Download, Sparkles, Send, FileText, Briefcase, CheckCircle, X, Plus, Mic, ChevronDown } from 'lucide-react';
 import { sendChatMessage, getChatHistory, getReports } from '../services/api';
 import html2pdf from 'html2pdf.js';
+import ReactMarkdown from 'react-markdown';
+
+const MarkdownComponents = {
+  h1: ({node, ...props}) => <h1 className="text-2xl font-bold mt-6 mb-4 text-white" {...props} />,
+  h2: ({node, ...props}) => <h2 className="text-xl font-bold mt-5 mb-3 text-white" {...props} />,
+  h3: ({node, ...props}) => <h3 className="text-lg font-bold mt-4 mb-2 text-white" {...props} />,
+  p: ({node, ...props}) => <p className="mb-4 leading-relaxed" {...props} />,
+  ul: ({node, ...props}) => <ul className="list-disc pl-5 mb-4 space-y-2" {...props} />,
+  ol: ({node, ...props}) => <ol className="list-decimal pl-5 mb-4 space-y-2" {...props} />,
+  li: ({node, ...props}) => <li className="leading-relaxed" {...props} />,
+  strong: ({node, ...props}) => <strong className="font-bold text-gray-100" {...props} />,
+  code: ({node, inline, ...props}) => 
+    inline 
+      ? <code className="bg-[#2A2A2C] px-1.5 py-0.5 rounded text-sm text-gray-200 font-mono" {...props} />
+      : <pre className="bg-[#1A1A1E] p-4 rounded-xl mb-4 overflow-x-auto"><code className="text-sm text-gray-300 font-mono" {...props} /></pre>,
+  blockquote: ({node, ...props}) => <blockquote className="border-l-4 border-gray-500 pl-4 py-1 italic text-gray-400 mb-4" {...props} />
+};
 
 const Workspace = () => {
   const { week_id } = useParams();
@@ -290,10 +307,10 @@ const Workspace = () => {
       </div>
 
       {/* LEFT PANE: INPUT ENGINE (Now single field) */}
-      <div className={`flex-1 md:flex-none w-full md:w-[450px] lg:w-[500px] bg-[#2C2C2E] border-r border-white/5 flex-col md:h-full min-h-0 z-10 shrink-0 shadow-xl relative ${mobileTab === 'editor' ? 'flex' : 'hidden md:flex'}`}>
+      <div className={`flex-1 flex-col md:h-full min-h-0 z-10 shrink-0 relative transition-all duration-500 ease-in-out ${mobileTab === 'editor' ? 'flex' : 'hidden md:flex'} ${showRightPane ? 'md:flex-none w-full md:w-[450px] lg:w-[500px] bg-[#2C2C2E] border-r border-white/5 shadow-xl' : 'w-full bg-[#131314]'}`}>
         
         {/* Header */}
-        <div className="p-6 border-b border-white/5 flex items-center justify-between shrink-0 bg-[#2C2C2E]">
+        <div className={`p-6 border-b border-white/5 flex items-center justify-between shrink-0 transition-colors ${showRightPane ? 'bg-[#2C2C2E]' : 'bg-[#131314] w-full'}`}>
           <div className="flex items-center gap-4">
             <Link to="/dashboard" className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors text-gray-300">
               <ArrowLeft size={18} />
@@ -303,28 +320,24 @@ const Workspace = () => {
               <p className="text-xs font-bold text-white/50 uppercase tracking-widest mt-0.5">Rough Notes</p>
             </div>
           </div>
+          {!showRightPane && (
+            <button 
+              onClick={() => setShowRightPane(true)}
+              className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white text-sm font-bold flex items-center gap-2 transition-colors shadow-sm"
+            >
+              <FileText size={16} />
+              View Logbook
+            </button>
+          )}
         </div>
 
         {/* Scrollable Input Area */}
-        <div className="flex-1 overflow-y-auto p-6 flex flex-col">
+        <div className={`flex-1 overflow-y-auto p-6 flex flex-col w-full scrollbar-hide`}>
           
-          <div className="flex items-center gap-3 mb-6 bg-white/5 p-3 rounded-2xl border border-white/5">
-            <Briefcase size={16} className="text-white/50 ml-2" />
-            <select 
-              value={field}
-              onChange={(e) => setField(e.target.value)}
-              className="bg-transparent flex-1 text-sm font-bold text-gray-300 focus:outline-none cursor-pointer hover:text-white appearance-none"
-            >
-              <option value="Software Engineering">Software Engineering</option>
-              <option value="Computer Science">Computer Science</option>
-              <option value="Information Technology">Information Technology</option>
-              <option value="Computer Engineering">Computer Engineering</option>
-              <option value="Electrical Engineering">Electrical Engineering</option>
-            </select>
-          </div>
+
 
           {chatHistory.length > 0 ? (
-            <div className="flex-1 overflow-y-auto space-y-4 pr-2 custom-scrollbar">
+            <div className={`flex-1 overflow-y-auto space-y-4 pr-2 scrollbar-hide ${!showRightPane ? 'max-w-3xl mx-auto w-full' : ''}`}>
               {chatHistory.map((msg, idx) => {
                 let displayContent = msg.content;
                 const isUser = msg.sender === 'USER' || msg.sender === 'user';
@@ -337,15 +350,26 @@ const Workspace = () => {
                 }
                 
                 return (
-                  <div key={msg.id || idx} className={`p-4 rounded-2xl text-sm ${isUser ? 'bg-white/10 text-white ml-8 border border-white/10' : 'bg-[#1C1C1E] text-gray-300 border border-white/5 mr-8 shadow-inner'}`}>
-                    <span className="font-bold text-[10px] uppercase tracking-wider opacity-50 block mb-2">{isUser ? 'You' : 'Log AI'}</span>
-                    <p className="leading-relaxed whitespace-pre-wrap">{displayContent}</p>
+                  <div key={msg.id || idx} className={`flex w-full mb-2 ${isUser ? 'justify-end' : 'justify-start'}`}>
+                    {isUser ? (
+                      <div className="bg-[#1E1F20] px-5 py-3 rounded-[24px] max-w-[85%] text-gray-200 text-[15px] leading-relaxed">
+                        {displayContent}
+                      </div>
+                    ) : (
+                      <div className="flex w-full max-w-[95%]">
+                        <div className="flex-1 text-gray-200 text-[15px] leading-relaxed pt-1">
+                          <ReactMarkdown components={MarkdownComponents}>
+                            {displayContent}
+                          </ReactMarkdown>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}
             </div>
           ) : (
-            <div className="flex-1 flex flex-col relative group">
+            <div className={`flex-1 flex flex-col relative group ${!showRightPane ? 'max-w-3xl mx-auto w-full' : ''}`}>
               <textarea
                 value={roughNotes}
                 onChange={(e) => setRoughNotes(e.target.value)}
@@ -358,39 +382,49 @@ const Workspace = () => {
         </div>
 
         {/* Footer / Chat Input */}
-        <div className="p-4 md:p-6 border-t border-white/5 bg-[#2C2C2E] shrink-0">
-          <div className="bg-[#1C1C1E] border border-white/10 rounded-2xl p-2 flex items-center focus-within:border-white/20 transition-colors shadow-inner">
-            <input 
-              type="text"
-              value={chatMessage}
-              onChange={(e) => setChatMessage(e.target.value)}
-              placeholder="Ask AI to refine or add details..."
-              className="flex-1 bg-transparent text-sm text-gray-200 focus:outline-none px-3 placeholder:text-white/40"
-              disabled={isCompiling}
-              onKeyDown={(e) => { 
-                if (e.key === 'Enter') handleToneChat();
-              }}
-            />
-            <button 
-              onClick={handleToneChat}
-              disabled={!chatMessage.trim() || isCompiling}
-              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all shrink-0 ${
-                chatMessage.trim() ? 'bg-[#5D5FEF] text-white shadow-md hover:bg-[#4B4DDF]' : 'bg-white/5 text-white/30 cursor-not-allowed'
-              }`}
-            >
-              {isCompiling ? (
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              ) : (
-                <Send size={14} className={chatMessage.trim() ? "ml-0.5" : ""} />
-              )}
-            </button>
+        <div className={`p-4 md:p-6 shrink-0 transition-colors ${showRightPane ? 'bg-[#2C2C2E] border-t border-white/5' : 'bg-[#131314] w-full pb-8'}`}>
+          <div className={`${!showRightPane ? 'max-w-3xl mx-auto w-full' : ''}`}>
+            <div className="bg-[#1E1F20] rounded-full pl-3 pr-2 py-2 md:py-2.5 flex items-center shadow-lg w-full relative">
+              <button className="w-10 h-10 rounded-full flex items-center justify-center text-gray-400 hover:text-white transition-colors shrink-0" title="Upload Image">
+                <Plus size={22} />
+              </button>
+              <input 
+                type="text"
+                value={chatMessage}
+                onChange={(e) => setChatMessage(e.target.value)}
+                placeholder="Ask Log AI..."
+                className="flex-1 bg-transparent text-[15px] text-gray-200 focus:outline-none px-3 placeholder:text-gray-500"
+                disabled={isCompiling}
+                onKeyDown={(e) => { 
+                  if (e.key === 'Enter') handleToneChat();
+                }}
+              />
+              <div className="flex items-center gap-1 shrink-0 pl-2">
+                {chatMessage.trim() && (
+                  <button 
+                    onClick={handleToneChat}
+                    disabled={isCompiling}
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-white bg-white/10 hover:bg-white/20 transition-colors"
+                  >
+                    {isCompiling ? (
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    ) : (
+                      <Send size={16} className="-ml-0.5" />
+                    )}
+                  </button>
+                )}
+              </div>
+            </div>
+            <p className="text-center text-gray-400 text-[11px] mt-4 mb-0 opacity-80">
+              Log AI is an AI and can make mistakes.
+            </p>
           </div>
         </div>
 
       </div>
 
       {/* RIGHT PANE: CANVAS & PREVIEW */}
-      <div className={`flex-1 flex-col min-h-0 md:h-full bg-[#1C1C1E] relative transition-opacity duration-700 ${showRightPane ? 'opacity-100' : 'opacity-0'} ${mobileTab === 'preview' ? 'flex' : 'hidden md:flex'}`}>
+      <div className={`flex-1 flex-col min-h-0 md:h-full bg-[#1C1C1E] relative transition-opacity duration-700 ${mobileTab === 'preview' ? 'flex' : 'hidden'} ${showRightPane ? 'md:flex opacity-100' : 'md:hidden opacity-0'}`}>
         
         {/* Canvas Toolbar */}
         <div className="h-20 border-b border-white/5 bg-[#2C2C2E]/80 backdrop-blur-md px-10 flex items-center justify-between shrink-0 w-full z-10">
@@ -400,14 +434,23 @@ const Workspace = () => {
             </div>
             <span>Generation Complete</span>
           </div>
-          <button 
-            onClick={handleDownloadPDF}
-            className={`px-6 py-3 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${isCompiled ? 'bg-[#2C2C2E] text-white hover:bg-[#3a3a3c]' : 'bg-gray-800 text-white/50 cursor-not-allowed'}`}
-            disabled={!isCompiled}
-          >
-            <Download size={16} />
-            Download PDF
-          </button>
+          <div className="flex items-center gap-4">
+            <button 
+              onClick={handleDownloadPDF}
+              className={`px-6 py-3 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${isCompiled ? 'bg-[#2C2C2E] text-white hover:bg-[#3a3a3c]' : 'bg-gray-800 text-white/50 cursor-not-allowed'}`}
+              disabled={!isCompiled}
+            >
+              <Download size={16} />
+              Download PDF
+            </button>
+            <button
+              onClick={() => setShowRightPane(false)}
+              className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/5 hover:bg-white/10 text-white transition-colors"
+              title="Close Preview"
+            >
+              <X size={18} />
+            </button>
+          </div>
         </div>
 
         {/* Canvas Area (The Document) */}

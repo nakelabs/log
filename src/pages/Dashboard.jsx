@@ -3,12 +3,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Home, FilePlus, Settings, LogOut, Bell, Zap, FileText, CheckCircle, Download, Eye, Menu, X, Loader2 } from 'lucide-react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
+import HelpModal from '../components/shared/HelpModal';
 import { getProfile, getRecentReports, logout } from '../services/api.js';
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const [profile, setProfile] = useState(null);
@@ -141,6 +143,7 @@ const Dashboard = () => {
                 isOpen={isDropdownOpen}
                 onClose={() => setIsDropdownOpen(false)}
                 onOpenSettings={() => setIsSettingsOpen(true)}
+                onOpenHelp={() => setIsHelpOpen(true)}
                 profile={profile}
               />
             </div>
@@ -277,6 +280,11 @@ const Dashboard = () => {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         profile={profile}
+      />
+      
+      <HelpModal 
+        isOpen={isHelpOpen}
+        onClose={() => setIsHelpOpen(false)}
       />
     </div>
   );

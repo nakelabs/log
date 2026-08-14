@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Header from './components/shared/Header'
 import LandingPage from './pages/LandingPage'
 import HowItWorks from './pages/HowItWorks'
+import LearnMore from './pages/LearnMore'
 import Features from './pages/Features'
 import Pricing from './pages/Pricing'
 import Auth from './pages/Auth'
@@ -18,6 +19,7 @@ function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
+          <Route path="/learn-more" element={<LearnMore />} />
           <Route path="/features" element={<Features />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/signin" element={<Auth initialMode="signin" />} />
