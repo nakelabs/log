@@ -253,9 +253,7 @@ const Workspace = () => {
               {/* Bottom Bar */}
               <div className="border-t border-white/5 px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/50 cursor-pointer transition-colors">
-                    <Plus weight="bold" size={18} />
-                  </div>
+                  {/* Plus button removed */}
                 </div>
                 <div className="flex items-center gap-3">
                   <button 
@@ -380,10 +378,7 @@ const Workspace = () => {
         {/* Footer / Chat Input */}
         <div className={`p-4 md:p-6 shrink-0 transition-colors ${showRightPane ? 'bg-[#2C2C2E] border-t border-white/5' : 'bg-[#131314] w-full pb-8'}`}>
           <div className={`${!showRightPane ? 'max-w-3xl mx-auto w-full' : ''}`}>
-            <div className="bg-[#1E1F20] rounded-full pl-3 pr-2 py-2 md:py-2.5 flex items-center shadow-lg w-full relative">
-              <button className="w-10 h-10 rounded-full flex items-center justify-center text-gray-400 hover:text-white transition-colors shrink-0" title="Upload Image">
-                <Plus weight="bold" size={22} />
-              </button>
+            <div className="bg-[#1E1F20] rounded-full pl-5 pr-2 py-2 md:py-2.5 flex items-center shadow-lg w-full relative">
               <input 
                 type="text"
                 value={chatMessage}
