@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { House, FilePlus, Gear, SignOut, Bell, FileText, CheckCircle, DownloadSimple, Eye, List, X, CircleNotch } from '@phosphor-icons/react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { House, FilePlus, Gear, SignOut, Bell, FileText, CheckCircle, DownloadSimple, Eye, List, X, CircleNotch, FileDoc, PresentationChart, CaretDown, MagicWand } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
@@ -12,6 +12,8 @@ const Dashboard = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isGeneratorsOpen, setIsGeneratorsOpen] = useState(false);
+  const location = useLocation();
 
   const [profile, setProfile] = useState(null);
   const [recentReports, setRecentReports] = useState([]);
@@ -37,7 +39,7 @@ const Dashboard = () => {
       } catch (err) {
         console.error('Failed to load dashboard data:', err);
         if (err.status === 401) {
-          logout();
+          await logout();
           navigate('/');
         }
       } finally {
@@ -91,6 +93,29 @@ const Dashboard = () => {
               <FilePlus weight="bold" size={20} />
               Create New Log
             </button>
+            
+            <div>
+              <button onClick={() => setIsGeneratorsOpen(!isGeneratorsOpen)} className={`w-full flex items-center justify-between px-4 py-3.5 rounded-2xl font-medium transition-colors ${location.pathname.startsWith('/generate-') ? 'bg-white/10 text-white' : 'hover:bg-white/10 text-white/80 hover:text-white'}`}>
+                <div className="flex items-center gap-4">
+                  <MagicWand weight="bold" size={20} />
+                  Generators
+                </div>
+                <CaretDown weight="bold" size={16} className={`transition-transform duration-300 ${isGeneratorsOpen ? 'rotate-180' : ''}`} />
+              </button>
+              
+              <div className={`overflow-hidden transition-all duration-300 ${isGeneratorsOpen ? 'max-h-40 opacity-100 mt-2' : 'max-h-0 opacity-0'}`}>
+                <div className="ml-4 pl-4 border-l-2 border-white/10 space-y-2">
+                  <Link to="/generate-report" className={`flex items-center gap-4 px-4 py-3 rounded-2xl font-medium transition-colors ${location.pathname === '/generate-report' ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80 hover:text-white'}`}>
+                    <FileDoc weight="bold" size={20} />
+                    Final Report
+                  </Link>
+                  <Link to="/generate-slides" className={`flex items-center gap-4 px-4 py-3 rounded-2xl font-medium transition-colors ${location.pathname === '/generate-slides' ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80 hover:text-white'}`}>
+                    <PresentationChart weight="bold" size={20} />
+                    Presentation Slides
+                  </Link>
+                </div>
+              </div>
+            </div>
           </nav>
         </div>
 
@@ -103,7 +128,7 @@ const Dashboard = () => {
             <Gear weight="bold" size={20} />
             Settings
           </button>
-          <button onClick={() => navigate('/')} className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
+          <button onClick={async () => { await logout(); navigate('/'); }} className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
             <SignOut weight="bold" size={20} />
             Logout
           </button>

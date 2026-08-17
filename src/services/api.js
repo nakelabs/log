@@ -1,9 +1,9 @@
 /**
  * Core API client for the log - SIWES Weekly Logbook Builder Backend.
- * Base URL: https://log-backend-ujytnd-108937-187-77-177-128.sslip.io
+ * Base URL: https://api.logai.online
  */
 
-const BASE_URL = 'https://log-backend-ujytnd-108937-187-77-177-128.sslip.io';
+const BASE_URL = 'https://api.logai.online';
 
 // ---------------------------------------------------------------------------
 // Token helpers
@@ -106,6 +106,19 @@ function postForm(path, formData, options = {}) {
   });
 }
 
+/**
+ * POST with multipart/form-data body.
+ * Note: We don't set Content-Type header so the browser automatically 
+ * sets it with the correct boundary for FormData.
+ */
+function postMultipart(path, formData, options = {}) {
+  return request(path, {
+    method: 'POST',
+    body: formData,
+    ...options,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Auth API  –  /api/auth
 // ---------------------------------------------------------------------------
@@ -138,10 +151,30 @@ export async function login({ username, password }) {
 }
 
 /**
- * Clear the stored token (client-side logout).
+ * Login or register with a Google OAuth token.
+ * Automatically stores the returned token.
+ * @param {string} token - The access token from Google
+ * @returns {Promise<{ message: string, access_token: string, token_type: string }>}
  */
-export function logout() {
-  tokenStorage.remove();
+export async function googleLogin(token) {
+  const data = await post('/api/auth/google', { token });
+  if (data?.access_token) {
+    tokenStorage.set(data.access_token);
+  }
+  return data;
+}
+
+/**
+ * Log out user by invalidating the token via API and clearing client-side storage.
+ */
+export async function logout() {
+  try {
+    await request('/api/auth/logout', { method: 'POST' });
+  } catch (error) {
+    console.warn('Logout API call failed:', error);
+  } finally {
+    tokenStorage.remove();
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -190,6 +223,22 @@ export function getReports() {
 }
 
 /**
+ * Get all generated documents for the authenticated user.
+ * @returns {Promise<Array<any>>}
+ */
+export function getGeneratedDocuments() {
+  return get('/api/reports/documents');
+}
+
+/**
+ * Get all generated slides for the authenticated user.
+ * @returns {Promise<Array<any>>}
+ */
+export function getGeneratedSlides() {
+  return get('/api/reports/slides');
+}
+
+/**
  * Get the 3 most recently updated reports.
  * @returns {Promise<Array<{ id: number, week_number: number, compiled_content: string, updated_at: string }>>}
  */
@@ -226,6 +275,114 @@ export function sendChatMessage(payload) {
  */
 export function getChatHistory(weekNumber) {
   return get(`/api/reports/chat/${weekNumber}`);
+}
+
+/**
+ * Generate a full SIWES Technical Report Word Document.
+ * @param {FormData} formData - Contains report_guide (file or string), internship_period, academic_supervisor, industry_supervisor
+ * @returns {Promise<boolean>} Resolves when download is triggered
+ */
+export async function generateDocument(formData) {
+  const token = tokenStorage.get();
+  const headers = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${BASE_URL}/api/reports/document`, {
+    method: 'POST',
+    headers,
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    let detail = errorText;
+    try {
+      const errJson = JSON.parse(errorText);
+      detail = errJson.detail || errorText;
+    } catch(e) {}
+    throw new ApiError(response.status, detail);
+  }
+
+  const blob = await response.blob();
+  
+  // Try to get filename from Content-Disposition header
+  let filename = 'SIWES_Technical_Report.docx';
+  const contentDisposition = response.headers.get('content-disposition');
+  if (contentDisposition && contentDisposition.includes('attachment')) {
+    const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+    const matches = filenameRegex.exec(contentDisposition);
+    if (matches != null && matches[1]) { 
+      filename = matches[1].replace(/['"]/g, '');
+    }
+  }
+
+  // Programmatically trigger download
+  const downloadUrl = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = downloadUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(downloadUrl);
+  
+  return true;
+}
+
+/**
+ * Generate a full SIWES Defense Presentation PowerPoint (.pptx).
+ * @param {{ internship_period: string, academic_supervisor: string, industry_supervisor: string, level: string }} payload
+ * @returns {Promise<boolean>} Resolves when download is triggered
+ */
+export async function generateSlides(payload) {
+  const token = tokenStorage.get();
+  const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${BASE_URL}/api/reports/slides`, {
+    method: 'POST',
+    headers,
+    body: new URLSearchParams(payload).toString(),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    let detail = errorText;
+    try {
+      const errJson = JSON.parse(errorText);
+      detail = errJson.detail || errorText;
+    } catch(e) {}
+    throw new ApiError(response.status, detail);
+  }
+
+  const blob = await response.blob();
+  
+  // Try to get filename from Content-Disposition header
+  let filename = 'SIWES_Defense_Presentation.pptx';
+  const contentDisposition = response.headers.get('content-disposition');
+  if (contentDisposition && contentDisposition.includes('attachment')) {
+    const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+    const matches = filenameRegex.exec(contentDisposition);
+    if (matches != null && matches[1]) { 
+      filename = matches[1].replace(/['"]/g, '');
+    }
+  }
+
+  // Programmatically trigger download
+  const downloadUrl = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = downloadUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(downloadUrl);
+  
+  return true;
 }
 
 // ---------------------------------------------------------------------------

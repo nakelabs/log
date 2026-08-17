@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Gear, Globe, Question, ArrowCircleUp, CloudArrowDown, Info, SignOut } from '@phosphor-icons/react';
+import { logout } from '../../services/api.js';
 
 const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile }) => {
   const dropdownRef = useRef(null);
@@ -73,7 +74,7 @@ const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile 
         <div className="h-px bg-white/5 my-1 mx-2"></div>
 
         <button 
-          onClick={() => { onClose(); navigate('/'); }}
+          onClick={async () => { onClose(); await logout(); navigate('/'); }}
           className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors mt-2"
         >
           <SignOut weight="bold" size={18} className="text-white/70" />

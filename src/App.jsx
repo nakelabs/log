@@ -10,6 +10,8 @@ import Auth from './pages/Auth'
 import Dashboard from './pages/Dashboard'
 import Reports from './pages/Reports'
 import Workspace from './pages/Workspace'
+import ReportGenerator from './pages/ReportGenerator'
+import SlideGenerator from './pages/SlideGenerator'
 
 function App() {
   return (
@@ -26,6 +28,8 @@ function App() {
           <Route path="/signup" element={<Auth initialMode="signup" />} />
           <Route path="/dashboard/*" element={<Dashboard />} />
           <Route path="/reports" element={<Reports />} />
+          <Route path="/generate-report" element={<ReportGenerator />} />
+          <Route path="/generate-slides" element={<SlideGenerator />} />
           <Route path="/workspace/:week_id" element={<Workspace />} />
         </Routes>
       </div>

@@ -25,6 +25,15 @@ body {
   @apply bg-gray-50 text-gray-900 antialiased;
 }
 
+/* Hide scrollbars globally */
+* {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
+
 @media print {
   body * {
     visibility: hidden;
