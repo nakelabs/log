@@ -4,6 +4,7 @@ import { House, FilePlus, Gear, SignOut, Bell, FileText, CheckCircle, DownloadSi
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
+import CompleteProfileBanner from '../components/shared/CompleteProfileBanner';
 import { getProfile, getRecentReports, logout } from '../services/api.js';
 
 const Dashboard = () => {
@@ -13,6 +14,7 @@ const Dashboard = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isGeneratorsOpen, setIsGeneratorsOpen] = useState(false);
+  const [showCompleteProfile, setShowCompleteProfile] = useState(false);
   const location = useLocation();
 
   const [profile, setProfile] = useState(null);
@@ -36,6 +38,10 @@ const Dashboard = () => {
         ]);
         setProfile(profileData);
         setRecentReports(reportsData);
+        
+        if (profileData && profileData.is_profile_complete === false) {
+          setShowCompleteProfile(true);
+        }
       } catch (err) {
         console.error('Failed to load dashboard data:', err);
         if (err.status === 401) {
@@ -48,6 +54,16 @@ const Dashboard = () => {
     };
     fetchData();
   }, [navigate]);
+
+  const handleProfileCompleted = async () => {
+    try {
+      const updatedProfile = await getProfile();
+      setProfile(updatedProfile);
+      setShowCompleteProfile(false);
+    } catch (error) {
+      console.error("Failed to refresh profile:", error);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -183,6 +199,11 @@ const Dashboard = () => {
           </div>
         </div>
 
+        {/* Profile Completion Banner */}
+        {showCompleteProfile && (
+          <CompleteProfileBanner onComplete={handleProfileCompleted} />
+        )}
+
         {/* Metrics/Credit Banner */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           {/* Card 1 */}
@@ -202,17 +223,22 @@ const Dashboard = () => {
           {/* Card 2 */}
           <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2rem] p-8 border border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),0_8px_32px_rgba(0,0,0,0.4)] flex flex-col justify-between hover:-translate-y-1 hover:bg-[#2C2C2E]/40 hover:border-white/[0.12] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-500 relative overflow-hidden group">
             <div className="mb-8 relative z-10">
-              <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Logs Available</span>
+              <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Account Balance</span>
             </div>
             <div className="flex items-end justify-between relative z-10">
               <div>
-                <h3 className="text-3xl font-black text-white mb-1 tracking-tight">{profile?.free_generations_left}</h3>
-                <p className="text-xs text-white/50 font-medium">Generations remaining</p>
+                <h3 className="text-3xl font-black text-white mb-1 tracking-tight">{profile?.credits_remaining || 0}</h3>
+                <p className="text-xs text-white/50 font-medium">Credits remaining</p>
+                {profile?.free_generations_left > 0 && (
+                  <p className="text-[10px] text-green-400 font-bold mt-1.5 uppercase tracking-wide">
+                    + {profile.free_generations_left} Free Generations
+                  </p>
+                )}
               </div>
               <div className="relative w-12 h-12 shrink-0">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                   <path className="text-white/10" strokeDasharray="100 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
-                  <path className="text-[#5D5FEF] group-hover:text-blue-400 transition-colors duration-500" strokeDasharray={`${Math.min(((profile?.free_generations_left || 0) / 20) * 100, 100)}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
+                  <path className="text-[#5D5FEF] group-hover:text-blue-400 transition-colors duration-500" strokeDasharray={`${Math.min(((profile?.credits_remaining || 0) / 1000) * 100, 100)}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
                 </svg>
               </div>
             </div>

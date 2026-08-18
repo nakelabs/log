@@ -198,6 +198,15 @@ export function getProfile() {
   return get('/api/user/profile');
 }
 
+/**
+ * Update the authenticated user's profile with company information.
+ * @param {{ company_name: string, company_unit: string }} data 
+ * @returns {Promise<any>}
+ */
+export function updateProfile(data) {
+  return post('/api/user/update-profile', data);
+}
+
 // ---------------------------------------------------------------------------
 // Reports API  –  /api/reports
 // ---------------------------------------------------------------------------
@@ -398,4 +407,20 @@ export async function generateSlides(payload) {
  */
 export function initializePayment(payload) {
   return post('/api/payments/initialize', payload);
+}
+
+/**
+ * Retrieve all subscriptions associated with the current user.
+ * @returns {Promise<Array<{
+ *   id: number,
+ *   plan_name: string,
+ *   paystack_subscription_code: string,
+ *   status: string,
+ *   amount: number,
+ *   next_payment_date: string,
+ *   created_at: string
+ * }>>}
+ */
+export function getSubscriptions() {
+  return get('/api/payments/subscriptions');
 }

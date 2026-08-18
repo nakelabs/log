@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { X, Gear as SettingsIcon, User, Shield, Link as LinkIcon } from '@phosphor-icons/react';
+import { X, Gear as SettingsIcon, User, Shield, Link as LinkIcon, CreditCard, CircleNotch } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router-dom';
+import { getSubscriptions } from '../../services/api.js';
 
 const SettingsModal = ({ isOpen, onClose, profile }) => {
   const [activeTab, setActiveTab] = useState('general');
   const navigate = useNavigate();
+
+  const [subscriptions, setSubscriptions] = useState([]);
+  const [isLoadingSubscriptions, setIsLoadingSubscriptions] = useState(false);
 
   // Close on escape key
   useEffect(() => {
@@ -14,6 +18,23 @@ const SettingsModal = ({ isOpen, onClose, profile }) => {
     if (isOpen) document.addEventListener('keydown', handleEsc);
     return () => document.removeEventListener('keydown', handleEsc);
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    const fetchSubscriptions = async () => {
+      if (activeTab === 'payment' && isOpen) {
+        setIsLoadingSubscriptions(true);
+        try {
+          const data = await getSubscriptions();
+          setSubscriptions(data);
+        } catch (error) {
+          console.error("Failed to fetch subscriptions:", error);
+        } finally {
+          setIsLoadingSubscriptions(false);
+        }
+      }
+    };
+    fetchSubscriptions();
+  }, [activeTab, isOpen]);
 
   if (!isOpen) return null;
 
@@ -74,7 +95,12 @@ const SettingsModal = ({ isOpen, onClose, profile }) => {
             >
               <Shield weight="bold" size={16} /> Privacy
             </button>
-
+            <button 
+              onClick={() => setActiveTab('payment')}
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${activeTab === 'payment' ? 'bg-white/10 text-white font-medium' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
+            >
+              <CreditCard weight="bold" size={16} /> Payment
+            </button>
 
           </div>
         </div>
@@ -217,6 +243,58 @@ const SettingsModal = ({ isOpen, onClose, profile }) => {
                       </a>
                     </li>
                   </ul>
+                </div>
+              </div>
+            )}
+
+            {/* Payment Tab */}
+            {activeTab === 'payment' && (
+              <div className="space-y-8 animate-in fade-in">
+                <h2 className="text-xl font-semibold text-white mb-6">Payment & Subscriptions</h2>
+                
+                <div className="bg-[#2C2C2E]/50 border border-white/5 rounded-2xl overflow-hidden">
+                  <div className="px-6 py-4 border-b border-white/10 bg-white/5">
+                    <h3 className="text-sm font-semibold text-white">Billing History</h3>
+                  </div>
+                  
+                  {isLoadingSubscriptions ? (
+                    <div className="flex justify-center items-center py-12">
+                      <CircleNotch className="w-6 h-6 text-white/50 animate-spin" />
+                    </div>
+                  ) : subscriptions.length === 0 ? (
+                    <div className="px-6 py-12 text-center">
+                      <p className="text-sm text-white/50">You have no active subscriptions.</p>
+                      <button 
+                        onClick={() => { onClose(); navigate('/pricing', { state: { fromDashboard: true } }); }}
+                        className="mt-4 px-6 py-2 bg-[#5D5FEF] hover:bg-[#4C4EDC] text-white text-sm font-semibold rounded-xl transition-colors"
+                      >
+                        View Plans
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-white/5">
+                      {subscriptions.map((sub) => {
+                        const nextPaymentDate = new Date(sub.next_payment_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                        return (
+                          <div key={sub.id} className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                              <div className="flex items-center gap-3 mb-1">
+                                <h4 className="text-base font-semibold text-white">{sub.plan_name} Plan</h4>
+                                <span className={`px-2.5 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider ${sub.status === 'active' ? 'bg-green-500/20 text-green-400' : 'bg-white/10 text-white/50'}`}>
+                                  {sub.status}
+                                </span>
+                              </div>
+                              <p className="text-xs text-white/50">Next payment on {nextPaymentDate}</p>
+                            </div>
+                            
+                            <div className="text-right">
+                              <p className="text-lg font-bold text-white">₦{sub.amount.toLocaleString()}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
