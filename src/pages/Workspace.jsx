@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Play, DownloadSimple, Sparkle, PaperPlaneRight, FileText, Briefcase, CheckCircle, X, Plus, CaretDown, Image as ImageIcon } from '@phosphor-icons/react';
 import { sendChatMessage, getChatHistory, getReports } from '../services/api';
+import { useToast } from '../components/shared/ToastContext';
 import html2pdf from 'html2pdf.js';
 import ReactMarkdown from 'react-markdown';
 
@@ -24,6 +25,7 @@ const MarkdownComponents = {
 const Workspace = () => {
   const { week_id } = useParams();
   const navigate = useNavigate();
+  const { error: toastError } = useToast();
   
   // App State
   const [workspaceMode, setWorkspaceMode] = useState('initial'); // 'initial' | 'split'
@@ -111,7 +113,7 @@ const Workspace = () => {
       setIsCompiled(true);
     } catch (err) {
       console.error(err);
-      alert(err.detail || 'Failed to generate logbook');
+      toastError(err.detail || 'Failed to generate logbook');
       setWorkspaceMode('initial');
     } finally {
       setIsCompiling(false);
@@ -134,7 +136,7 @@ const Workspace = () => {
       setIsCompiled(true);
     } catch (err) {
       console.error(err);
-      alert(err.detail || 'Failed to regenerate logbook');
+      toastError(err.detail || 'Failed to regenerate logbook');
       setIsCompiled(true);
     } finally {
       setIsCompiling(false);
@@ -164,7 +166,7 @@ const Workspace = () => {
       setIsCompiled(true);
     } catch (err) {
       console.error(err);
-      alert(err.detail || 'Failed to update tone');
+      toastError(err.detail || 'Failed to update tone');
       setIsCompiled(true);
     } finally {
       setIsCompiling(false);

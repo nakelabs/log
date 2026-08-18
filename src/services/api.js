@@ -419,6 +419,15 @@ export function initializePayment(payload) {
 }
 
 /**
+ * Verify a Paystack payment session after callback.
+ * @param {string} reference
+ * @returns {Promise<{ success: boolean, message: string }>}
+ */
+export function verifyPayment(reference) {
+  return get(`/api/payments/verify?reference=${reference}`);
+}
+
+/**
  * Retrieve all subscriptions associated with the current user.
  * @returns {Promise<Array<{
  *   id: number,

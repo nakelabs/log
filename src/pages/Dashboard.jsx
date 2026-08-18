@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { House, FilePlus, Gear, SignOut, Bell, FileText, CheckCircle, DownloadSimple, Eye, List, X, CircleNotch, FileDoc, PresentationChart, CaretDown, MagicWand } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
@@ -7,7 +7,8 @@ import HelpModal from '../components/shared/HelpModal';
 import CompleteProfileBanner from '../components/shared/CompleteProfileBanner';
 import Skeleton from '../components/shared/Skeleton';
 import EmptyState from '../components/shared/EmptyState';
-import { getProfile, getRecentReports, logout } from '../services/api.js';
+import { useToast } from '../components/shared/ToastContext';
+import { getProfile, getRecentReports, logout, verifyPayment } from '../services/api.js';
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -18,6 +19,8 @@ const Dashboard = () => {
   const [isGeneratorsOpen, setIsGeneratorsOpen] = useState(false);
   const [showCompleteProfile, setShowCompleteProfile] = useState(false);
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { success: toastSuccess, error: toastError } = useToast();
 
   const [profile, setProfile] = useState(null);
   const [recentReports, setRecentReports] = useState([]);
@@ -66,6 +69,27 @@ const Dashboard = () => {
       console.error("Failed to refresh profile:", error);
     }
   };
+
+  useEffect(() => {
+    const verify = async () => {
+      const reference = searchParams.get('reference') || searchParams.get('trxref');
+      if (reference) {
+        try {
+          await verifyPayment(reference);
+          toastSuccess('Payment successful! Your premium plan is now active.');
+          const updatedProfile = await getProfile();
+          setProfile(updatedProfile);
+        } catch (err) {
+          toastError(err.detail || err.message || 'Payment verification failed.');
+        } finally {
+          searchParams.delete('reference');
+          searchParams.delete('trxref');
+          setSearchParams(searchParams);
+        }
+      }
+    };
+    verify();
+  }, [searchParams, setSearchParams, toastSuccess, toastError]);
 
 
 
