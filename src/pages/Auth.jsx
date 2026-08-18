@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft } from '@phosphor-icons/react';
 import { useGoogleLogin } from '@react-oauth/google';
 
 import { login, register, googleLogin, tokenStorage } from '../services/api.js';
@@ -119,8 +120,17 @@ const Auth = ({ initialMode }) => {
   return (
     <div className="min-h-screen bg-[#1A1A1D] flex flex-col lg:flex-row font-sans relative overflow-hidden">
       
+      {/* Global Back Button */}
+      <button 
+        onClick={() => navigate('/')} 
+        className="absolute top-6 left-6 md:top-8 md:left-8 flex items-center gap-2 text-white/50 hover:text-white transition-colors font-bold z-50 text-sm bg-white/5 hover:bg-white/10 px-4 py-2 rounded-full border border-white/5 backdrop-blur-md"
+      >
+        <ArrowLeft weight="bold" size={16} />
+        Home
+      </button>
+
       {/* 1. 50/50 Hero Split: Left Side (Marketing) */}
-      <div className="hidden lg:flex w-1/2 relative flex-col justify-between p-12 lg:p-20 bg-transparent overflow-hidden">
+      <div className="hidden lg:flex w-1/2 relative flex-col justify-between p-12 lg:p-20 pt-24 bg-transparent overflow-hidden">
         
         <div className="relative z-10">
           <Link to="/">
