@@ -4,6 +4,7 @@ import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, U
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
+import GenerationLoader from '../components/shared/GenerationLoader';
 import { useToast } from '../components/shared/ToastContext';
 import { getProfile, logout, generateDocument } from '../services/api.js';
 
@@ -95,17 +96,13 @@ const ReportGenerator = () => {
     }
   };
 
-  if (isPageLoading) {
-    return (
-      <div className="min-h-screen bg-[#1C1C1E] flex items-center justify-center font-sans">
-        <CircleNotch weight="bold" className="w-8 h-8 text-white/50 animate-spin" />
-      </div>
-    );
-  }
+
 
   return (
     <div className="min-h-screen bg-[#1C1C1E] flex font-sans relative">
       
+      {isGenerating && <GenerationLoader type="document" />}
+
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
         <div 
@@ -339,14 +336,7 @@ const ReportGenerator = () => {
                       disabled={isGenerating || !internshipPeriod || !academicSupervisor || !industrySupervisor}
                       className="flex-1 py-4 bg-white text-black hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed font-black text-sm tracking-widest uppercase rounded-2xl transition-all shadow-md flex items-center justify-center gap-3"
                     >
-                      {isGenerating ? (
-                        <>
-                          <CircleNotch weight="bold" className="w-5 h-5 animate-spin" />
-                          Generating...
-                        </>
-                      ) : (
-                        'Generate Report'
-                      )}
+                      Generate Report
                     </button>
                   </div>
                 </>
