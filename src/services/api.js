@@ -66,8 +66,9 @@ async function request(path, { params, headers = {}, ...rest } = {}) {
   if (response.status === 401) {
     tokenStorage.remove();
     window.dispatchEvent(new CustomEvent('auth:expired'));
-    // Redirect to sign in unless we are already on auth pages
-    if (!window.location.pathname.startsWith('/sign')) {
+    // Redirect to sign in unless we are already on auth pages or public pages
+    const publicPaths = ['/', '/pricing', '/how-it-works', '/learn-more', '/features', '/terms', '/privacy'];
+    if (!window.location.pathname.startsWith('/sign') && !publicPaths.includes(window.location.pathname)) {
       window.location.href = '/signin';
     }
   }

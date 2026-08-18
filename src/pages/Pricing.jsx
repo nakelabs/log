@@ -70,7 +70,7 @@ const Pricing = () => {
       )}
       <div className="max-w-6xl mx-auto">
         <h1 className="text-5xl md:text-6xl font-semibold text-center text-white mb-16 tracking-tight">
-          Get started for free
+          Get started for free with our free plan
         </h1>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">

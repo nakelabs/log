@@ -22,16 +22,16 @@ const LandingPage = () => {
           {/* Hero Section */}
           <main className="relative z-10 w-full max-w-7xl mx-auto px-8 pt-24 pb-40 flex-1 flex flex-col items-center justify-center">
             <div className="text-center max-w-4xl mx-auto">
-              <h1 className="text-5xl md:text-7xl font-semibold tracking-tight text-white mb-6 leading-tight">
-                SIWES made <br/>
+              <h1 className="text-5xl md:text-7xl font-semibold tracking-tight text-white mb-6 leading-tight animate-in fade-in slide-in-from-bottom-8 duration-1000 fill-mode-both">
+                <span className="text-orange-500">SIWES made</span> <br/>
                 <span className="text-white/40">easier.</span>
               </h1>
-              <p className="text-lg text-white/60 mb-10 max-w-xl mx-auto">
+              <p className="text-lg text-white/60 mb-10 max-w-xl mx-auto animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200 fill-mode-both">
                 Automatically format your rough daily SIWES notes into supervisor-approved technical reports and logbooks.
               </p>
               <Link 
                 to="/signup" 
-                className="inline-block px-10 py-5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white font-bold text-sm tracking-[0.2em] uppercase btn-cut transition-all hover:-translate-y-0.5 rounded-none shadow-xl shadow-black/20"
+                className="inline-block px-10 py-5 bg-orange-500 hover:bg-orange-400 text-[#1A1A1D] font-bold text-sm tracking-[0.2em] uppercase btn-cut transition-all hover:-translate-y-0.5 rounded-none shadow-xl shadow-black/20 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 fill-mode-both"
               >
                 GET STARTED FREE
               </Link>
