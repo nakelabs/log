@@ -56,10 +56,10 @@ const featuresData = [
   },
   {
     id: '05',
-    label: 'REPORT (Soon)',
+    label: 'REPORT',
     tagline: 'automated final compilation',
     title: 'Your final technical report, generated instantly.',
-    description: 'Compiles all your weekly logs into a standard 5-chapter Word document ready for submission. (Upcoming Feature)',
+    description: 'Compiles all your weekly logs into a standard 5-chapter Word document ready for submission.',
     bullets: [
       'Standard 5-chapter format',
       'Automatic compilation',
@@ -69,10 +69,10 @@ const featuresData = [
   },
   {
     id: '06',
-    label: 'SLIDES (Soon)',
+    label: 'SLIDES',
     tagline: 'defense presentation',
     title: 'Defense slides ready in minutes.',
-    description: 'Automatically generates a summary PowerPoint presentation for your final SIWES defense. (Upcoming Feature)',
+    description: 'Automatically generates a summary PowerPoint presentation for your final SIWES defense.',
     bullets: [
       'Professional slide layouts',
       'Key points highlighted',
@@ -136,7 +136,6 @@ const Mockup = ({ type }) => {
   if (type === 'report') {
     return (
       <div className="bg-[#1C1C1E] w-full h-full rounded-2xl p-6 flex flex-col relative border border-white/5 shadow-inner">
-        <div className="absolute top-4 right-4 bg-orange-500/20 text-orange-400 text-[10px] font-bold px-2 py-1 rounded border border-orange-500/20">COMING SOON</div>
         <div className="flex-1 flex flex-col gap-4 justify-center items-center">
           <div className="bg-orange-500/20 text-orange-400 p-5 rounded-full mb-2">
             <FileText weight="bold" size={40} />
@@ -151,7 +150,6 @@ const Mockup = ({ type }) => {
   if (type === 'slides') {
     return (
       <div className="bg-[#1C1C1E] w-full h-full rounded-2xl p-6 flex flex-col relative border border-white/5 shadow-inner">
-        <div className="absolute top-4 right-4 bg-purple-500/20 text-purple-400 text-[10px] font-bold px-2 py-1 rounded border border-purple-500/20">COMING SOON</div>
         <div className="flex-1 flex flex-col gap-4 justify-center items-center">
           <div className="bg-purple-500/20 text-purple-400 p-5 rounded-full mb-2">
             <TextAlignLeft weight="bold" size={40} />
@@ -209,27 +207,27 @@ const Mockup = ({ type }) => {
 
   // Export
   return (
-    <div className="bg-[#1C1C1E] w-full h-full rounded-2xl p-6 flex flex-col relative border border-white/5 shadow-inner">
-      <div className="flex gap-3 mb-6">
-        <div className="bg-white/10 text-white text-[10px] font-bold px-3 py-1.5 rounded-full tracking-wider border border-white/10">
+    <div className="bg-[#1C1C1E] w-full h-full rounded-2xl p-6 flex flex-col relative border border-white/5 shadow-inner overflow-hidden">
+      <div className="flex flex-wrap gap-2 mb-6">
+        <div className="bg-white/10 text-white text-[10px] font-bold px-3 py-1.5 rounded-full tracking-wider border border-white/10 whitespace-nowrap">
           READY TO PRINT
         </div>
-        <div className="bg-[#2C2C2E] text-white/70 border border-white/5 text-[10px] font-bold px-3 py-1.5 rounded-full tracking-wider flex items-center gap-2">
-          <div className="w-1.5 h-1.5 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+        <div className="bg-[#2C2C2E] text-white/70 border border-white/5 text-[10px] font-bold px-3 py-1.5 rounded-full tracking-wider flex items-center gap-2 whitespace-nowrap">
+          <div className="w-1.5 h-1.5 bg-green-500 rounded-full flex-shrink-0 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
           WEEK 1 COMPLETE
         </div>
       </div>
 
       <div className="flex-1 flex flex-col gap-3 justify-center">
-        <div className="bg-[#2C2C2E] border border-white/5 p-4 rounded-xl flex items-center gap-4 shadow-sm">
-          <div className="bg-orange-500/10 text-orange-400 p-2.5 rounded-lg border border-orange-500/20">
+        <div className="bg-[#2C2C2E] border border-white/5 p-4 rounded-xl flex items-center gap-4 shadow-sm w-full overflow-hidden">
+          <div className="bg-orange-500/10 text-orange-400 p-2.5 rounded-lg border border-orange-500/20 flex-shrink-0">
             <FileText weight="bold" size={20} />
           </div>
-          <div className="flex-1">
-            <h4 className="font-semibold text-sm text-white mb-0.5">SIWES_Week_1_Logbook.pdf</h4>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-white/40">Formatted Document • Generated Today</p>
+          <div className="flex-1 min-w-0">
+            <h4 className="font-semibold text-sm text-white mb-0.5 truncate">SIWES_Week_1_Logbook.pdf</h4>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-white/40 truncate">Formatted Document • Generated Today</p>
           </div>
-          <div className="text-white/40">
+          <div className="text-white/40 flex-shrink-0">
             <DownloadSimple weight="bold" size={18} />
           </div>
         </div>
