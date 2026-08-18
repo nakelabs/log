@@ -7,6 +7,8 @@ import LearnMore from './pages/LearnMore'
 import Features from './pages/Features'
 import Pricing from './pages/Pricing'
 import Auth from './pages/Auth'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
 import Dashboard from './pages/Dashboard'
 import Reports from './pages/Reports'
 import Workspace from './pages/Workspace'
@@ -40,6 +42,12 @@ function App() {
           } />
           <Route path="/signup" element={
             <PublicRoute><Auth initialMode="signup" /></PublicRoute>
+          } />
+          <Route path="/forgot-password" element={
+            <PublicRoute><ForgotPassword /></PublicRoute>
+          } />
+          <Route path="/reset-password" element={
+            <PublicRoute><ResetPassword /></PublicRoute>
           } />
           
           <Route path="/dashboard/*" element={

@@ -187,6 +187,24 @@ export async function logout() {
   }
 }
 
+/**
+ * Request a password reset link to be sent to the given email.
+ * @param {{ email: string }} payload 
+ * @returns {Promise<{ message: string, reset_token: string }>}
+ */
+export function forgotPassword(payload) {
+  return post('/api/auth/forgot-password', payload);
+}
+
+/**
+ * Reset password using the token sent to email.
+ * @param {{ token: string, new_password: string }} payload 
+ * @returns {Promise<any>}
+ */
+export function resetPassword(payload) {
+  return post('/api/auth/reset-password', payload);
+}
+
 // ---------------------------------------------------------------------------
 // User API  –  /api/user
 // ---------------------------------------------------------------------------

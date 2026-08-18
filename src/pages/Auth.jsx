@@ -286,9 +286,9 @@ const Auth = ({ initialMode }) => {
                     className="rounded border-white/10 bg-white/5 text-[#2C2C2E] focus:ring-0 w-4 h-4" />
                   <span>Remember me</span>
                 </label>
-                <a href="#forgot" className="hover:text-white font-medium transition-colors">
+                <Link to="/forgot-password" className="hover:text-white font-medium transition-colors">
                   Forgot Password?
-                </a>
+                </Link>
               </div>
             )}
 
