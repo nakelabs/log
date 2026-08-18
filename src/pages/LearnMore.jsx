@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BookOpenText, Sparkle, FileText, ArrowRight, Lightning, ShieldCheck, ChatCircle, DownloadSimple, Stack, ArrowLeft } from '@phosphor-icons/react';
+import { BookOpenText, Sparkle, FileText, ArrowRight, Lightning, ShieldCheck, ChatCircle, DownloadSimple, Stack, ArrowLeft, PresentationChart, FileDoc } from '@phosphor-icons/react';
 
 const LearnMore = () => {
   const navigate = useNavigate();
@@ -34,6 +34,16 @@ const LearnMore = () => {
       icon: <DownloadSimple weight="bold" size={24} className="text-orange-500" />,
       title: "5. Export & Print",
       description: "Once you're satisfied with the live preview, hit the download button to generate a perfectly formatted, submission-ready PDF document that aligns with standard SIWES requirements."
+    },
+    {
+      icon: <FileDoc weight="bold" size={24} className="text-orange-500" />,
+      title: "6. Final Report Generator",
+      description: "At the end of your SIWES period, Log AI seamlessly compiles all your weekly entries into one comprehensive final report, saving you weeks of formatting."
+    },
+    {
+      icon: <PresentationChart weight="bold" size={24} className="text-orange-500" />,
+      title: "7. Presentation Slides",
+      description: "Need to defend your SIWES work? Automatically generate stunning, structured presentation slides derived directly from your final report data in a single click."
     }
   ];
 

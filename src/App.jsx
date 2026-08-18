@@ -12,6 +12,9 @@ import Reports from './pages/Reports'
 import Workspace from './pages/Workspace'
 import ReportGenerator from './pages/ReportGenerator'
 import SlideGenerator from './pages/SlideGenerator'
+import NotFound from './pages/NotFound'
+import Terms from './pages/Terms'
+import Privacy from './pages/Privacy'
 import ProtectedRoute from './components/shared/ProtectedRoute'
 import { ToastProvider } from './components/shared/ToastContext'
 
@@ -27,6 +30,8 @@ function App() {
           <Route path="/learn-more" element={<LearnMore />} />
           <Route path="/features" element={<Features />} />
           <Route path="/pricing" element={<Pricing />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/signin" element={<Auth initialMode="signin" />} />
           <Route path="/signup" element={<Auth initialMode="signup" />} />
           
@@ -45,6 +50,9 @@ function App() {
           <Route path="/workspace/:week_id" element={
             <ProtectedRoute><Workspace /></ProtectedRoute>
           } />
+          
+          {/* Catch-all 404 Route */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
       </Router>

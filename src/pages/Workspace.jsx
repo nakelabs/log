@@ -197,7 +197,7 @@ const Workspace = () => {
         <div className="hidden md:flex w-[70px] h-full flex-col items-center py-6 shrink-0 z-10 border-r border-white/5">
            {/* Top Logo */}
            <div className="mb-12 flex items-center justify-center">
-             <img src="/logo.png" alt="Log AI Logo" className="w-8 h-8 object-contain brightness-0 invert" />
+             <img src="/logo.png" alt="Log AI Logo" className="w-12 h-12 object-contain brightness-0 invert" />
            </div>
            
            {/* Nav Icons */}

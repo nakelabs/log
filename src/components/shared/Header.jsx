@@ -12,7 +12,7 @@ const Header = () => {
   return (
     <nav className="w-full flex items-center justify-between px-8 py-5 max-w-[1400px] mx-auto bg-[#1C1C1E]">
       <Link to="/" className="flex items-center">
-        <img src="/logo.png" alt="Log AI Logo" className="h-8 w-auto object-contain brightness-0 invert" />
+        <img src="/logo.png" alt="Log AI Logo" className="h-12 w-auto object-contain brightness-0 invert" />
       </Link>
       
       <div className="hidden md:flex items-center gap-8 text-sm font-medium text-white/60">

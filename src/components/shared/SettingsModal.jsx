@@ -151,6 +151,24 @@ const SettingsModal = ({ isOpen, onClose, profile }) => {
                     />
                   </div>
                   <div>
+                    <label className="block text-sm font-medium text-white/80 mb-2">Company Name (SIWES Placement)</label>
+                    <input 
+                      type="text" 
+                      value={profile?.company_name || 'Not provided'} 
+                      readOnly 
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-white/80 mb-2">Company Unit/Department</label>
+                    <input 
+                      type="text" 
+                      value={profile?.company_unit || 'Not provided'} 
+                      readOnly 
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                    />
+                  </div>
+                  <div>
                     <label className="block text-sm font-medium text-white/80 mb-2">Matric Number</label>
                     <input 
                       type="text" 
@@ -228,19 +246,19 @@ const SettingsModal = ({ isOpen, onClose, profile }) => {
                   </p>
                   <ul className="space-y-3 mt-6">
                     <li>
-                      <a href="#" className="text-[#5D5FEF] hover:underline flex items-center gap-2">
+                      <button onClick={() => { onClose(); navigate('/terms'); }} className="text-[#5D5FEF] hover:underline flex items-center gap-2">
                         Terms of Service <LinkIcon weight="bold" size={12} />
-                      </a>
+                      </button>
                     </li>
                     <li>
-                      <a href="#" className="text-[#5D5FEF] hover:underline flex items-center gap-2">
+                      <button onClick={() => { onClose(); navigate('/privacy'); }} className="text-[#5D5FEF] hover:underline flex items-center gap-2">
                         Privacy Policy <LinkIcon weight="bold" size={12} />
-                      </a>
+                      </button>
                     </li>
                     <li>
-                      <a href="#" className="text-[#5D5FEF] hover:underline flex items-center gap-2">
+                      <button className="text-[#5D5FEF] hover:underline flex items-center gap-2 opacity-50 cursor-not-allowed" title="Coming soon">
                         Data Processing Agreement <LinkIcon weight="bold" size={12} />
-                      </a>
+                      </button>
                     </li>
                   </ul>
                 </div>

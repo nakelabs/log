@@ -68,7 +68,7 @@ const Reports = () => {
         <div>
           {/* Logo Area */}
           <div className="flex items-center justify-between mb-16 px-2">
-            <img src="/logo.png" alt="Log AI Logo" className="h-8 w-auto object-contain brightness-0 invert" />
+            <img src="/logo.png" alt="Log AI Logo" className="h-12 w-auto object-contain brightness-0 invert" />
             <button className="lg:hidden text-white/50 hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
               <X weight="bold" size={20} />
             </button>

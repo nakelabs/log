@@ -124,7 +124,7 @@ const Auth = ({ initialMode }) => {
         
         <div className="relative z-10">
           <Link to="/">
-            <img src="/logo.png" alt="Log AI Logo" className="h-10 w-auto object-contain" />
+            <img src="/logo.png" alt="Log AI Logo" className="h-14 w-auto object-contain" />
           </Link>
         </div>
 
@@ -279,6 +279,14 @@ const Auth = ({ initialMode }) => {
                 <a href="#forgot" className="hover:text-white font-medium transition-colors">
                   Forgot Password?
                 </a>
+              </div>
+            )}
+
+            {isSignUp && (
+              <div className="pt-2">
+                <p className="text-xs text-white/50 text-center font-medium leading-relaxed">
+                  By signing up, you agree to our <Link to="/terms" className="text-white hover:underline font-bold">Terms of Service</Link> and <Link to="/privacy" className="text-white hover:underline font-bold">Privacy Policy</Link>.
+                </p>
               </div>
             )}
 
