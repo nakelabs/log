@@ -4,6 +4,7 @@ import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, F
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
+import { useToast } from '../components/shared/ToastContext';
 import { getProfile, logout, generateSlides } from '../services/api.js';
 
 const SlideGenerator = () => {
@@ -25,8 +26,7 @@ const SlideGenerator = () => {
   const [level, setLevel] = useState('');
   
   const [isGenerating, setIsGenerating] = useState(false);
-  const [error, setError] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
+  const { success, error: toastError } = useToast();
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -48,8 +48,6 @@ const SlideGenerator = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setSuccessMsg('');
 
     setIsGenerating(true);
 
@@ -63,11 +61,11 @@ const SlideGenerator = () => {
 
       await generateSlides(payload);
       
-      setSuccessMsg('Presentation Slides generated successfully! Check your downloads.');
+      success('Presentation Slides generated successfully! Check your downloads.');
       
     } catch (err) {
       console.error('Generation failed:', err);
-      setError(err.detail || err.message || 'Failed to generate presentation. Please try again.');
+      toastError(err.detail || err.message || 'Failed to generate presentation. Please try again.');
     } finally {
       setIsGenerating(false);
     }
@@ -246,19 +244,6 @@ const SlideGenerator = () => {
                   </label>
                 </div>
               </div>
-
-              {/* Status Messages */}
-              {error && (
-                <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-red-400 text-sm font-medium">
-                  {error}
-                </div>
-              )}
-
-              {successMsg && (
-                <div className="bg-green-500/10 border border-green-500/20 rounded-xl px-4 py-3 text-green-400 text-sm font-medium">
-                  {successMsg}
-                </div>
-              )}
 
               <button 
                 type="submit" 

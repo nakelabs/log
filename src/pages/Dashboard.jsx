@@ -5,6 +5,8 @@ import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
 import CompleteProfileBanner from '../components/shared/CompleteProfileBanner';
+import Skeleton from '../components/shared/Skeleton';
+import EmptyState from '../components/shared/EmptyState';
 import { getProfile, getRecentReports, logout } from '../services/api.js';
 
 const Dashboard = () => {
@@ -65,13 +67,7 @@ const Dashboard = () => {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[#1C1C1E] flex items-center justify-center font-sans">
-        <CircleNotch weight="bold" className="w-8 h-8 text-white/50 animate-spin" />
-      </div>
-    );
-  }
+
 
   return (
     <div className="min-h-screen bg-[#38393D] flex font-sans relative">
@@ -206,60 +202,70 @@ const Dashboard = () => {
 
         {/* Metrics/Credit Banner */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          {/* Card 1 */}
-          <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2rem] p-8 border border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),0_8px_32px_rgba(0,0,0,0.4)] flex flex-col justify-between hover:-translate-y-1 hover:bg-[#2C2C2E]/40 hover:border-white/[0.12] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-500 relative overflow-hidden group">
-            <div className="mb-8 relative z-10">
-              <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Active Plan</span>
-            </div>
-            <div className="relative z-10">
-              <h3 className="text-3xl font-black text-white mb-1 tracking-tight">{profile?.is_premium ? profile.premium_plan : 'Trial Tier'}</h3>
-              <p className="text-xs text-green-400 font-medium flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
-                {profile?.is_premium ? 'Premium active' : 'Free forever'}
-              </p>
-            </div>
-          </div>
-
-          {/* Card 2 */}
-          <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2rem] p-8 border border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),0_8px_32px_rgba(0,0,0,0.4)] flex flex-col justify-between hover:-translate-y-1 hover:bg-[#2C2C2E]/40 hover:border-white/[0.12] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-500 relative overflow-hidden group">
-            <div className="mb-8 relative z-10">
-              <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Account Balance</span>
-            </div>
-            <div className="flex items-end justify-between relative z-10">
-              <div>
-                <h3 className="text-3xl font-black text-white mb-1 tracking-tight">{profile?.credits_remaining || 0}</h3>
-                <p className="text-xs text-white/50 font-medium">Credits remaining</p>
-                {profile?.free_generations_left > 0 && (
-                  <p className="text-[10px] text-green-400 font-bold mt-1.5 uppercase tracking-wide">
-                    + {profile.free_generations_left} Free Generations
+          {isLoading ? (
+            <>
+              <Skeleton className="h-40 w-full" />
+              <Skeleton className="h-40 w-full" />
+              <Skeleton className="h-40 w-full" />
+            </>
+          ) : (
+            <>
+              {/* Card 1 */}
+              <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2rem] p-8 border border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),0_8px_32px_rgba(0,0,0,0.4)] flex flex-col justify-between hover:-translate-y-1 hover:bg-[#2C2C2E]/40 hover:border-white/[0.12] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-500 relative overflow-hidden group">
+                <div className="mb-8 relative z-10">
+                  <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Active Plan</span>
+                </div>
+                <div className="relative z-10">
+                  <h3 className="text-3xl font-black text-white mb-1 tracking-tight">{profile?.is_premium ? profile.premium_plan : 'Trial Tier'}</h3>
+                  <p className="text-xs text-green-400 font-medium flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
+                    {profile?.is_premium ? 'Premium active' : 'Free forever'}
                   </p>
-                )}
+                </div>
               </div>
-              <div className="relative w-12 h-12 shrink-0">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                  <path className="text-white/10" strokeDasharray="100 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
-                  <path className="text-[#5D5FEF] group-hover:text-blue-400 transition-colors duration-500" strokeDasharray={`${Math.min(((profile?.credits_remaining || 0) / 1000) * 100, 100)}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
-                </svg>
-              </div>
-            </div>
-          </div>
 
-          {/* Card 3 */}
-          <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2rem] p-8 border border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),0_8px_32px_rgba(0,0,0,0.4)] flex flex-col justify-between hover:-translate-y-1 hover:bg-[#2C2C2E]/40 hover:border-white/[0.12] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-500 relative overflow-hidden group">
-            <div className="mb-8 relative z-10">
-              <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Total Generated</span>
-            </div>
-            <div className="relative z-10">
-              <h3 className="text-3xl font-black text-white mb-1 tracking-tight">{profile?.total_weeks_logged}</h3>
-              <p className="text-xs text-white/50 font-medium">Weeks logged</p>
-            </div>
-            {/* Sparkline decoration */}
-            <div className="absolute bottom-0 left-0 right-0 h-12 opacity-20 group-hover:opacity-40 transition-opacity flex items-end px-6 gap-1.5 z-0">
-              {[30, 50, 40, 70, 55, 85, 100].map((h, i) => (
-                <div key={i} className="flex-1 bg-[#5D5FEF] rounded-t-sm" style={{ height: `${h}%` }}></div>
-              ))}
-            </div>
-          </div>
+              {/* Card 2 */}
+              <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2rem] p-8 border border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),0_8px_32px_rgba(0,0,0,0.4)] flex flex-col justify-between hover:-translate-y-1 hover:bg-[#2C2C2E]/40 hover:border-white/[0.12] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-500 relative overflow-hidden group">
+                <div className="mb-8 relative z-10">
+                  <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Account Balance</span>
+                </div>
+                <div className="flex items-end justify-between relative z-10">
+                  <div>
+                    <h3 className="text-3xl font-black text-white mb-1 tracking-tight">{profile?.credits_remaining || 0}</h3>
+                    <p className="text-xs text-white/50 font-medium">Credits remaining</p>
+                    {profile?.free_generations_left > 0 && (
+                      <p className="text-[10px] text-green-400 font-bold mt-1.5 uppercase tracking-wide">
+                        + {profile.free_generations_left} Free Generations
+                      </p>
+                    )}
+                  </div>
+                  <div className="relative w-12 h-12 shrink-0">
+                    <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                      <path className="text-white/10" strokeDasharray="100 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
+                      <path className="text-[#5D5FEF] group-hover:text-blue-400 transition-colors duration-500" strokeDasharray={`${Math.min(((profile?.credits_remaining || 0) / 1000) * 100, 100)}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 3 */}
+              <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2rem] p-8 border border-white/[0.08] shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),0_8px_32px_rgba(0,0,0,0.4)] flex flex-col justify-between hover:-translate-y-1 hover:bg-[#2C2C2E]/40 hover:border-white/[0.12] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1),0_12px_40px_rgba(0,0,0,0.5)] transition-all duration-500 relative overflow-hidden group">
+                <div className="mb-8 relative z-10">
+                  <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Total Generated</span>
+                </div>
+                <div className="relative z-10">
+                  <h3 className="text-3xl font-black text-white mb-1 tracking-tight">{profile?.total_weeks_logged}</h3>
+                  <p className="text-xs text-white/50 font-medium">Weeks logged</p>
+                </div>
+                {/* Sparkline decoration */}
+                <div className="absolute bottom-0 left-0 right-0 h-12 opacity-20 group-hover:opacity-40 transition-opacity flex items-end px-6 gap-1.5 z-0">
+                  {[30, 50, 40, 70, 55, 85, 100].map((h, i) => (
+                    <div key={i} className="flex-1 bg-[#5D5FEF] rounded-t-sm" style={{ height: `${h}%` }}></div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Recent Reports List */}
@@ -270,10 +276,20 @@ const Dashboard = () => {
           </div>
 
           <div className="space-y-4 md:space-y-3">
-            {recentReports.length === 0 ? (
-              <div className="py-8 text-center text-white/40 text-sm font-medium border border-dashed border-white/10 rounded-2xl">
-                No recent reports found. Time to create your first log!
-              </div>
+            {isLoading ? (
+              <>
+                <Skeleton className="h-[88px] w-full" />
+                <Skeleton className="h-[88px] w-full" />
+                <Skeleton className="h-[88px] w-full" />
+              </>
+            ) : recentReports.length === 0 ? (
+              <EmptyState 
+                title="No reports yet" 
+                description="You haven't generated any weekly logs yet. Let's create your first one." 
+                actionText="Create Log" 
+                onAction={() => navigate('/workspace/new')} 
+                iconType="document"
+              />
             ) : (
               recentReports.map((report) => {
                 const dateObj = new Date(report.updated_at);

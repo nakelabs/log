@@ -4,6 +4,8 @@ import { House, FilePlus, Gear, SignOut, Bell, FileText, DownloadSimple, Eye, Li
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
+import Skeleton from '../components/shared/Skeleton';
+import EmptyState from '../components/shared/EmptyState';
 import { getProfile, getReports, getGeneratedDocuments, getGeneratedSlides, logout } from '../services/api.js';
 
 const Reports = () => {
@@ -48,13 +50,7 @@ const Reports = () => {
     fetchData();
   }, [navigate]);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[#1C1C1E] flex items-center justify-center font-sans">
-        <CircleNotch weight="bold" className="w-8 h-8 text-white/50 animate-spin" />
-      </div>
-    );
-  }
+
 
   return (
     <div className="min-h-screen bg-[#1C1C1E] flex font-sans relative">
@@ -214,116 +210,137 @@ const Reports = () => {
           </div>
 
           <div className="space-y-4 md:space-y-3">
-            {activeTab === 'logs' && (
-              reports.length === 0 ? (
-                <div className="py-12 text-center text-white/40 text-sm font-medium border border-dashed border-white/10 rounded-2xl">
-                  No reports found yet. Head to the dashboard to create your first log!
-                </div>
-              ) : (
-                reports.map((report) => {
-                  const dateObj = new Date(report.updated_at);
-                  const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                  const timeStr = dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-                  const titleSnippet = report.compiled_content?.substring(0, 50) + '...' || `Week ${report.week_number} Log`;
-                  
-                  return (
-                    <div key={report.id} className="flex flex-col md:flex-row md:items-center justify-between p-5 md:p-4 hover:bg-white/5 rounded-2xl transition-colors border border-white/5 md:border-transparent hover:border-white/5 gap-4 md:gap-0 cursor-pointer group bg-white/[0.02] md:bg-transparent" onClick={() => navigate(`/workspace/${report.week_number}`)}>
+            {isLoading ? (
+              <>
+                <Skeleton className="h-[88px] w-full" />
+                <Skeleton className="h-[88px] w-full" />
+                <Skeleton className="h-[88px] w-full" />
+                <Skeleton className="h-[88px] w-full" />
+              </>
+            ) : (
+              <>
+                {activeTab === 'logs' && (
+                  reports.length === 0 ? (
+                    <EmptyState 
+                      title="No reports yet" 
+                      description="You haven't generated any weekly logs yet. Head to the dashboard to create your first log!" 
+                      actionText="Create Log" 
+                      onAction={() => navigate('/workspace/new')} 
+                      iconType="document"
+                    />
+                  ) : (
+                    reports.map((report) => {
+                      const dateObj = new Date(report.updated_at);
+                      const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                      const timeStr = dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                      const titleSnippet = report.compiled_content?.substring(0, 50) + '...' || `Week ${report.week_number} Log`;
                       
-                      {/* Top Section (Mobile) / Left Section (Desktop) */}
-                      <div className="flex items-start md:items-center justify-between w-full md:w-2/5 gap-4 md:gap-5">
-                        <div className="flex items-center gap-4 md:gap-5 flex-1 min-w-0">
-                          <div className="w-12 h-12 rounded-full bg-white/5 group-hover:bg-white/10 flex items-center justify-center text-gray-300 font-bold shrink-0 transition-colors">
-                            W{report.week_number}
+                      return (
+                        <div key={report.id} className="flex flex-col md:flex-row md:items-center justify-between p-5 md:p-4 hover:bg-white/5 rounded-2xl transition-colors border border-white/5 md:border-transparent hover:border-white/5 gap-4 md:gap-0 cursor-pointer group bg-white/[0.02] md:bg-transparent" onClick={() => navigate(`/workspace/${report.week_number}`)}>
+                          
+                          {/* Top Section (Mobile) / Left Section (Desktop) */}
+                          <div className="flex items-start md:items-center justify-between w-full md:w-2/5 gap-4 md:gap-5">
+                            <div className="flex items-center gap-4 md:gap-5 flex-1 min-w-0">
+                              <div className="w-12 h-12 rounded-full bg-white/5 group-hover:bg-white/10 flex items-center justify-center text-gray-300 font-bold shrink-0 transition-colors">
+                                W{report.week_number}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <h4 className="text-sm font-bold text-white">Week {report.week_number}</h4>
+                                <p className="text-xs text-white/50 font-medium truncate mt-0.5">{titleSnippet}</p>
+                              </div>
+                            </div>
+                            
+                            {/* Status Pill (Mobile only) */}
+                            <div className="md:hidden shrink-0 mt-1">
+                              <span className="px-2.5 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider text-white/50 bg-white/10">
+                                Compiled
+                              </span>
+                            </div>
                           </div>
-                          <div className="min-w-0 flex-1">
-                            <h4 className="text-sm font-bold text-white">Week {report.week_number}</h4>
-                            <p className="text-xs text-white/50 font-medium truncate mt-0.5">{titleSnippet}</p>
+
+                          {/* Status Pill (Desktop only) */}
+                          <div className="hidden md:flex w-1/5 items-center justify-center">
+                            <span className="px-3 py-1 text-[11px] font-bold rounded-full uppercase tracking-wider text-white/50 bg-white/10">
+                              Compiled
+                            </span>
                           </div>
-                        </div>
-                        
-                        {/* Status Pill (Mobile only) */}
-                        <div className="md:hidden shrink-0 mt-1">
-                          <span className="px-2.5 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider text-white/50 bg-white/10">
-                            Compiled
-                          </span>
-                        </div>
-                      </div>
 
-                      {/* Status Pill (Desktop only) */}
-                      <div className="hidden md:flex w-1/5 items-center justify-center">
-                        <span className="px-3 py-1 text-[11px] font-bold rounded-full uppercase tracking-wider text-white/50 bg-white/10">
-                          Compiled
-                        </span>
-                      </div>
+                          {/* Bottom Section (Mobile) / Right Section (Desktop) */}
+                          <div className="flex items-center justify-between w-full md:w-auto md:flex-1 md:justify-end gap-4 border-t border-white/5 md:border-t-0 pt-4 md:pt-0 mt-1 md:mt-0">
+                            <div className="text-xs text-white/50 font-medium">
+                              {dateStr} &nbsp;•&nbsp; {timeStr}
+                            </div>
+                            <div className="flex items-center gap-1 md:gap-2 shrink-0">
+                              <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View">
+                                <Eye weight="bold" size={18} />
+                              </button>
+                              {report.image_url && (
+                                 <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View Image Attachment">
+                                   <FilePlus size={18} />
+                                 </button>
+                              )}
+                              <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="Download">
+                                <DownloadSimple weight="bold" size={18} />
+                              </button>
+                            </div>
+                          </div>
+                          
+                        </div>
+                      );
+                    })
+                  )
+                )}
 
-                      {/* Bottom Section (Mobile) / Right Section (Desktop) */}
-                      <div className="flex items-center justify-between w-full md:w-auto md:flex-1 md:justify-end gap-4 border-t border-white/5 md:border-t-0 pt-4 md:pt-0 mt-1 md:mt-0">
-                        <div className="text-xs text-white/50 font-medium">
-                          {dateStr} &nbsp;•&nbsp; {timeStr}
-                        </div>
-                        <div className="flex items-center gap-1 md:gap-2 shrink-0">
-                          <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View">
-                            <Eye weight="bold" size={18} />
-                          </button>
-                          {report.image_url && (
-                             <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View Image Attachment">
-                               <FilePlus size={18} />
-                             </button>
-                          )}
-                          <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="Download">
-                            <DownloadSimple weight="bold" size={18} />
-                          </button>
-                        </div>
-                      </div>
+                {activeTab === 'documents' && (
+                  documents.length === 0 ? (
+                    <EmptyState 
+                      title="No final reports yet" 
+                      description="You haven't generated a final technical report document yet." 
+                      actionText="Generate Report" 
+                      onAction={() => navigate('/generate-report')} 
+                      iconType="document"
+                    />
+                  ) : (
+                    documents.map((doc) => {
+                      const dateObj = new Date(doc.created_at || doc.updated_at || Date.now());
+                      const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                      const timeStr = dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
                       
-                    </div>
-                  );
-                })
-              )
-            )}
-
-            {activeTab === 'documents' && (
-              documents.length === 0 ? (
-                <div className="py-12 text-center text-white/40 text-sm font-medium border border-dashed border-white/10 rounded-2xl">
-                  No final reports generated yet.
-                </div>
-              ) : (
-                documents.map((doc) => {
-                  const dateObj = new Date(doc.created_at || doc.updated_at || Date.now());
-                  const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                  const timeStr = dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-                  
-                  return (
-                    <div key={doc.id} className="flex flex-col md:flex-row md:items-center justify-between p-5 md:p-4 hover:bg-white/5 rounded-2xl transition-colors border border-white/5 md:border-transparent hover:border-white/5 gap-4 md:gap-0 group bg-white/[0.02] md:bg-transparent">
-                      <div className="flex items-start md:items-center justify-between w-full md:w-1/2 gap-4 md:gap-5">
-                        <div className="flex items-center gap-4 md:gap-5 flex-1 min-w-0">
-                          <div className="w-12 h-12 rounded-full bg-white/5 group-hover:bg-white/10 flex items-center justify-center text-blue-400 font-bold shrink-0 transition-colors">
-                            <FileDoc weight="fill" size={24} />
+                      return (
+                        <div key={doc.id} className="flex flex-col md:flex-row md:items-center justify-between p-5 md:p-4 hover:bg-white/5 rounded-2xl transition-colors border border-white/5 md:border-transparent hover:border-white/5 gap-4 md:gap-0 group bg-white/[0.02] md:bg-transparent">
+                          <div className="flex items-start md:items-center justify-between w-full md:w-1/2 gap-4 md:gap-5">
+                            <div className="flex items-center gap-4 md:gap-5 flex-1 min-w-0">
+                              <div className="w-12 h-12 rounded-full bg-white/5 group-hover:bg-white/10 flex items-center justify-center text-blue-400 font-bold shrink-0 transition-colors">
+                                <FileDoc weight="fill" size={24} />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <h4 className="text-sm font-bold text-white">SIWES Technical Report</h4>
+                                <p className="text-xs text-white/50 font-medium mt-0.5">{dateStr} • {timeStr}</p>
+                              </div>
+                            </div>
                           </div>
-                          <div className="min-w-0 flex-1">
-                            <h4 className="text-sm font-bold text-white">SIWES Technical Report</h4>
-                            <p className="text-xs text-white/50 font-medium mt-0.5">{dateStr} • {timeStr}</p>
+                          
+                          <div className="flex items-center justify-end w-full md:w-auto md:flex-1 gap-4 border-t border-white/5 md:border-t-0 pt-4 md:pt-0 mt-1 md:mt-0">
+                            <div className="px-3 py-1.5 text-xs font-bold rounded-full uppercase tracking-wider text-green-400 bg-green-500/10">
+                              Ready
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      
-                      <div className="flex items-center justify-end w-full md:w-auto md:flex-1 gap-4 border-t border-white/5 md:border-t-0 pt-4 md:pt-0 mt-1 md:mt-0">
-                        <div className="px-3 py-1.5 text-xs font-bold rounded-full uppercase tracking-wider text-green-400 bg-green-500/10">
-                          Ready
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              )
-            )}
+                      );
+                    })
+                  )
+                )}
 
-            {activeTab === 'slides' && (
-              slides.length === 0 ? (
-                <div className="py-12 text-center text-white/40 text-sm font-medium border border-dashed border-white/10 rounded-2xl">
-                  No presentation slides generated yet.
-                </div>
-              ) : (
+                {activeTab === 'slides' && (
+                  slides.length === 0 ? (
+                    <EmptyState 
+                      title="No slides yet" 
+                      description="You haven't generated any presentation slides yet." 
+                      actionText="Generate Slides" 
+                      onAction={() => navigate('/generate-slides')} 
+                      iconType="presentation"
+                    />
+                  ) : (
                 slides.map((slide) => {
                   const dateObj = new Date(slide.created_at || slide.updated_at || Date.now());
                   const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -352,6 +369,8 @@ const Reports = () => {
                   );
                 })
               )
+            )}
+            </>
             )}
           </div>
         </div>

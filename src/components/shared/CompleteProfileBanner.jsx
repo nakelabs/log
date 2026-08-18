@@ -1,22 +1,22 @@
 import React, { useState } from 'react';
 import { Buildings, Briefcase, CheckCircle, CircleNotch, WarningCircle } from '@phosphor-icons/react';
 import { updateProfile } from '../../services/api';
+import { useToast } from './ToastContext';
 
 const CompleteProfileBanner = ({ onComplete }) => {
   const [companyName, setCompanyName] = useState('');
   const [companyUnit, setCompanyUnit] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const { success, error: toastError } = useToast();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!companyName.trim() || !companyUnit.trim()) {
-      setError('Please fill in both fields.');
+      toastError('Please fill in both fields.');
       return;
     }
 
     setIsLoading(true);
-    setError('');
 
     try {
       await updateProfile({
@@ -24,9 +24,10 @@ const CompleteProfileBanner = ({ onComplete }) => {
         company_unit: companyUnit
       });
       onComplete(); // Trigger refresh on dashboard
+      success('Profile completed successfully!');
     } catch (err) {
       console.error('Failed to update profile:', err);
-      setError(err.response?.data?.detail || 'Failed to save profile information. Please try again.');
+      toastError(err.response?.data?.detail || err.message || 'Failed to save profile information. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -44,7 +45,6 @@ const CompleteProfileBanner = ({ onComplete }) => {
           <div>
             <h3 className="text-base font-bold text-white mb-0.5">Complete Your Profile</h3>
             <p className="text-xs text-white/70 leading-relaxed">Please provide your SIWES placement details to finish registration. Once set, they cannot be changed.</p>
-            {error && <p className="text-[11px] font-bold text-red-400 mt-1.5">{error}</p>}
           </div>
         </div>
 

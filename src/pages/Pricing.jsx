@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Check, ArrowLeft } from '@phosphor-icons/react';
 import { getProfile, initializePayment } from '../services/api.js';
+import { useToast } from '../components/shared/ToastContext';
 
 const CheckIcon = () => (
   <div className="bg-[#1a1a1a] rounded-full p-0.5 flex-shrink-0">
@@ -30,9 +31,11 @@ const Pricing = () => {
 
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 
+  const { error: toastError, warning: toastWarning } = useToast();
+
   const handleCheckout = async (planName) => {
     if (!profile) {
-      alert("Please ensure you are signed in to upgrade.");
+      toastWarning("Please ensure you are signed in to upgrade.");
       navigate('/signin');
       return;
     }
@@ -48,7 +51,7 @@ const Pricing = () => {
       }
     } catch (err) {
       console.error("Payment initialization error:", err);
-      alert("Failed to initialize payment. Please try again.");
+      toastError("Failed to initialize payment. Please try again.");
     } finally {
       setIsCheckingOut(false);
     }

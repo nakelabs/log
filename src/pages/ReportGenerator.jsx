@@ -4,6 +4,7 @@ import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, U
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
+import { useToast } from '../components/shared/ToastContext';
 import { getProfile, logout, generateDocument } from '../services/api.js';
 
 const ReportGenerator = () => {
@@ -26,8 +27,7 @@ const ReportGenerator = () => {
   const [step, setStep] = useState(1);
   
   const [isGenerating, setIsGenerating] = useState(false);
-  const [error, setError] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
+  const { success, error: toastError } = useToast();
 
   const fileInputRef = useRef(null);
 
@@ -68,11 +68,9 @@ const ReportGenerator = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setSuccessMsg('');
 
     if (!reportGuideFile) {
-      setError('Please upload a report guide document.');
+      toastError('Please upload a report guide document.');
       return;
     }
 
@@ -87,11 +85,11 @@ const ReportGenerator = () => {
 
       await generateDocument(formData);
       
-      setSuccessMsg('Document generated successfully! Check your downloads.');
+      success('Document generated successfully! Check your downloads.');
       
     } catch (err) {
       console.error('Generation failed:', err);
-      setError(err.detail || err.message || 'Failed to generate document. Please try again.');
+      toastError(err.detail || err.message || 'Failed to generate document. Please try again.');
     } finally {
       setIsGenerating(false);
     }
@@ -289,12 +287,6 @@ const ReportGenerator = () => {
                     </div>
                   </div>
 
-                  {error && (
-                    <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-red-400 text-sm font-medium">
-                      {error}
-                    </div>
-                  )}
-
                   <button 
                     type="submit" 
                     disabled={!reportGuideFile}
@@ -333,19 +325,6 @@ const ReportGenerator = () => {
                       </label>
                     </div>
                   </div>
-
-                  {/* Status Messages */}
-                  {error && (
-                    <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-red-400 text-sm font-medium">
-                      {error}
-                    </div>
-                  )}
-
-                  {successMsg && (
-                    <div className="bg-green-500/10 border border-green-500/20 rounded-xl px-4 py-3 text-green-400 text-sm font-medium">
-                      {successMsg}
-                    </div>
-                  )}
 
                   <div className="flex gap-4">
                     <button 

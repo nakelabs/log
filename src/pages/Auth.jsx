@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
 
 import { login, register, googleLogin, tokenStorage } from '../services/api.js';
+import { useToast } from '../components/shared/ToastContext';
 
 const calculateStrength = (password) => {
   if (!password) return { label: 'None', score: 0, color: 'bg-white/10' };
@@ -21,6 +22,7 @@ const calculateStrength = (password) => {
 const Auth = ({ initialMode }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { success, error: toastError } = useToast();
   const [isSignUp, setIsSignUp] = useState(
     initialMode === 'signup' || location.pathname === '/signup'
   );
@@ -41,16 +43,15 @@ const Auth = ({ initialMode }) => {
   });
 
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
 
   const handleGoogleSuccess = async (tokenResponse) => {
-    setError('');
     setIsLoading(true);
     try {
       await googleLogin(tokenResponse.access_token);
+      success("Successfully signed in with Google!");
       navigate('/dashboard');
     } catch (err) {
-      setError(err.message ?? 'Google authentication failed. Please try again.');
+      toastError(err.message ?? 'Google authentication failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -58,12 +59,11 @@ const Auth = ({ initialMode }) => {
 
   const loginWithGoogle = useGoogleLogin({
     onSuccess: handleGoogleSuccess,
-    onError: (error) => setError('Google Login Failed'),
+    onError: (err) => toastError('Google Login Failed'),
   });
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setError('');
     setFormData((prev) => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
@@ -72,20 +72,19 @@ const Auth = ({ initialMode }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
     setIsLoading(true);
 
     try {
       if (isSignUp) {
         const strength = calculateStrength(formData.password);
         if (strength.score < 2) {
-          setError('Password is too weak. Please use a stronger password.');
+          toastError('Password is too weak. Please use a stronger password.');
           setIsLoading(false);
           return;
         }
 
         if (formData.password !== formData.confirmPassword) {
-          setError('Passwords do not match.');
+          toastError('Passwords do not match.');
           setIsLoading(false);
           return;
         }
@@ -102,14 +101,16 @@ const Auth = ({ initialMode }) => {
         if (data?.access_token) {
           tokenStorage.set(data.access_token);
         }
+        success("Account created successfully!");
       } else {
         // OAuth2 uses email as the username field
         await login({ username: formData.email, password: formData.password });
+        success("Welcome back!");
       }
 
       navigate('/dashboard');
     } catch (err) {
-      setError(err.message ?? 'Something went wrong. Please try again.');
+      toastError(err.message ?? 'Something went wrong. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -279,12 +280,6 @@ const Auth = ({ initialMode }) => {
                   Forgot Password?
                 </a>
               </div>
-            )}
-
-            {error && (
-              <p className="text-red-400 text-xs font-medium bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">
-                {error}
-              </p>
             )}
 
             <button type="submit" disabled={isLoading}
