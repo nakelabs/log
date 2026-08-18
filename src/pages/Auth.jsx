@@ -4,6 +4,20 @@ import { useGoogleLogin } from '@react-oauth/google';
 
 import { login, register, googleLogin, tokenStorage } from '../services/api.js';
 
+const calculateStrength = (password) => {
+  if (!password) return { label: 'None', score: 0, color: 'bg-white/10' };
+  let score = 0;
+  if (password.length >= 8) score += 1;
+  if (/[A-Z]/.test(password)) score += 1;
+  if (/[0-9]/.test(password)) score += 1;
+  if (/[^A-Za-z0-9]/.test(password)) score += 1;
+
+  if (score < 2) return { label: 'Weak', score, color: 'bg-red-500' };
+  if (score === 2) return { label: 'Fair', score, color: 'bg-yellow-500' };
+  if (score === 3) return { label: 'Good', score, color: 'bg-blue-500' };
+  return { label: 'Strong', score, color: 'bg-green-500' };
+};
+
 const Auth = ({ initialMode }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -22,6 +36,7 @@ const Auth = ({ initialMode }) => {
     institution: '',
     department: '',
     password: '',
+    confirmPassword: '',
     rememberMe: false,
   });
 
@@ -62,6 +77,19 @@ const Auth = ({ initialMode }) => {
 
     try {
       if (isSignUp) {
+        const strength = calculateStrength(formData.password);
+        if (strength.score < 2) {
+          setError('Password is too weak. Please use a stronger password.');
+          setIsLoading(false);
+          return;
+        }
+
+        if (formData.password !== formData.confirmPassword) {
+          setError('Passwords do not match.');
+          setIsLoading(false);
+          return;
+        }
+
         const data = await register({
           name: formData.fullName,
           email: formData.email,
@@ -149,12 +177,6 @@ const Auth = ({ initialMode }) => {
               </svg>
               Continue with Google
             </button>
-            <button className="w-full py-3.5 px-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl flex items-center justify-center gap-3 transition-colors text-white font-semibold text-sm">
-              <svg className="w-5 h-5 fill-white" viewBox="0 0 24 24">
-                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-              </svg>
-              Continue with GitHub
-            </button>
           </div>
 
           <div className="flex items-center gap-4 mb-8">
@@ -216,6 +238,35 @@ const Auth = ({ initialMode }) => {
                 Password
               </label>
             </div>
+
+            {isSignUp && formData.password && (
+              <div className="px-2 pt-1 pb-2">
+                <div className="flex gap-1 h-1 mb-2">
+                  {[1, 2, 3, 4].map((level) => {
+                    const strength = calculateStrength(formData.password);
+                    const isActive = strength.score >= level || (level === 1 && formData.password.length > 0);
+                    const colorClass = isActive ? strength.color : 'bg-white/10';
+                    return (
+                      <div key={level} className={`flex-1 rounded-full transition-colors duration-300 ${colorClass}`}></div>
+                    );
+                  })}
+                </div>
+                <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-wider">
+                  <span className="text-white/40">Password Strength</span>
+                  <span className={calculateStrength(formData.password).color.replace('bg-', 'text-')}>{calculateStrength(formData.password).label}</span>
+                </div>
+              </div>
+            )}
+
+            {isSignUp && (
+              <div className="relative">
+                <input type="password" id="confirmPassword" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required
+                  className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors" placeholder=" " />
+                <label htmlFor="confirmPassword" className="absolute text-sm font-semibold text-white/40 duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3">
+                  Confirm Password
+                </label>
+              </div>
+            )}
 
             {!isSignUp && (
               <div className="flex items-center justify-between text-xs text-white/70 pt-2 pb-2">

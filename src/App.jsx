@@ -12,10 +12,13 @@ import Reports from './pages/Reports'
 import Workspace from './pages/Workspace'
 import ReportGenerator from './pages/ReportGenerator'
 import SlideGenerator from './pages/SlideGenerator'
+import ProtectedRoute from './components/shared/ProtectedRoute'
+import { ToastProvider } from './components/shared/ToastContext'
 
 function App() {
   return (
-    <Router>
+    <ToastProvider>
+      <Router>
       <div className="min-h-screen bg-white flex flex-col">
         <Header />
         <Routes>
@@ -26,14 +29,26 @@ function App() {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/signin" element={<Auth initialMode="signin" />} />
           <Route path="/signup" element={<Auth initialMode="signup" />} />
-          <Route path="/dashboard/*" element={<Dashboard />} />
-          <Route path="/reports" element={<Reports />} />
-          <Route path="/generate-report" element={<ReportGenerator />} />
-          <Route path="/generate-slides" element={<SlideGenerator />} />
-          <Route path="/workspace/:week_id" element={<Workspace />} />
+          
+          <Route path="/dashboard/*" element={
+            <ProtectedRoute><Dashboard /></ProtectedRoute>
+          } />
+          <Route path="/reports" element={
+            <ProtectedRoute><Reports /></ProtectedRoute>
+          } />
+          <Route path="/generate-report" element={
+            <ProtectedRoute><ReportGenerator /></ProtectedRoute>
+          } />
+          <Route path="/generate-slides" element={
+            <ProtectedRoute><SlideGenerator /></ProtectedRoute>
+          } />
+          <Route path="/workspace/:week_id" element={
+            <ProtectedRoute><Workspace /></ProtectedRoute>
+          } />
         </Routes>
       </div>
-    </Router>
+      </Router>
+    </ToastProvider>
   )
 }
 

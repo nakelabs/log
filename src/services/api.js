@@ -63,6 +63,15 @@ async function request(path, { params, headers = {}, ...rest } = {}) {
   const isJson = contentType.includes('application/json');
   const data = isJson ? await response.json() : await response.text();
 
+  if (response.status === 401) {
+    tokenStorage.remove();
+    window.dispatchEvent(new CustomEvent('auth:expired'));
+    // Redirect to sign in unless we are already on auth pages
+    if (!window.location.pathname.startsWith('/sign')) {
+      window.location.href = '/signin';
+    }
+  }
+
   if (!response.ok) {
     // FastAPI validation errors have a `detail` field
     const detail =
