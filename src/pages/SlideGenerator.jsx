@@ -200,8 +200,25 @@ const SlideGenerator = () => {
 
         {/* Generator Form */}
         <div className="max-w-3xl mx-auto">
-          <div className="bg-[#2C2C2E] rounded-[2rem] p-8 md:p-12 shadow-sm border border-white/5">
-            <div className="mb-10">
+          {profile && !profile.has_slide_generation_access ? (
+            <div className="bg-[#2C2C2E] rounded-[2rem] p-12 shadow-sm border border-white/5 text-center flex flex-col items-center">
+              <div className="w-20 h-20 bg-blue-500/20 text-blue-400 rounded-full flex items-center justify-center mb-6">
+                <PresentationChart weight="fill" size={40} />
+              </div>
+              <h2 className="text-3xl font-black text-white mb-4">Unlock Slide Generation</h2>
+              <p className="text-white/50 font-medium mb-10 max-w-lg mx-auto leading-relaxed">
+                You need a one-time Slide Generation pass to automatically create your SIWES defense presentation PowerPoint.
+              </p>
+              <button 
+                onClick={() => navigate('/pricing', { state: { fromDashboard: true } })}
+                className="px-8 py-4 bg-[#5D5FEF] hover:bg-[#4C4EDC] text-white font-black text-sm uppercase tracking-widest rounded-2xl transition-all shadow-[0_0_20px_rgba(93,95,239,0.3)] hover:shadow-[0_0_30px_rgba(93,95,239,0.5)]"
+              >
+                Get Access Now
+              </button>
+            </div>
+          ) : (
+            <div className="bg-[#2C2C2E] rounded-[2rem] p-8 md:p-12 shadow-sm border border-white/5">
+              <div className="mb-10">
               <h2 className="text-2xl font-bold text-white mb-2">Configure Your Presentation</h2>
               <p className="text-white/50 text-sm font-medium">Fill in the necessary details to generate your slides (.pptx).</p>
             </div>
@@ -251,6 +268,7 @@ const SlideGenerator = () => {
               </button>
             </form>
           </div>
+          )}
         </div>
 
       </div>

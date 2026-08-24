@@ -104,7 +104,7 @@ const Auth = ({ initialMode }) => {
         const returnTo = location.state?.returnTo || '/dashboard';
         navigate(returnTo, { state: location.state || {} });
       } else {
-        const data = await login({ email: formData.email, password: formData.password });
+        const data = await login({ username: formData.email, password: formData.password });
         if (data?.access_token) {
           tokenStorage.set(data.access_token, formData.rememberMe);
         }
