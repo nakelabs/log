@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle } from '@phosphor-icons/react';
 import { resetPassword } from '../services/api.js';
 import { useToast } from '../components/shared/ToastContext';
@@ -20,8 +20,9 @@ const calculateStrength = (password) => {
 
 const ResetPassword = () => {
   const navigate = useNavigate();
+  const { token: urlToken } = useParams();
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
+  const token = urlToken || searchParams.get('token');
   
   const { success, error: toastError } = useToast();
   

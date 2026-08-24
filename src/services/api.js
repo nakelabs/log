@@ -235,6 +235,24 @@ export function updateProfile(data) {
   return post('/api/user/update-profile', data);
 }
 
+/**
+ * Request an AUST student verification code to be sent to the given email.
+ * @param {{ email: string }} payload 
+ * @returns {Promise<any>}
+ */
+export function austRequestVerification(payload) {
+  return post('/api/user/aust-request-verification', payload);
+}
+
+/**
+ * Verify the 6-digit code sent to the AUST student email.
+ * @param {{ code: string }} payload 
+ * @returns {Promise<any>}
+ */
+export function austVerifyCode(payload) {
+  return post('/api/user/aust-verify-code', payload);
+}
+
 // ---------------------------------------------------------------------------
 // Reports API  –  /api/reports
 // ---------------------------------------------------------------------------

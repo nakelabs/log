@@ -91,7 +91,13 @@ const Dashboard = () => {
     verify();
   }, [searchParams, setSearchParams, toastSuccess, toastError]);
 
-
+  useEffect(() => {
+    if (location.state?.openSettings) {
+      setIsSettingsOpen(true);
+      // Clear the state so it doesn't trigger again on refresh
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, navigate, location.pathname]);
 
   return (
     <div className="min-h-screen bg-[#38393D] flex font-sans relative">

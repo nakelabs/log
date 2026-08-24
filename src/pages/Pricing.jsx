@@ -69,6 +69,24 @@ const Pricing = () => {
         </button>
       )}
       <div className="max-w-6xl mx-auto">
+        {!profile?.is_aust_verified && (
+          <div className="bg-[#5D5FEF]/10 border border-[#5D5FEF]/30 rounded-2xl p-4 mb-12 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+              <h3 className="text-white font-semibold">Are you an AUST Student?</h3>
+              <p className="text-white/70 text-sm">Verify your @student.aust.edu.ng email in your Account Settings to unlock a 15% student discount on all plans.</p>
+            </div>
+            {profile ? (
+              <button onClick={() => navigate('/dashboard', { state: { openSettings: true } })} className="px-5 py-2 bg-[#5D5FEF] hover:bg-[#4C4EDC] text-white text-sm font-semibold rounded-xl whitespace-nowrap transition-colors">
+                Go to Settings
+              </button>
+            ) : (
+              <button onClick={() => navigate('/signin', { state: { returnTo: '/dashboard', openSettings: true } })} className="px-5 py-2 bg-white text-black hover:bg-gray-200 text-sm font-semibold rounded-xl whitespace-nowrap transition-colors">
+                Sign in to Verify
+              </button>
+            )}
+          </div>
+        )}
+
         <h1 className="text-5xl md:text-6xl font-semibold text-center text-white mb-16 tracking-tight">
           Get started for free with our free plan
         </h1>
@@ -118,12 +136,14 @@ const Pricing = () => {
                 Full access to the core logbook automation workspace, valid for 30 days.
               </p>
               <div className="flex items-end gap-1 mb-8">
-                <span className="text-4xl font-semibold text-white tracking-tight">₦3,000</span>
+                <span className="text-4xl font-semibold text-white tracking-tight">
+                  ₦{profile?.is_aust_verified ? '2,549' : '2,999'}
+                </span>
                 <span className="text-white/50 font-medium mb-1">/Month</span>
               </div>
               {isFromDashboard ? (
                 <button
-                  onClick={() => handleCheckout("Monthly Pass")}
+                  onClick={() => handleCheckout("MONTHLY_PASS")}
                   disabled={isCheckingOut}
                   className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] disabled:opacity-50 text-white rounded-2xl font-medium text-sm transition-colors shadow-lg shadow-black/10 flex items-center justify-center"
                 >
@@ -171,12 +191,14 @@ const Pricing = () => {
                 60 days of complete unlimited workspace access for your entire SIWES duration.
               </p>
               <div className="flex items-end gap-1 mb-8">
-                <span className="text-4xl font-semibold text-white tracking-tight">₦5,000</span>
+                <span className="text-4xl font-semibold text-white tracking-tight">
+                  ₦{profile?.is_aust_verified ? '4,249' : '4,999'}
+                </span>
                 <span className="text-white/50 font-medium mb-1">/60 Days</span>
               </div>
               {isFromDashboard ? (
                 <button
-                  onClick={() => handleCheckout("Optimization bundle")}
+                  onClick={() => handleCheckout("OPTIMIZATION_BUNDLE")}
                   disabled={isCheckingOut}
                   className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] disabled:opacity-50 text-white rounded-2xl font-medium text-sm transition-colors flex items-center justify-center"
                 >
@@ -221,20 +243,30 @@ const Pricing = () => {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-[#1C1C1E] rounded-3xl p-8 border border-white/10 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow cursor-pointer">
+            <div 
+              onClick={() => handleCheckout("REPORT_GENERATION")}
+              className={`bg-[#1C1C1E] rounded-3xl p-8 border border-white/10 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow cursor-pointer ${isCheckingOut ? 'opacity-50 pointer-events-none' : ''}`}
+            >
               <div>
                 <h4 className="text-lg font-semibold text-white mb-1">Technical Report Generator</h4>
                 <p className="text-sm text-white/50 max-w-[250px]">Compiles all weekly logs into a standard 5-chapter Word document.</p>
               </div>
-              <div className="text-2xl font-semibold text-white">₦3,000</div>
+              <div className="text-2xl font-semibold text-white">
+                ₦{profile?.is_aust_verified ? '6,799' : '7,999'}
+              </div>
             </div>
 
-            <div className="bg-[#1C1C1E] rounded-3xl p-8 border border-white/10 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow cursor-pointer">
+            <div 
+              onClick={() => handleCheckout("SLIDE_GENERATION")}
+              className={`bg-[#1C1C1E] rounded-3xl p-8 border border-white/10 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow cursor-pointer ${isCheckingOut ? 'opacity-50 pointer-events-none' : ''}`}
+            >
               <div>
                 <h4 className="text-lg font-semibold text-white mb-1">Defense Slide Deck Engine</h4>
                 <p className="text-sm text-white/50 max-w-[250px]">Automatically generates your summary PowerPoint presentation.</p>
               </div>
-              <div className="text-2xl font-semibold text-white">₦4,000</div>
+              <div className="text-2xl font-semibold text-white">
+                ₦{profile?.is_aust_verified ? '2,549' : '2,999'}
+              </div>
             </div>
           </div>
         </div>

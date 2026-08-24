@@ -113,8 +113,13 @@ const Workspace = () => {
       setIsCompiled(true);
     } catch (err) {
       console.error(err);
-      toastError(err.detail || 'Failed to generate logbook');
-      setWorkspaceMode('initial');
+      if (err.status === 402) {
+        toastError("Your subscription has expired. Please renew your plan to continue.");
+        navigate('/pricing');
+      } else {
+        toastError(err.detail || 'Failed to generate logbook');
+        setWorkspaceMode('initial');
+      }
     } finally {
       setIsCompiling(false);
     }
@@ -136,8 +141,13 @@ const Workspace = () => {
       setIsCompiled(true);
     } catch (err) {
       console.error(err);
-      toastError(err.detail || 'Failed to regenerate logbook');
-      setIsCompiled(true);
+      if (err.status === 402) {
+        toastError("Your subscription has expired. Please renew your plan to continue.");
+        navigate('/pricing');
+      } else {
+        toastError(err.detail || 'Failed to regenerate logbook');
+        setIsCompiled(true);
+      }
     } finally {
       setIsCompiling(false);
     }
@@ -166,8 +176,13 @@ const Workspace = () => {
       setIsCompiled(true);
     } catch (err) {
       console.error(err);
-      toastError(err.detail || 'Failed to update tone');
-      setIsCompiled(true);
+      if (err.status === 402) {
+        toastError("Your subscription has expired. Please renew your plan to continue.");
+        navigate('/pricing');
+      } else {
+        toastError(err.detail || 'Failed to update tone');
+        setIsCompiled(true);
+      }
     } finally {
       setIsCompiling(false);
     }

@@ -1,14 +1,58 @@
 import React, { useState, useEffect } from 'react';
 import { X, Gear as SettingsIcon, User, Shield, Link as LinkIcon, CreditCard, CircleNotch } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router-dom';
-import { getSubscriptions } from '../../services/api.js';
+import { getSubscriptions, austRequestVerification, austVerifyCode } from '../../services/api.js';
+import { useToast } from './ToastContext';
 
-const SettingsModal = ({ isOpen, onClose, profile }) => {
+const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
   const [activeTab, setActiveTab] = useState('general');
   const navigate = useNavigate();
+  const { success: toastSuccess, error: toastError } = useToast();
 
   const [subscriptions, setSubscriptions] = useState([]);
   const [isLoadingSubscriptions, setIsLoadingSubscriptions] = useState(false);
+
+  const [austEmail, setAustEmail] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isVerificationStep, setIsVerificationStep] = useState(false);
+
+  const handleRequestAustVerification = async () => {
+    if (!austEmail.endsWith('@student.aust.edu.ng')) {
+      toastError("Must be a valid @student.aust.edu.ng email address");
+      return;
+    }
+    setIsVerifying(true);
+    try {
+      await austRequestVerification({ email: austEmail });
+      toastSuccess("Verification code sent to your email.");
+      setIsVerificationStep(true);
+    } catch (err) {
+      toastError(err?.detail || "Failed to request verification code.");
+    } finally {
+      setIsVerifying(false);
+    }
+  };
+
+  const handleVerifyAustCode = async () => {
+    if (!verificationCode || verificationCode.length !== 6) {
+      toastError("Please enter the 6-digit code.");
+      return;
+    }
+    setIsVerifying(true);
+    try {
+      await austVerifyCode({ code: verificationCode });
+      toastSuccess("Successfully verified as AUST student!");
+      if (setProfile) {
+        setProfile({ ...profile, is_aust_verified: true, aust_email: austEmail });
+      }
+      setIsVerificationStep(false);
+    } catch (err) {
+      toastError(err?.detail || "Invalid or expired verification code.");
+    } finally {
+      setIsVerifying(false);
+    }
+  };
 
   // Close on escape key
   useEffect(() => {
@@ -197,6 +241,70 @@ const SettingsModal = ({ isOpen, onClose, profile }) => {
                 </div>
 
                 <div className="pt-8">
+                  <h2 className="text-xl font-semibold text-white mb-4">AUST Student Verification</h2>
+                  {profile?.is_aust_verified ? (
+                    <div className="bg-[#2C2C2E] border border-green-500/20 rounded-2xl p-6 flex flex-col gap-2">
+                      <div className="flex items-center gap-2 text-green-400 font-medium">
+                        <Shield weight="fill" size={20} />
+                        <span>Verified AUST Student</span>
+                      </div>
+                      <p className="text-sm text-white/50">{profile.aust_email}</p>
+                      <p className="text-xs text-white/40 mt-2">You have unlocked exclusive student discount pricing for all plans and add-ons.</p>
+                    </div>
+                  ) : (
+                    <div className="bg-[#2C2C2E]/60 border border-white/10 rounded-2xl p-6">
+                      <p className="text-sm text-white/70 mb-4">Verify your AUST student email to unlock exclusive discounted pricing.</p>
+                      {!isVerificationStep ? (
+                        <div className="flex flex-col gap-3">
+                          <input 
+                            type="email" 
+                            value={austEmail}
+                            onChange={(e) => setAustEmail(e.target.value)}
+                            placeholder="student@student.aust.edu.ng" 
+                            className="w-full bg-[#1C1C1E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/30"
+                          />
+                          <button 
+                            onClick={handleRequestAustVerification}
+                            disabled={isVerifying || !austEmail}
+                            className="self-start px-6 py-2.5 bg-[#5D5FEF] hover:bg-[#4C4EDC] disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors"
+                          >
+                            {isVerifying ? 'Sending...' : 'Send Verification Code'}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col gap-3">
+                          <p className="text-xs text-white/50">Enter the 6-digit code sent to {austEmail}</p>
+                          <input 
+                            type="text" 
+                            value={verificationCode}
+                            onChange={(e) => setVerificationCode(e.target.value)}
+                            placeholder="123456" 
+                            maxLength={6}
+                            className="w-full bg-[#1C1C1E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/30 tracking-[0.2em] font-mono"
+                          />
+                          <div className="flex gap-3">
+                            <button 
+                              onClick={handleVerifyAustCode}
+                              disabled={isVerifying || verificationCode.length !== 6}
+                              className="px-6 py-2.5 bg-[#5D5FEF] hover:bg-[#4C4EDC] disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors"
+                            >
+                              {isVerifying ? 'Verifying...' : 'Verify Code'}
+                            </button>
+                            <button 
+                              onClick={() => setIsVerificationStep(false)}
+                              disabled={isVerifying}
+                              className="px-6 py-2.5 bg-transparent hover:bg-white/5 text-white/70 text-sm font-semibold rounded-xl transition-colors"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-8">
                   <h2 className="text-xl font-semibold text-white mb-4">Preferences</h2>
                   <div className="bg-[#2C2C2E] border border-white/10 rounded-2xl p-6 opacity-60">
                     <p className="text-sm text-white/70 mb-2">Global Instructions</p>
@@ -297,12 +405,20 @@ const SettingsModal = ({ isOpen, onClose, profile }) => {
                           <div key={sub.id} className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div>
                               <div className="flex items-center gap-3 mb-1">
-                                <h4 className="text-base font-semibold text-white">{sub.plan_name} Plan</h4>
-                                <span className={`px-2.5 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider ${sub.status === 'active' ? 'bg-green-500/20 text-green-400' : 'bg-white/10 text-white/50'}`}>
+                                <h4 className={`text-base font-semibold ${sub.status === 'expired' ? 'text-white/40' : 'text-white'}`}>{sub.plan_name}</h4>
+                                <span className={`px-2.5 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider ${
+                                  sub.status === 'active' ? 'bg-green-500/20 text-green-400' : 
+                                  sub.status === 'success' ? 'bg-blue-500/20 text-blue-400' : 
+                                  'bg-red-500/20 text-red-400'
+                                }`}>
                                   {sub.status}
                                 </span>
                               </div>
-                              <p className="text-xs text-white/50">Next payment on {nextPaymentDate}</p>
+                              <p className="text-xs text-white/50">
+                                {sub.status === 'active' ? `Next payment on ${nextPaymentDate}` : 
+                                 sub.status === 'success' ? `Purchased on ${nextPaymentDate}` : 
+                                 `Expired on ${nextPaymentDate}`}
+                              </p>
                             </div>
                             
                             <div className="text-right">

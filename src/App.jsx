@@ -49,6 +49,9 @@ function App() {
           <Route path="/reset-password" element={
             <PublicRoute><ResetPassword /></PublicRoute>
           } />
+          <Route path="/password_reset/:token" element={
+            <PublicRoute><ResetPassword /></PublicRoute>
+          } />
           
           <Route path="/dashboard/*" element={
             <ProtectedRoute><Dashboard /></ProtectedRoute>

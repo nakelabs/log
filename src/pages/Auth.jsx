@@ -50,7 +50,8 @@ const Auth = ({ initialMode }) => {
     try {
       await googleLogin(credential);
       success("Successfully signed in with Google!");
-      navigate('/dashboard');
+      const returnTo = location.state?.returnTo || '/dashboard';
+      navigate(returnTo, { state: location.state || {} });
     } catch (err) {
       toastError(err.message ?? 'Google authentication failed. Please try again.');
     } finally {
@@ -98,13 +99,17 @@ const Auth = ({ initialMode }) => {
           tokenStorage.set(data.access_token);
         }
         success("Account created successfully!");
+        const returnTo = location.state?.returnTo || '/dashboard';
+        navigate(returnTo, { state: location.state || {} });
       } else {
-        // OAuth2 uses email as the username field
-        await login({ username: formData.email, password: formData.password });
+        const data = await login({ email: formData.email, password: formData.password });
+        if (data?.access_token) {
+          tokenStorage.set(data.access_token);
+        }
         success("Welcome back!");
+        const returnTo = location.state?.returnTo || '/dashboard';
+        navigate(returnTo, { state: location.state || {} });
       }
-
-      navigate('/dashboard');
     } catch (err) {
       toastError(err.message ?? 'Something went wrong. Please try again.');
     } finally {
