@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft } from '@phosphor-icons/react';
+import { ArrowLeft, Eye, EyeClosed, PaperPlaneRight } from '@phosphor-icons/react';
 import { GoogleLogin } from '@react-oauth/google';
 
 import { login, register, googleLogin, tokenStorage } from '../services/api.js';
@@ -27,6 +27,8 @@ const Auth = ({ initialMode }) => {
   const [isSignUp, setIsSignUp] = useState(
     initialMode === 'signup' || location.pathname === '/signup'
   );
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   useEffect(() => {
     setIsSignUp(initialMode === 'signup' || location.pathname === '/signup');
@@ -104,7 +106,7 @@ const Auth = ({ initialMode }) => {
       } else {
         const data = await login({ email: formData.email, password: formData.password });
         if (data?.access_token) {
-          tokenStorage.set(data.access_token);
+          tokenStorage.set(data.access_token, formData.rememberMe);
         }
         success("Welcome back!");
         const returnTo = location.state?.returnTo || '/dashboard';
@@ -243,11 +245,19 @@ const Auth = ({ initialMode }) => {
             </div>
 
             <div className="relative">
-              <input type="password" id="password" name="password" value={formData.password} onChange={handleChange} required
-                className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors" placeholder=" " />
+              <input type={showPassword ? "text" : "password"} id="password" name="password" value={formData.password} onChange={handleChange} required
+                className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors pr-12" placeholder=" " />
               <label htmlFor="password" className="absolute text-sm font-semibold text-white/40 duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3">
                 Password
               </label>
+              <button 
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors p-1"
+                tabIndex="-1"
+              >
+                {showPassword ? <Eye size={20} /> : <EyeClosed size={20} />}
+              </button>
             </div>
 
             {isSignUp && formData.password && (
@@ -271,11 +281,19 @@ const Auth = ({ initialMode }) => {
 
             {isSignUp && (
               <div className="relative">
-                <input type="password" id="confirmPassword" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required
-                  className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors" placeholder=" " />
+                <input type={showConfirmPassword ? "text" : "password"} id="confirmPassword" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required
+                  className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors pr-12" placeholder=" " />
                 <label htmlFor="confirmPassword" className="absolute text-sm font-semibold text-white/40 duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3">
                   Confirm Password
                 </label>
+                <button 
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors p-1"
+                  tabIndex="-1"
+                >
+                  {showConfirmPassword ? <Eye size={20} /> : <EyeClosed size={20} />}
+                </button>
               </div>
             )}
 
@@ -301,8 +319,23 @@ const Auth = ({ initialMode }) => {
             )}
 
             <button type="submit" disabled={isLoading}
-              className="w-full py-4 bg-white text-black hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed font-black text-sm tracking-widest uppercase rounded-2xl transition-all shadow-md mt-6">
-              {isLoading ? (isSignUp ? 'Creating account…' : 'Signing in…') : (isSignUp ? 'Sign up' : 'Sign in')}
+              className="group relative overflow-hidden flex items-center justify-center w-full py-4 bg-white text-black hover:bg-gray-200 disabled:bg-gray-200 disabled:opacity-100 disabled:cursor-wait font-black text-sm tracking-widest uppercase rounded-2xl transition-all shadow-md mt-6">
+              
+              {/* Default State */}
+              <div className={`flex items-center justify-center gap-2 transition-all duration-300 ease-in-out ${isLoading ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
+                {isSignUp ? 'Sign up' : 'Sign in'}
+                <PaperPlaneRight weight="fill" size={18} className="opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 text-black" />
+              </div>
+
+              {/* Loading State with Flying Plane */}
+              <div className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ease-in-out ${isLoading ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                <span className="z-10 relative">{isSignUp ? 'Creating account…' : 'Signing in…'}</span>
+                <PaperPlaneRight 
+                  weight="fill" 
+                  size={24} 
+                  className={`absolute z-0 text-black/20 transition-all duration-[1200ms] cubic-bezier(0.4, 0, 0.2, 1) ${isLoading ? 'translate-x-[200px] -translate-y-[200px] opacity-0 scale-50' : 'translate-x-[-30px] translate-y-[30px] opacity-100 scale-150'}`}
+                />
+              </div>
             </button>
           </form>
 

@@ -22,7 +22,7 @@ const NotFound = () => {
       ></div>
 
       <div className="relative z-10 max-w-lg transition-transform hover:scale-[1.02] duration-500">
-        <h1 className="text-[120px] md:text-[150px] leading-none font-black text-transparent bg-clip-text bg-gradient-to-b from-orange-400 to-orange-600 mb-2 tracking-tighter animate-bounce drop-shadow-lg">
+        <h1 className="text-[120px] md:text-[150px] leading-none font-black text-transparent bg-clip-text bg-gradient-to-b from-orange-400 to-orange-600 mb-2 tracking-tighter drop-shadow-lg">
           404
         </h1>
         <h2 className="text-3xl md:text-4xl font-black text-orange-600 mb-4 tracking-tight drop-shadow-sm">

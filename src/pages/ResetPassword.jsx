@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle } from '@phosphor-icons/react';
+import { ArrowLeft, CheckCircle, Eye, EyeClosed } from '@phosphor-icons/react';
 import { resetPassword } from '../services/api.js';
 import { useToast } from '../components/shared/ToastContext';
 
@@ -33,6 +33,9 @@ const ResetPassword = () => {
   
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -138,11 +141,19 @@ const ResetPassword = () => {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="relative">
-                    <input type="password" id="newPassword" name="newPassword" value={formData.newPassword} onChange={handleChange} required
-                      className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors" placeholder=" " />
+                    <input type={showPassword ? "text" : "password"} id="newPassword" name="newPassword" value={formData.newPassword} onChange={handleChange} required
+                      className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors pr-12" placeholder=" " />
                     <label htmlFor="newPassword" className="absolute text-sm font-semibold text-white/40 duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3">
                       New Password
                     </label>
+                    <button 
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors p-1"
+                      tabIndex="-1"
+                    >
+                      {showPassword ? <Eye size={20} /> : <EyeClosed size={20} />}
+                    </button>
                   </div>
 
                   {formData.newPassword && (
@@ -165,11 +176,19 @@ const ResetPassword = () => {
                   )}
 
                   <div className="relative">
-                    <input type="password" id="confirmPassword" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required
-                      className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors" placeholder=" " />
+                    <input type={showConfirmPassword ? "text" : "password"} id="confirmPassword" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required
+                      className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors pr-12" placeholder=" " />
                     <label htmlFor="confirmPassword" className="absolute text-sm font-semibold text-white/40 duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3">
                       Confirm New Password
                     </label>
+                    <button 
+                      type="button"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors p-1"
+                      tabIndex="-1"
+                    >
+                      {showConfirmPassword ? <Eye size={20} /> : <EyeClosed size={20} />}
+                    </button>
                   </div>
 
                   <button type="submit" disabled={isLoading}
