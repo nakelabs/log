@@ -101,7 +101,7 @@ const ReportGenerator = () => {
     try {
       const formData = new FormData();
       if (guideSource === 'verified') {
-        formData.append('guide_id', selectedGuideId);
+        formData.append('report_guide_id', selectedGuideId);
       } else {
         formData.append('report_guide', reportGuideFile);
       }
