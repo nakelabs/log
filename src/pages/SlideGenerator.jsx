@@ -211,7 +211,7 @@ const SlideGenerator = () => {
               </p>
               <button 
                 onClick={() => navigate('/pricing', { state: { fromDashboard: true } })}
-                className="px-8 py-4 bg-[#5D5FEF] hover:bg-[#4C4EDC] text-white font-black text-sm uppercase tracking-widest rounded-2xl transition-all shadow-[0_0_20px_rgba(93,95,239,0.3)] hover:shadow-[0_0_30px_rgba(93,95,239,0.5)]"
+                className="px-8 py-4 bg-white hover:bg-gray-200 text-black font-black text-sm uppercase tracking-widest rounded-2xl transition-all shadow-md"
               >
                 Get Access Now
               </button>

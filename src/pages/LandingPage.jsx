@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CheckSquare, Clock, FileText, FileArrowDown, Stack, FilePdf } from '@phosphor-icons/react';
+import { CheckSquare, Clock, FileText, FileArrowDown, Stack, FilePdf, Headset } from '@phosphor-icons/react';
 
 const LandingPage = () => {
   return (
@@ -121,6 +121,15 @@ const LandingPage = () => {
               </div>
             </div>
           </main>
+
+          {/* Contact Support Floating Button */}
+          <Link 
+            to="/contact"
+            className="absolute bottom-8 right-8 md:bottom-12 md:right-12 w-12 h-12 bg-[#242528] hover:bg-[#3a3a3c] border border-white/10 rounded-full flex items-center justify-center text-gray-400 hover:text-white transition-all shadow-lg z-50 group"
+            title="Contact Support"
+          >
+            <Headset size={22} weight="fill" className="group-hover:scale-110 transition-transform" />
+          </Link>
         </div>
       </div>
     </div>

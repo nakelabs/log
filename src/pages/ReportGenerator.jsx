@@ -6,7 +6,7 @@ import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
 import GenerationLoader from '../components/shared/GenerationLoader';
 import { useToast } from '../components/shared/ToastContext';
-import { getProfile, logout, generateDocument } from '../services/api.js';
+import { getProfile, logout, generateDocument, getVerifiedGuides } from '../services/api.js';
 
 const ReportGenerator = () => {
   const navigate = useNavigate();
@@ -24,6 +24,10 @@ const ReportGenerator = () => {
   const [internshipPeriod, setInternshipPeriod] = useState('');
   const [academicSupervisor, setAcademicSupervisor] = useState('');
   const [industrySupervisor, setIndustrySupervisor] = useState('');
+  
+  const [guideSource, setGuideSource] = useState('verified'); // 'verified' | 'custom'
+  const [verifiedGuides, setVerifiedGuides] = useState([]);
+  const [selectedGuideId, setSelectedGuideId] = useState('');
   const [reportGuideFile, setReportGuideFile] = useState(null);
   const [step, setStep] = useState(1);
   
@@ -33,10 +37,22 @@ const ReportGenerator = () => {
   const fileInputRef = useRef(null);
 
   useEffect(() => {
-    const fetchProfile = async () => {
+    const fetchInitialData = async () => {
       try {
         const profileData = await getProfile();
         setProfile(profileData);
+        
+        if (profileData?.has_report_generation_access) {
+          try {
+            const guides = await getVerifiedGuides();
+            setVerifiedGuides(guides);
+            if (guides.length > 0) {
+              setSelectedGuideId(guides[0].id.toString());
+            }
+          } catch (guideErr) {
+            console.error('Failed to load verified guides:', guideErr);
+          }
+        }
       } catch (err) {
         console.error('Failed to load profile:', err);
         if (err.status === 401) {
@@ -47,7 +63,7 @@ const ReportGenerator = () => {
         setIsPageLoading(false);
       }
     };
-    fetchProfile();
+    fetchInitialData();
   }, [navigate]);
 
   const handleFileChange = (e) => {
@@ -70,8 +86,13 @@ const ReportGenerator = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!reportGuideFile) {
+    if (guideSource === 'custom' && !reportGuideFile) {
       toastError('Please upload a report guide document.');
+      return;
+    }
+    
+    if (guideSource === 'verified' && !selectedGuideId) {
+      toastError('Please select a verified report guide.');
       return;
     }
 
@@ -79,7 +100,11 @@ const ReportGenerator = () => {
 
     try {
       const formData = new FormData();
-      formData.append('report_guide', reportGuideFile);
+      if (guideSource === 'verified') {
+        formData.append('guide_id', selectedGuideId);
+      } else {
+        formData.append('report_guide', reportGuideFile);
+      }
       formData.append('internship_period', internshipPeriod);
       formData.append('academic_supervisor', academicSupervisor);
       formData.append('industry_supervisor', industrySupervisor);
@@ -235,7 +260,7 @@ const ReportGenerator = () => {
               </p>
               <button 
                 onClick={() => navigate('/pricing', { state: { fromDashboard: true } })}
-                className="px-8 py-4 bg-[#5D5FEF] hover:bg-[#4C4EDC] text-white font-black text-sm uppercase tracking-widest rounded-2xl transition-all shadow-[0_0_20px_rgba(93,95,239,0.3)] hover:shadow-[0_0_30px_rgba(93,95,239,0.5)]"
+                className="px-8 py-4 bg-white hover:bg-gray-200 text-black font-black text-sm uppercase tracking-widest rounded-2xl transition-all shadow-md"
               >
                 Get Access Now
               </button>
@@ -251,60 +276,103 @@ const ReportGenerator = () => {
               
               {step === 1 && (
                 <>
-                  {/* File Upload Zone */}
-                  <div>
-                    <label className="block text-sm font-semibold text-white/70 mb-3">Report Guide Document</label>
-                    <div 
-                      className={`border-2 border-dashed rounded-2xl p-8 text-center transition-all ${
-                        reportGuideFile ? 'border-green-500/50 bg-green-500/5' : 'border-white/10 hover:border-white/30 bg-white/5'
-                      }`}
-                      onDragOver={handleDragOver}
-                      onDrop={handleDrop}
-                      onClick={() => fileInputRef.current?.click()}
+                  <div className="flex bg-white/5 p-1 rounded-2xl mb-8">
+                    <button
+                      type="button"
+                      onClick={() => setGuideSource('verified')}
+                      className={`flex-1 py-3 text-sm font-bold rounded-xl transition-colors ${guideSource === 'verified' ? 'bg-white text-black shadow-sm' : 'text-white/50 hover:text-white'}`}
                     >
-                      <input 
-                        type="file" 
-                        ref={fileInputRef} 
-                        className="hidden" 
-                        accept=".pdf,.doc,.docx,.txt"
-                        onChange={handleFileChange} 
-                      />
-                      
-                      {reportGuideFile ? (
-                        <div className="flex flex-col items-center gap-3">
-                          <div className="w-12 h-12 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center">
-                            <FileDoc weight="fill" size={24} />
-                          </div>
-                          <div>
-                            <p className="text-white font-medium text-sm">{reportGuideFile.name}</p>
-                            <p className="text-white/40 text-xs mt-1">{(reportGuideFile.size / 1024 / 1024).toFixed(2)} MB</p>
-                          </div>
-                          <button 
-                            type="button" 
-                            onClick={(e) => { e.stopPropagation(); setReportGuideFile(null); }}
-                            className="text-xs text-red-400 font-medium hover:text-red-300 mt-2"
+                      Verified School Guide
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setGuideSource('custom')}
+                      className={`flex-1 py-3 text-sm font-bold rounded-xl transition-colors ${guideSource === 'custom' ? 'bg-white text-black shadow-sm' : 'text-white/50 hover:text-white'}`}
+                    >
+                      Upload Custom Guide
+                    </button>
+                  </div>
+
+                  {guideSource === 'verified' ? (
+                    <div>
+                      <label className="block text-sm font-semibold text-white/70 mb-3">Select your school's official guide</label>
+                      {verifiedGuides.length > 0 ? (
+                        <div className="relative">
+                          <select 
+                            value={selectedGuideId} 
+                            onChange={(e) => setSelectedGuideId(e.target.value)}
+                            className="block px-5 py-4 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 transition-colors [&>option]:bg-[#242528] [&>option]:text-white"
                           >
-                            Remove file
-                          </button>
+                            <option value="" disabled>Select a verified guide...</option>
+                            {verifiedGuides.map((guide) => (
+                              <option key={guide.id} value={guide.id}>
+                                {guide.school_name} - {guide.title}
+                              </option>
+                            ))}
+                          </select>
+                          <CaretDown size={16} weight="bold" className="absolute right-5 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />
                         </div>
                       ) : (
-                        <div className="flex flex-col items-center gap-3 cursor-pointer">
-                          <div className="w-12 h-12 rounded-full bg-white/10 text-white/50 flex items-center justify-center">
-                            <UploadSimple weight="bold" size={24} />
-                          </div>
-                          <div>
-                            <p className="text-white font-medium text-sm">Click or drag file to upload</p>
-                            <p className="text-white/40 text-xs mt-1">Supports PDF, DOCX, or TXT</p>
-                          </div>
+                        <div className="p-6 bg-white/5 rounded-2xl border border-white/10 text-center">
+                          <p className="text-white/50 text-sm">No verified guides available at the moment. Please upload a custom guide.</p>
                         </div>
                       )}
                     </div>
-                  </div>
+                  ) : (
+                    <div>
+                      <label className="block text-sm font-semibold text-white/70 mb-3">Custom Report Guide Document</label>
+                      <div 
+                        className={`border-2 border-dashed rounded-2xl p-8 text-center transition-all ${
+                          reportGuideFile ? 'border-green-500/50 bg-green-500/5' : 'border-white/10 hover:border-white/30 bg-white/5'
+                        }`}
+                        onDragOver={handleDragOver}
+                        onDrop={handleDrop}
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        <input 
+                          type="file" 
+                          ref={fileInputRef} 
+                          className="hidden" 
+                          accept=".pdf,.doc,.docx,.txt"
+                          onChange={handleFileChange} 
+                        />
+                        
+                        {reportGuideFile ? (
+                          <div className="flex flex-col items-center gap-3">
+                            <div className="w-12 h-12 rounded-full bg-green-500/20 text-green-400 flex items-center justify-center">
+                              <FileDoc weight="fill" size={24} />
+                            </div>
+                            <div>
+                              <p className="text-white font-medium text-sm">{reportGuideFile.name}</p>
+                              <p className="text-white/40 text-xs mt-1">{(reportGuideFile.size / 1024 / 1024).toFixed(2)} MB</p>
+                            </div>
+                            <button 
+                              type="button" 
+                              onClick={(e) => { e.stopPropagation(); setReportGuideFile(null); }}
+                              className="text-xs text-red-400 font-medium hover:text-red-300 mt-2"
+                            >
+                              Remove file
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center gap-3 cursor-pointer">
+                            <div className="w-12 h-12 rounded-full bg-white/10 text-white/50 flex items-center justify-center">
+                              <UploadSimple weight="bold" size={24} />
+                            </div>
+                            <div>
+                              <p className="text-white font-medium text-sm">Click or drag file to upload</p>
+                              <p className="text-white/40 text-xs mt-1">Supports PDF, DOCX, or TXT</p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
 
                   <button 
                     type="submit" 
-                    disabled={!reportGuideFile}
-                    className="w-full py-4 bg-white text-black hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed font-black text-sm tracking-widest uppercase rounded-2xl transition-all shadow-md flex items-center justify-center gap-3"
+                    disabled={(guideSource === 'custom' && !reportGuideFile) || (guideSource === 'verified' && !selectedGuideId)}
+                    className="w-full py-4 bg-white text-black hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed font-black text-sm tracking-widest uppercase rounded-2xl transition-all shadow-md flex items-center justify-center gap-3 mt-8"
                   >
                     Next Step
                   </button>

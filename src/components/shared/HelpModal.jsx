@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, CaretDown, CaretUp, Question } from '@phosphor-icons/react';
+import { Link } from 'react-router-dom';
 import { helpQuestions } from '../../data/helpQuestions';
 
 const HelpModal = ({ isOpen, onClose }) => {
@@ -70,7 +71,9 @@ const HelpModal = ({ isOpen, onClose }) => {
 
         {/* Footer */}
         <div className="px-8 py-6 border-t border-white/5 bg-[#2C2C2E]/30 flex justify-between items-center">
-          <p className="text-xs text-white/40">Still need help? Contact support@logai.com</p>
+          <p className="text-xs text-white/40">
+            Still need help? <Link to="/contact" onClick={onClose} className="text-white hover:underline font-bold">Contact Support</Link>
+          </p>
           <button 
             onClick={onClose}
             className="px-6 py-2.5 bg-white text-black font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-gray-200 transition-colors"

@@ -344,6 +344,14 @@ export function getChatHistory(weekNumber) {
 }
 
 /**
+ * Get a list of verified report guides.
+ * @returns {Promise<Array<{ id: number, school_name: string, title: string, status: string, created_at: string, updated_at: string }>>}
+ */
+export function getVerifiedGuides() {
+  return get('/api/reports/guides/verified');
+}
+
+/**
  * Generate a full SIWES Technical Report Word Document.
  * @param {FormData} formData - Contains report_guide (file or string), internship_period, academic_supervisor, industry_supervisor
  * @returns {Promise<boolean>} Resolves when download is triggered
