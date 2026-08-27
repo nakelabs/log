@@ -298,6 +298,30 @@ const Dashboard = () => {
           )}
         </div>
 
+        {/* Active Perks / Add-ons */}
+        {(profile?.has_report_generation_access || profile?.has_slide_generation_access || profile?.is_aust_verified) && (
+          <div className="flex flex-wrap gap-3 mb-8">
+            {profile?.is_aust_verified && (
+              <div className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-white/80 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                AUST Verified Student
+              </div>
+            )}
+            {profile?.has_report_generation_access && (
+              <div className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-white/80 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+                Report Generation Pass
+              </div>
+            )}
+            {profile?.has_slide_generation_access && (
+              <div className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-white/80 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
+                Slide Generation Pass
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Recent Reports List */}
         <div className="bg-[#2C2C2E]/20 backdrop-blur-3xl rounded-[2rem] p-8 md:p-10 border border-white/[0.05] shadow-[inset_0_1px_1px_rgba(255,255,255,0.02),0_8px_32px_rgba(0,0,0,0.4)] relative z-10">
           <div className="flex items-center justify-between mb-8">
