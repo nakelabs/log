@@ -6,13 +6,20 @@ import { useToast } from './ToastContext';
 const CompleteProfileBanner = ({ onComplete }) => {
   const [companyName, setCompanyName] = useState('');
   const [companyUnit, setCompanyUnit] = useState('');
+  const [siwesDurationMonths, setSiwesDurationMonths] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { success, error: toastError } = useToast();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!companyName.trim() || !companyUnit.trim()) {
-      toastError('Please fill in both fields.');
+    if (!companyName.trim() || !companyUnit.trim() || !siwesDurationMonths.trim()) {
+      toastError('Please fill in all fields.');
+      return;
+    }
+
+    const months = parseInt(siwesDurationMonths, 10);
+    if (isNaN(months) || months <= 0 || months > 12) {
+      toastError('Please enter a valid SIWES duration in months (1-12).');
       return;
     }
 
@@ -21,7 +28,8 @@ const CompleteProfileBanner = ({ onComplete }) => {
     try {
       await updateProfile({
         company_name: companyName,
-        company_unit: companyUnit
+        company_unit: companyUnit,
+        siwes_duration_weeks: months * 4
       });
       onComplete(); // Trigger refresh on dashboard
       success('Profile completed successfully!');
@@ -76,6 +84,22 @@ const CompleteProfileBanner = ({ onComplete }) => {
                 onChange={(e) => setCompanyUnit(e.target.value)}
                 className="w-full bg-[#1C1C1E] border border-white/10 rounded-lg py-2.5 pl-9 pr-3 text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#5D5FEF] transition-colors"
                 placeholder="Department / Unit"
+                required
+              />
+            </div>
+
+            <div className="flex-[0.8] relative">
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 font-bold text-xs">
+                #
+              </div>
+              <input
+                type="number"
+                min="1"
+                max="12"
+                value={siwesDurationMonths}
+                onChange={(e) => setSiwesDurationMonths(e.target.value)}
+                className="w-full bg-[#1C1C1E] border border-white/10 rounded-lg py-2.5 pl-9 pr-3 text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#5D5FEF] transition-colors"
+                placeholder="Duration (Months)"
                 required
               />
             </div>

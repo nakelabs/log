@@ -6,7 +6,7 @@ const Header = () => {
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  if (location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/workspace') || location.pathname.startsWith('/reports') || location.pathname.startsWith('/learn-more') || location.pathname.startsWith('/generate-report') || location.pathname.startsWith('/generate-slides') || location.pathname === '/signin' || location.pathname === '/signup' || location.state?.fromDashboard) {
+  if (location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/workspace') || location.pathname.startsWith('/reports') || location.pathname.startsWith('/learn-more') || location.pathname.startsWith('/generate-report') || location.pathname.startsWith('/generate-slides') || location.pathname.startsWith('/manual-log') || location.pathname === '/signin' || location.pathname === '/signup' || location.state?.fromDashboard) {
     return null;
   }
   return (

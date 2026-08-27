@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { House, FilePlus, Gear, SignOut, Bell, FileText, DownloadSimple, Eye, List, X, CircleNotch, FileDoc, PresentationChart, CaretDown, MagicWand } from '@phosphor-icons/react';
+import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, Eye, DownloadSimple, Trash, CaretDown, MagicWand } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
+import Sidebar from '../components/shared/Sidebar';
 import Skeleton from '../components/shared/Skeleton';
 import EmptyState from '../components/shared/EmptyState';
 import { getProfile, getReports, getGeneratedDocuments, getGeneratedSlides, logout } from '../services/api.js';
@@ -15,6 +16,7 @@ const Reports = () => {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isGeneratorsOpen, setIsGeneratorsOpen] = useState(false);
+  const [isLoggingOpen, setIsLoggingOpen] = useState(false);
   const location = useLocation();
 
   const [profile, setProfile] = useState(null);
@@ -63,72 +65,11 @@ const Reports = () => {
         />
       )}
 
-      {/* Sidebar */}
-      <div className={`w-[260px] bg-[#2C2C2E] text-white rounded-r-[2.5rem] py-10 px-6 flex flex-col justify-between fixed h-screen shadow-xl z-30 transition-transform duration-300 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
-        <div>
-          {/* Logo Area */}
-          <div className="flex items-center justify-between mb-16 px-2">
-            <img src="/logo.png" alt="Log AI Logo" className="h-12 w-auto object-contain brightness-0 invert" />
-            <button className="lg:hidden text-white/50 hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
-              <X weight="bold" size={20} />
-            </button>
-          </div>
-
-          {/* Nav Links */}
-          <nav className="space-y-4">
-            <Link to="/dashboard" className="flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
-              <House weight="bold" size={20} />
-              Dashboard
-            </Link>
-            <Link to="/reports" className="flex items-center gap-4 px-4 py-3.5 bg-white/20 rounded-2xl font-medium transition-colors">
-              <FileText weight="bold" size={20} />
-              All Reports
-            </Link>
-            <button onClick={() => navigate('/workspace/new')} className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
-              <FilePlus weight="bold" size={20} />
-              Create New Log
-            </button>
-            
-            <div>
-              <button onClick={() => setIsGeneratorsOpen(!isGeneratorsOpen)} className={`w-full flex items-center justify-between px-4 py-3.5 rounded-2xl font-medium transition-colors ${location.pathname.startsWith('/generate-') ? 'bg-white/10 text-white' : 'hover:bg-white/10 text-white/80 hover:text-white'}`}>
-                <div className="flex items-center gap-4">
-                  <MagicWand weight="bold" size={20} />
-                  Generators
-                </div>
-                <CaretDown weight="bold" size={16} className={`transition-transform duration-300 ${isGeneratorsOpen ? 'rotate-180' : ''}`} />
-              </button>
-              
-              <div className={`overflow-hidden transition-all duration-300 ${isGeneratorsOpen ? 'max-h-40 opacity-100 mt-2' : 'max-h-0 opacity-0'}`}>
-                <div className="ml-4 pl-4 border-l-2 border-white/10 space-y-2">
-                  <Link to="/generate-report" className={`flex items-center gap-4 px-4 py-3 rounded-2xl font-medium transition-colors ${location.pathname === '/generate-report' ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80 hover:text-white'}`}>
-                    <FileDoc weight="bold" size={20} />
-                    Final Report
-                  </Link>
-                  <Link to="/generate-slides" className={`flex items-center gap-4 px-4 py-3 rounded-2xl font-medium transition-colors ${location.pathname === '/generate-slides' ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80 hover:text-white'}`}>
-                    <PresentationChart weight="bold" size={20} />
-                    Presentation Slides
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </nav>
-        </div>
-
-        {/* Bottom Links */}
-        <div className="space-y-4">
-          <button 
-            onClick={() => setIsSettingsOpen(true)}
-            className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white"
-          >
-            <Gear weight="bold" size={20} />
-            Settings
-          </button>
-          <button onClick={async () => { await logout(); navigate('/'); }} className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
-            <SignOut weight="bold" size={20} />
-            Logout
-          </button>
-        </div>
-      </div>
+      <Sidebar 
+        isMobileMenuOpen={isMobileMenuOpen} 
+        setIsMobileMenuOpen={setIsMobileMenuOpen} 
+        setIsSettingsOpen={setIsSettingsOpen} 
+      />
 
       {/* Main Content Area */}
       <div className="flex-1 lg:ml-[260px] p-6 md:p-12 overflow-y-auto h-screen w-full">

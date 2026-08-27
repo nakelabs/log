@@ -352,6 +352,44 @@ export function getVerifiedGuides() {
 }
 
 /**
+ * Save manual logs for a week.
+ * @param {{ week_number: number, monday_log: string, tuesday_log: string, wednesday_log: string, thursday_log: string, friday_log: string }} payload 
+ * @returns {Promise<any>}
+ */
+export function saveManualLog(payload) {
+  return post('/api/reports/logs', payload);
+}
+
+/**
+ * Extract logs from uploaded images using Gemini.
+ * @param {FormData} formData - Contains up to 24 images
+ * @returns {Promise<{ weeks: Array<{ week_number: number, monday_log: string, tuesday_log: string, wednesday_log: string, thursday_log: string, friday_log: string }> }>}
+ */
+export async function extractLogsFromImages(formData) {
+  const token = tokenStorage.get();
+  const headers = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const response = await fetch(`${BASE_URL}/api/reports/extract-logs`, {
+    method: 'POST',
+    headers,
+    body: formData,
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    const detail = data?.detail
+      ? Array.isArray(data.detail)
+        ? data.detail.map((d) => d.msg).join(', ')
+        : data.detail
+      : String(data);
+    throw new ApiError(response.status, detail);
+  }
+  return data;
+}
+
+
+/**
  * Generate a full SIWES Technical Report Word Document.
  * @param {FormData} formData - Contains report_guide (file or string), internship_period, academic_supervisor, industry_supervisor
  * @returns {Promise<boolean>} Resolves when download is triggered

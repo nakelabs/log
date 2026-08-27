@@ -18,6 +18,7 @@ import NotFound from './pages/NotFound'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
 import Contact from './pages/Contact'
+import ManualLog from './pages/ManualLog'
 import ProtectedRoute from './components/shared/ProtectedRoute'
 import PublicRoute from './components/shared/PublicRoute'
 import { ToastProvider } from './components/shared/ToastContext'
@@ -69,6 +70,9 @@ function App() {
           } />
           <Route path="/workspace/:week_id" element={
             <ProtectedRoute><Workspace /></ProtectedRoute>
+          } />
+          <Route path="/manual-log" element={
+            <ProtectedRoute><ManualLog /></ProtectedRoute>
           } />
           
           {/* Catch-all 404 Route */}

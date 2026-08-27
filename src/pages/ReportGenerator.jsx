@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, UploadSimple, FileDoc, PresentationChart, CaretDown, MagicWand } from '@phosphor-icons/react';
+import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, UploadSimple, FileDoc, PresentationChart, CaretDown, MagicWand, WarningCircle } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
 import GenerationLoader from '../components/shared/GenerationLoader';
+import Sidebar from '../components/shared/Sidebar';
 import { useToast } from '../components/shared/ToastContext';
 import { getProfile, logout, generateDocument, getVerifiedGuides } from '../services/api.js';
 
@@ -14,11 +15,13 @@ const ReportGenerator = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isGeneratorsOpen, setIsGeneratorsOpen] = useState(true); // Open by default since we are on it
+  const [isGeneratorsOpen, setIsGeneratorsOpen] = useState(true);
+  const [isLoggingOpen, setIsLoggingOpen] = useState(false);
   const location = useLocation();
 
   const [profile, setProfile] = useState(null);
   const [isPageLoading, setIsPageLoading] = useState(true);
+  const [missingWeeksError, setMissingWeeksError] = useState(null);
 
   // Form state
   const [internshipPeriod, setInternshipPeriod] = useState('');
@@ -115,7 +118,12 @@ const ReportGenerator = () => {
       
     } catch (err) {
       console.error('Generation failed:', err);
-      toastError(err.detail || err.message || 'Failed to generate document. Please try again.');
+      const errMsg = err.detail || err.message || '';
+      if (err.status === 400 && (errMsg.toLowerCase().includes('week') || errMsg.toLowerCase().includes('missing'))) {
+        setMissingWeeksError(errMsg);
+      } else {
+        toastError(errMsg || 'Failed to generate document. Please try again.');
+      }
     } finally {
       setIsGenerating(false);
     }
@@ -136,69 +144,11 @@ const ReportGenerator = () => {
         />
       )}
 
-      {/* Sidebar */}
-      <div className={`w-[260px] bg-[#2C2C2E] text-white rounded-r-[2.5rem] py-10 px-6 flex flex-col justify-between fixed h-screen shadow-xl z-30 transition-transform duration-300 ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
-        <div>
-          <div className="flex items-center justify-between mb-16 px-2">
-            <img src="/logo.png" alt="Log AI Logo" className="h-12 w-auto object-contain brightness-0 invert" />
-            <button className="lg:hidden text-white/50 hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
-              <X weight="bold" size={20} />
-            </button>
-          </div>
-
-          <nav className="space-y-4">
-            <Link to="/dashboard" className="flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
-              <House weight="bold" size={20} />
-              Dashboard
-            </Link>
-            <Link to="/reports" className="flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
-              <FileText weight="bold" size={20} />
-              All Reports
-            </Link>
-            <button onClick={() => navigate('/workspace/new')} className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
-              <FilePlus weight="bold" size={20} />
-              Create New Log
-            </button>
-            
-            <div>
-              <button onClick={() => setIsGeneratorsOpen(!isGeneratorsOpen)} className={`w-full flex items-center justify-between px-4 py-3.5 rounded-2xl font-medium transition-colors ${location.pathname.startsWith('/generate-') ? 'bg-white/10 text-white' : 'hover:bg-white/10 text-white/80 hover:text-white'}`}>
-                <div className="flex items-center gap-4">
-                  <MagicWand weight="bold" size={20} />
-                  Generators
-                </div>
-                <CaretDown weight="bold" size={16} className={`transition-transform duration-300 ${isGeneratorsOpen ? 'rotate-180' : ''}`} />
-              </button>
-              
-              <div className={`overflow-hidden transition-all duration-300 ${isGeneratorsOpen ? 'max-h-40 opacity-100 mt-2' : 'max-h-0 opacity-0'}`}>
-                <div className="ml-4 pl-4 border-l-2 border-white/10 space-y-2">
-                  <Link to="/generate-report" className={`flex items-center gap-4 px-4 py-3 rounded-2xl font-medium transition-colors ${location.pathname === '/generate-report' ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80 hover:text-white'}`}>
-                    <FileDoc weight="bold" size={20} />
-                    Final Report
-                  </Link>
-                  <Link to="/generate-slides" className={`flex items-center gap-4 px-4 py-3 rounded-2xl font-medium transition-colors ${location.pathname === '/generate-slides' ? 'bg-white/20 text-white' : 'hover:bg-white/10 text-white/80 hover:text-white'}`}>
-                    <PresentationChart weight="bold" size={20} />
-                    Presentation Slides
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </nav>
-        </div>
-
-        <div className="space-y-4">
-          <button 
-            onClick={() => setIsSettingsOpen(true)}
-            className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white"
-          >
-            <Gear weight="bold" size={20} />
-            Settings
-          </button>
-          <button onClick={async () => { await logout(); navigate('/'); }} className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/10 rounded-2xl font-medium transition-colors text-white/80 hover:text-white">
-            <SignOut weight="bold" size={20} />
-            Logout
-          </button>
-        </div>
-      </div>
+      <Sidebar 
+        isMobileMenuOpen={isMobileMenuOpen} 
+        setIsMobileMenuOpen={setIsMobileMenuOpen} 
+        setIsSettingsOpen={setIsSettingsOpen} 
+      />
 
       {/* Main Content Area */}
       <div className="flex-1 lg:ml-[260px] p-6 md:p-12 overflow-y-auto h-screen w-full">
@@ -443,6 +393,40 @@ const ReportGenerator = () => {
         isOpen={isHelpOpen}
         onClose={() => setIsHelpOpen(false)}
       />
+
+      {/* Missing Weeks Error Modal */}
+      {missingWeeksError && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-[#2C2C2E] border border-white/10 p-8 rounded-[2rem] max-w-md w-full shadow-2xl relative">
+            <button 
+              onClick={() => setMissingWeeksError(null)}
+              className="absolute top-6 right-6 text-white/40 hover:text-white transition-colors"
+            >
+              <X weight="bold" size={24} />
+            </button>
+            
+            <div className="w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mb-6 border border-red-500/20">
+              <WarningCircle weight="fill" size={32} className="text-red-500" />
+            </div>
+            
+            <h2 className="text-2xl font-black text-white mb-3">Incomplete Logs</h2>
+            <p className="text-white/70 mb-8 leading-relaxed text-sm">
+              {missingWeeksError}
+            </p>
+            
+            <button
+              onClick={() => {
+                const currentError = missingWeeksError;
+                setMissingWeeksError(null);
+                navigate('/manual-log', { state: { missingWeeksMsg: currentError } });
+              }}
+              className="w-full py-4 bg-white text-black font-black text-sm tracking-widest uppercase rounded-2xl hover:bg-gray-200 transition-colors shadow-xl"
+            >
+              Go to Manual Log Page
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
