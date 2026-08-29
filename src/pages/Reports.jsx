@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, Eye, DownloadSimple, Trash, CaretDown, MagicWand } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
@@ -17,40 +18,40 @@ const Reports = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isGeneratorsOpen, setIsGeneratorsOpen] = useState(false);
   const [isLoggingOpen, setIsLoggingOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('logs'); // 'logs', 'documents', 'slides'
   const location = useLocation();
 
-  const [profile, setProfile] = useState(null);
-  const [reports, setReports] = useState([]);
-  const [documents, setDocuments] = useState([]);
-  const [slides, setSlides] = useState([]);
-  const [activeTab, setActiveTab] = useState('logs'); // 'logs', 'documents', 'slides'
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchData = async () => {
+  const { data: profile, isLoading: isProfileLoading } = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => {
       try {
-        const [profileData, reportsData, docsData, slidesData] = await Promise.all([
-          getProfile(),
-          getReports(),
-          getGeneratedDocuments(),
-          getGeneratedSlides()
-        ]);
-        setProfile(profileData);
-        setReports(reportsData);
-        setDocuments(docsData);
-        setSlides(slidesData);
+        return await getProfile();
       } catch (err) {
-        console.error('Failed to load reports data:', err);
         if (err.status === 401) {
           await logout();
           navigate('/');
         }
-      } finally {
-        setIsLoading(false);
+        throw err;
       }
-    };
-    fetchData();
-  }, [navigate]);
+    },
+  });
+
+  const { data: reports = [], isLoading: isReportsLoading } = useQuery({
+    queryKey: ['reports'],
+    queryFn: getReports,
+  });
+
+  const { data: documents = [], isLoading: isDocsLoading } = useQuery({
+    queryKey: ['documents'],
+    queryFn: getGeneratedDocuments,
+  });
+
+  const { data: slides = [], isLoading: isSlidesLoading } = useQuery({
+    queryKey: ['slides'],
+    queryFn: getGeneratedSlides,
+  });
+
+  const isLoading = isProfileLoading || isReportsLoading || isDocsLoading || isSlidesLoading;
 
 
 

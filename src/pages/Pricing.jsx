@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Check, ArrowLeft, PaperPlaneRight } from '@phosphor-icons/react';
 import { getProfile, initializePayment } from '../services/api.js';
@@ -15,19 +16,18 @@ const Pricing = () => {
   const navigate = useNavigate();
   const isFromDashboard = location.state?.fromDashboard;
 
-  const [profile, setProfile] = useState(null);
-
-  useEffect(() => {
-    const fetchUser = async () => {
+  const { data: profile } = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => {
       try {
-        const data = await getProfile();
-        setProfile(data);
+        return await getProfile();
       } catch (err) {
         // Not logged in, it's fine for the public pricing page
+        return null;
       }
-    };
-    fetchUser();
-  }, []);
+    },
+    retry: false, // Don't retry if not logged in
+  });
 
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { X, Gear as SettingsIcon, User, Shield, Link as LinkIcon, CreditCard, CircleNotch } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router-dom';
 import { getSubscriptions, austRequestVerification, austVerifyCode } from '../../services/api.js';
@@ -9,8 +10,11 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
   const navigate = useNavigate();
   const { success: toastSuccess, error: toastError } = useToast();
 
-  const [subscriptions, setSubscriptions] = useState([]);
-  const [isLoadingSubscriptions, setIsLoadingSubscriptions] = useState(false);
+  const { data: subscriptions = [], isLoading: isLoadingSubscriptions } = useQuery({
+    queryKey: ['subscriptions'],
+    queryFn: getSubscriptions,
+    enabled: activeTab === 'payment' && isOpen,
+  });
 
   const [austEmail, setAustEmail] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
@@ -62,23 +66,6 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
     if (isOpen) document.addEventListener('keydown', handleEsc);
     return () => document.removeEventListener('keydown', handleEsc);
   }, [isOpen, onClose]);
-
-  useEffect(() => {
-    const fetchSubscriptions = async () => {
-      if (activeTab === 'payment' && isOpen) {
-        setIsLoadingSubscriptions(true);
-        try {
-          const data = await getSubscriptions();
-          setSubscriptions(data);
-        } catch (error) {
-          console.error("Failed to fetch subscriptions:", error);
-        } finally {
-          setIsLoadingSubscriptions(false);
-        }
-      }
-    };
-    fetchSubscriptions();
-  }, [activeTab, isOpen]);
 
   if (!isOpen) return null;
 

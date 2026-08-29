@@ -185,6 +185,8 @@ export async function googleLogin(token) {
   return data;
 }
 
+import { queryClient } from './queryClient';
+
 /**
  * Log out user by invalidating the token via API and clearing client-side storage.
  */
@@ -195,6 +197,7 @@ export async function logout() {
     console.warn('Logout API call failed:', error);
   } finally {
     tokenStorage.remove();
+    queryClient.clear();
   }
 }
 

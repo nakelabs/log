@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, UploadSimple, FileDoc, PresentationChart, CaretDown, MagicWand, WarningCircle, PaperPlaneRight } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
@@ -19,8 +20,6 @@ const ReportGenerator = () => {
   const [isLoggingOpen, setIsLoggingOpen] = useState(false);
   const location = useLocation();
 
-  const [profile, setProfile] = useState(null);
-  const [isPageLoading, setIsPageLoading] = useState(true);
   const [missingWeeksError, setMissingWeeksError] = useState(null);
 
   // Form state
@@ -29,7 +28,6 @@ const ReportGenerator = () => {
   const [industrySupervisor, setIndustrySupervisor] = useState('');
   
   const [guideSource, setGuideSource] = useState('verified'); // 'verified' | 'custom'
-  const [verifiedGuides, setVerifiedGuides] = useState([]);
   const [selectedGuideId, setSelectedGuideId] = useState('');
   const [reportGuideFile, setReportGuideFile] = useState(null);
   const [step, setStep] = useState(1);
@@ -39,35 +37,34 @@ const ReportGenerator = () => {
 
   const fileInputRef = useRef(null);
 
-  useEffect(() => {
-    const fetchInitialData = async () => {
+  const { data: profile, isLoading: isProfileLoading } = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => {
       try {
-        const profileData = await getProfile();
-        setProfile(profileData);
-        
-        if (profileData?.has_report_generation_access) {
-          try {
-            const guides = await getVerifiedGuides();
-            setVerifiedGuides(guides);
-            if (guides.length > 0) {
-              setSelectedGuideId(guides[0].id.toString());
-            }
-          } catch (guideErr) {
-            console.error('Failed to load verified guides:', guideErr);
-          }
-        }
+        return await getProfile();
       } catch (err) {
-        console.error('Failed to load profile:', err);
         if (err.status === 401) {
           await logout();
           navigate('/');
         }
-      } finally {
-        setIsPageLoading(false);
+        throw err;
       }
-    };
-    fetchInitialData();
-  }, [navigate]);
+    },
+  });
+
+  const { data: verifiedGuides = [], isLoading: isGuidesLoading } = useQuery({
+    queryKey: ['verifiedGuides'],
+    queryFn: async () => {
+      const guides = await getVerifiedGuides();
+      if (guides.length > 0 && !selectedGuideId) {
+        setSelectedGuideId(guides[0].id.toString());
+      }
+      return guides;
+    },
+    enabled: !!profile?.has_report_generation_access,
+  });
+
+  const isPageLoading = isProfileLoading || isGuidesLoading;
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files.length > 0) {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Play, DownloadSimple, Sparkle, PaperPlaneRight, FileText, Briefcase, CheckCircle, X, Plus, CaretDown, Image as ImageIcon, Microphone } from '@phosphor-icons/react';
 import { sendChatMessage, getChatHistory, getReports } from '../services/api';
@@ -131,53 +132,55 @@ const Workspace = () => {
     }
   }, [location.state]);
 
+  const { data: initialWorkspaceData } = useQuery({
+    queryKey: ['workspaceData', week_id],
+    queryFn: async () => {
+      if (!week_id || week_id === 'new') return null;
+      const [data, allReports] = await Promise.all([
+        getChatHistory(week_id),
+        getReports()
+      ]);
+      return { data, allReports };
+    },
+    enabled: !!week_id && week_id !== 'new',
+  });
+
   useEffect(() => {
-    if (week_id && week_id !== 'new') {
-      const fetchHistory = async () => {
-        try {
-          const [data, allReports] = await Promise.all([
-            getChatHistory(week_id),
-            getReports()
-          ]);
-          
-          if (data && data.messages && data.messages.length > 0) {
-            setChatHistory(data.messages);
-            
-            const lastAiMsg = data.messages.slice().reverse().find(m => m.sender === 'AI' || m.sender === 'ai');
-            if (lastAiMsg) {
-              try {
-                const parsed = JSON.parse(lastAiMsg.content);
-                setAiMessage(parsed.message || '');
-              } catch(e) {
-                setAiMessage('');
-              }
-            }
+    if (initialWorkspaceData) {
+      const { data, allReports } = initialWorkspaceData;
+      if (data && data.messages && data.messages.length > 0) {
+        setChatHistory(data.messages);
+        
+        const lastAiMsg = data.messages.slice().reverse().find(m => m.sender === 'AI' || m.sender === 'ai');
+        if (lastAiMsg) {
+          try {
+            const parsed = JSON.parse(lastAiMsg.content);
+            setAiMessage(parsed.message || '');
+          } catch(e) {
+            setAiMessage('');
           }
-          
-          const currentReport = allReports.find(r => r.week_number === parseInt(week_id));
-          if (currentReport) {
-            setReportData({
-              is_log_data: true,
-              monday: currentReport.monday_log || '',
-              tuesday: currentReport.tuesday_log || '',
-              wednesday: currentReport.wednesday_log || '',
-              thursday: currentReport.thursday_log || '',
-              friday: currentReport.friday_log || '',
-              image_url: currentReport.image_url || '',
-              drawing_concept: currentReport.drawing_concept || ''
-            });
-          }
-          
-          setWorkspaceMode('split');
-          setShowRightPane(true);
-          setIsCompiled(true);
-        } catch (err) {
-          console.error('Failed to load history', err);
         }
-      };
-      fetchHistory();
+      }
+      
+      const currentReport = allReports.find(r => r.week_number === parseInt(week_id));
+      if (currentReport) {
+        setReportData({
+          is_log_data: true,
+          monday: currentReport.monday_log || '',
+          tuesday: currentReport.tuesday_log || '',
+          wednesday: currentReport.wednesday_log || '',
+          thursday: currentReport.thursday_log || '',
+          friday: currentReport.friday_log || '',
+          image_url: currentReport.image_url || '',
+          drawing_concept: currentReport.drawing_concept || ''
+        });
+      }
+      
+      setWorkspaceMode('split');
+      setShowRightPane(true);
+      setIsCompiled(true);
     }
-  }, [week_id]);
+  }, [initialWorkspaceData, week_id]);
 
   const handleInitialCompile = async () => {
     if (!roughNotes.trim()) return;

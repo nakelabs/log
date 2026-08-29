@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, UploadSimple, FileDoc, PresentationChart, CaretDown, MagicWand, PaperPlaneRight } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
@@ -17,9 +18,6 @@ const SlideGenerator = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
 
-  const [profile, setProfile] = useState(null);
-  const [isPageLoading, setIsPageLoading] = useState(true);
-
   // Form state
   const [internshipPeriod, setInternshipPeriod] = useState('');
   const [academicSupervisor, setAcademicSupervisor] = useState('');
@@ -29,23 +27,20 @@ const SlideGenerator = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const { success, error: toastError } = useToast();
 
-  useEffect(() => {
-    const fetchProfile = async () => {
+  const { data: profile, isLoading: isPageLoading } = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => {
       try {
-        const profileData = await getProfile();
-        setProfile(profileData);
+        return await getProfile();
       } catch (err) {
-        console.error('Failed to load profile:', err);
         if (err.status === 401) {
           await logout();
           navigate('/');
         }
-      } finally {
-        setIsPageLoading(false);
+        throw err;
       }
-    };
-    fetchProfile();
-  }, [navigate]);
+    },
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();

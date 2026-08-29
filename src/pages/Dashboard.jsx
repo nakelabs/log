@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { House, FilePlus, Gear, SignOut, Bell, FileText, CheckCircle, DownloadSimple, Eye, List, X, CircleNotch, FileDoc, PresentationChart, CaretDown, MagicWand } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
@@ -20,14 +21,12 @@ const Dashboard = () => {
   const [isGeneratorsOpen, setIsGeneratorsOpen] = useState(false);
   const [isLoggingOpen, setIsLoggingOpen] = useState(false);
   const [showCompleteProfile, setShowCompleteProfile] = useState(false);
+  const [greeting, setGreeting] = useState('');
+
+  // State handles from React Router
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { success: toastSuccess, error: toastError } = useToast();
-
-  const [profile, setProfile] = useState(null);
-  const [recentReports, setRecentReports] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [greeting, setGreeting] = useState('');
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -36,40 +35,39 @@ const Dashboard = () => {
     else setGreeting('Good evening');
   }, []);
 
-  useEffect(() => {
-    const fetchData = async () => {
+  const queryClient = useQueryClient();
+
+  const { data: profile, isLoading: isProfileLoading } = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => {
       try {
-        const [profileData, reportsData] = await Promise.all([
-          getProfile(),
-          getRecentReports()
-        ]);
-        setProfile(profileData);
-        setRecentReports(reportsData);
-        
-        if (profileData && profileData.is_profile_complete === false) {
-          setShowCompleteProfile(true);
-        }
+        return await getProfile();
       } catch (err) {
-        console.error('Failed to load dashboard data:', err);
         if (err.status === 401) {
           await logout();
           navigate('/');
         }
-      } finally {
-        setIsLoading(false);
+        throw err;
       }
-    };
-    fetchData();
-  }, [navigate]);
+    },
+  });
+
+  const { data: recentReports = [], isLoading: isReportsLoading } = useQuery({
+    queryKey: ['recentReports'],
+    queryFn: getRecentReports,
+  });
+
+  const isLoading = isProfileLoading || isReportsLoading;
+
+  useEffect(() => {
+    if (profile && profile.is_profile_complete === false) {
+      setShowCompleteProfile(true);
+    }
+  }, [profile]);
 
   const handleProfileCompleted = async () => {
-    try {
-      const updatedProfile = await getProfile();
-      setProfile(updatedProfile);
-      setShowCompleteProfile(false);
-    } catch (error) {
-      console.error("Failed to refresh profile:", error);
-    }
+    await queryClient.invalidateQueries({ queryKey: ['profile'] });
+    setShowCompleteProfile(false);
   };
 
   useEffect(() => {
