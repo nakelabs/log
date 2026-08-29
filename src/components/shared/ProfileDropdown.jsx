@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Gear, Globe, Question, ArrowCircleUp, CloudArrowDown, Info, SignOut } from '@phosphor-icons/react';
+import { Gear, Question, ArrowCircleUp, Info, SignOut } from '@phosphor-icons/react';
 import { logout } from '../../services/api.js';
 
 const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile }) => {

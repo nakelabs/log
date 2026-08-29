@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
-import { House, FilePlus, Gear, SignOut, Bell, FileText, CheckCircle, DownloadSimple, Eye, List, X, CircleNotch, FileDoc, PresentationChart, CaretDown, MagicWand } from '@phosphor-icons/react';
+import { House, FilePlus, Gear, SignOut, Bell, FileText, CheckCircle, DownloadSimple, List, X, CircleNotch, FileDoc, PresentationChart, CaretDown, MagicWand } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
@@ -272,7 +272,7 @@ const Dashboard = () => {
         <div className="bg-[#2C2C2E]/20 backdrop-blur-3xl rounded-[2rem] p-8 md:p-10 border border-white/[0.05] shadow-[inset_0_1px_1px_rgba(255,255,255,0.02),0_8px_32px_rgba(0,0,0,0.4)] relative z-10">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-xl font-bold text-white">Recent Reports</h2>
-            <button className="text-sm font-semibold text-white/50 hover:text-white transition-colors">View All</button>
+            <button onClick={() => navigate('/reports')} className="text-sm font-semibold text-white/50 hover:text-white transition-colors">View All</button>
           </div>
 
           <div className="space-y-4 md:space-y-3">
@@ -333,9 +333,6 @@ const Dashboard = () => {
                         {dateStr} &nbsp;•&nbsp; {timeStr}
                       </div>
                       <div className="flex items-center gap-1 md:gap-2 shrink-0">
-                        <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View">
-                          <Eye weight="bold" size={18} />
-                        </button>
                         <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="Download">
                           <DownloadSimple weight="bold" size={18} />
                         </button>

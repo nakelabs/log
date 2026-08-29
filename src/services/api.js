@@ -127,19 +127,6 @@ function postForm(path, formData, options = {}) {
   });
 }
 
-/**
- * POST with multipart/form-data body.
- * Note: We don't set Content-Type header so the browser automatically 
- * sets it with the correct boundary for FormData.
- */
-function postMultipart(path, formData, options = {}) {
-  return request(path, {
-    method: 'POST',
-    body: formData,
-    ...options,
-  });
-}
-
 // ---------------------------------------------------------------------------
 // Auth API  –  /api/auth
 // ---------------------------------------------------------------------------

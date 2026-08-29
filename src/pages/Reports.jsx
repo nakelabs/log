@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, Eye, DownloadSimple, Trash, CaretDown, MagicWand } from '@phosphor-icons/react';
+import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, DownloadSimple, Trash, CaretDown, MagicWand } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
@@ -129,22 +129,22 @@ const Reports = () => {
               </div>
             </div>
             
-            <div className="flex p-1 bg-white/5 rounded-2xl border border-white/10 w-fit">
+            <div className="flex p-1 bg-white/5 rounded-2xl border border-white/10 w-full md:w-fit overflow-x-auto flex-nowrap custom-scrollbar">
               <button 
                 onClick={() => setActiveTab('logs')}
-                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors ${activeTab === 'logs' ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
+                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${activeTab === 'logs' ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
               >
                 Weekly Logs
               </button>
               <button 
                 onClick={() => setActiveTab('documents')}
-                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors ${activeTab === 'documents' ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
+                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${activeTab === 'documents' ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
               >
                 Final Reports
               </button>
               <button 
                 onClick={() => setActiveTab('slides')}
-                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors ${activeTab === 'slides' ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
+                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${activeTab === 'slides' ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
               >
                 Presentations
               </button>
@@ -213,9 +213,6 @@ const Reports = () => {
                               {dateStr} &nbsp;•&nbsp; {timeStr}
                             </div>
                             <div className="flex items-center gap-1 md:gap-2 shrink-0">
-                              <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View">
-                                <Eye weight="bold" size={18} />
-                              </button>
                               {report.image_url && (
                                  <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View Image Attachment">
                                    <FilePlus size={18} />
