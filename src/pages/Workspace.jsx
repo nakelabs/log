@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Play, DownloadSimple, Sparkle, PaperPlaneRight, FileText, Briefcase, CheckCircle, X, Plus, CaretDown, Image as ImageIcon } from '@phosphor-icons/react';
+import { ArrowLeft, Play, DownloadSimple, Sparkle, PaperPlaneRight, FileText, Briefcase, CheckCircle, X, Plus, CaretDown, Image as ImageIcon, Microphone } from '@phosphor-icons/react';
 import { sendChatMessage, getChatHistory, getReports } from '../services/api';
 import { useToast } from '../components/shared/ToastContext';
 import html2pdf from 'html2pdf.js';
@@ -33,6 +33,79 @@ const Workspace = () => {
   const [roughNotes, setRoughNotes] = useState('');
   const [selectedWeek, setSelectedWeek] = useState(week_id === 'new' ? '1' : (week_id || '1'));
   const [reportData, setReportData] = useState(null);
+  const [listeningTarget, setListeningTarget] = useState(null); // 'roughNotes' | 'chat' | null
+  const recognitionRef = useRef(null);
+  const baselineNotesRef = useRef('');
+
+  const toggleListening = (target) => {
+    if (listeningTarget === target) {
+      recognitionRef.current?.stop();
+      setListeningTarget(null);
+      return;
+    }
+
+    if (listeningTarget) {
+      recognitionRef.current?.stop();
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toastError("Speech recognition is not supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+
+    if (!recognitionRef.current) {
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = true;
+      recognitionRef.current.interimResults = true;
+    }
+
+    recognitionRef.current.onresult = (event) => {
+      let finalTranscript = '';
+      let interimTranscript = '';
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript;
+        } else {
+          interimTranscript += event.results[i][0].transcript;
+        }
+      }
+      
+      if (finalTranscript) {
+        baselineNotesRef.current = baselineNotesRef.current + finalTranscript;
+      }
+      
+      if (target === 'roughNotes') {
+        setRoughNotes(baselineNotesRef.current + interimTranscript);
+      } else if (target === 'chat') {
+        setChatMessage(baselineNotesRef.current + interimTranscript);
+      }
+    };
+
+    recognitionRef.current.onerror = (event) => {
+      console.error("Speech recognition error", event.error);
+      if (event.error !== 'no-speech') {
+        setListeningTarget(null);
+      }
+    };
+
+    recognitionRef.current.onend = () => {
+      setListeningTarget(null);
+    };
+    
+    if (target === 'roughNotes') {
+      baselineNotesRef.current = roughNotes + (roughNotes && !roughNotes.endsWith(' ') && !roughNotes.endsWith('\n') ? ' ' : '');
+    } else if (target === 'chat') {
+      baselineNotesRef.current = chatMessage + (chatMessage && !chatMessage.endsWith(' ') && !chatMessage.endsWith('\n') ? ' ' : '');
+    }
+    
+    try {
+      recognitionRef.current.start();
+      setListeningTarget(target);
+    } catch (e) {
+      console.error(e);
+    }
+  };
   
   // Right Pane State
   const [isCompiled, setIsCompiled] = useState(false);
@@ -89,7 +162,9 @@ const Workspace = () => {
               tuesday: currentReport.tuesday_log || '',
               wednesday: currentReport.wednesday_log || '',
               thursday: currentReport.thursday_log || '',
-              friday: currentReport.friday_log || ''
+              friday: currentReport.friday_log || '',
+              image_url: currentReport.image_url || '',
+              drawing_concept: currentReport.drawing_concept || ''
             });
           }
           
@@ -303,7 +378,17 @@ const Workspace = () => {
               {/* Bottom Bar */}
               <div className="border-t border-white/5 px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  {/* Plus button removed */}
+                  <button
+                    onClick={() => toggleListening('roughNotes')}
+                    className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+                      listeningTarget === 'roughNotes' 
+                        ? 'bg-red-500 text-white animate-pulse shadow-[0_0_15px_rgba(239,68,68,0.5)]' 
+                        : 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'
+                    }`}
+                    title={listeningTarget === 'roughNotes' ? "Stop recording" : "Start voice recording"}
+                  >
+                    <Microphone weight={listeningTarget === 'roughNotes' ? "fill" : "bold"} size={18} />
+                  </button>
                 </div>
                 <div className="flex items-center gap-3">
                   <button 
@@ -420,8 +505,21 @@ const Workspace = () => {
                 value={roughNotes}
                 onChange={(e) => setRoughNotes(e.target.value)}
                 placeholder="Dump all your rough notes here..."
-                className="w-full flex-1 bg-[#2C2C2E] border border-white/10 group-hover:border-white/20 text-gray-200 text-base rounded-3xl p-6 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all resize-none placeholder:text-white/60 leading-relaxed"
+                className="w-full flex-1 bg-[#2C2C2E] border border-white/10 group-hover:border-white/20 text-gray-200 text-base rounded-3xl p-6 pb-20 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all resize-none placeholder:text-white/60 leading-relaxed"
               />
+              <div className="absolute bottom-6 right-6">
+                 <button
+                    onClick={() => toggleListening('roughNotes')}
+                    className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${
+                      listeningTarget === 'roughNotes'
+                        ? 'bg-red-500 text-white animate-pulse shadow-[0_0_15px_rgba(239,68,68,0.5)]' 
+                        : 'bg-white/10 text-white/60 hover:bg-white/20 hover:text-white'
+                    }`}
+                    title={listeningTarget === 'roughNotes' ? "Stop recording" : "Start voice recording"}
+                  >
+                    <Microphone weight={listeningTarget === 'roughNotes' ? "fill" : "bold"} size={22} />
+                  </button>
+              </div>
             </div>
           )}
           
@@ -450,6 +548,17 @@ const Workspace = () => {
                 }}
               />
               <div className="flex items-center gap-1 shrink-0 pl-2">
+                <button
+                  onClick={() => toggleListening('chat')}
+                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                    listeningTarget === 'chat'
+                      ? 'text-red-500 animate-pulse' 
+                      : 'text-gray-400 hover:text-white'
+                  }`}
+                  title={listeningTarget === 'chat' ? "Stop recording" : "Start voice recording"}
+                >
+                  <Microphone weight={listeningTarget === 'chat' ? "fill" : "bold"} size={20} />
+                </button>
                 {chatMessage.trim() && (
                   <button 
                     onClick={handleToneChat}
@@ -575,6 +684,35 @@ const Workspace = () => {
                       {reportData?.friday || 'No data generated for Friday.'}
                     </p>
                   </div>
+
+                  {/* Technical Drawing Section */}
+                  {(reportData?.image_url || reportData?.drawing_concept) && (
+                    <div className="mt-12 pt-10 border-t-2 border-gray-200 border-dashed">
+                      <h3 className="text-sm font-black text-black mb-6 uppercase tracking-widest flex items-center gap-3">
+                        <span className="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Technical Illustration
+                      </h3>
+                      
+                      {reportData?.image_url && (
+                        <div className="mb-8 rounded-2xl overflow-hidden border border-gray-200 shadow-sm bg-gray-50 flex justify-center p-6">
+                          <img 
+                            src={reportData.image_url} 
+                            alt={reportData.drawing_concept || "Technical Drawing"} 
+                            className="max-w-full h-auto object-contain max-h-[500px] rounded-lg mix-blend-multiply" 
+                          />
+                        </div>
+                      )}
+                      
+                      {reportData?.drawing_concept && (
+                        <div className="bg-gray-50 p-6 rounded-2xl border border-gray-200 shadow-sm">
+                          <p className="text-xs font-black text-gray-400 mb-2 uppercase tracking-widest">Concept Description</p>
+                          <p className="leading-relaxed text-gray-700 italic text-lg">
+                            {reportData.drawing_concept}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                 </div>
               </div>
               

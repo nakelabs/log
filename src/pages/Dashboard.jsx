@@ -187,7 +187,10 @@ const Dashboard = () => {
                   <span className="text-white/50 font-semibold text-xs tracking-wider uppercase">Active Plan</span>
                 </div>
                 <div className="relative z-10">
-                  <h3 className="text-2xl font-bold text-white mb-1 tracking-tight">
+                  <h3 
+                    className="text-lg md:text-xl font-bold text-white mb-1 tracking-tight truncate"
+                    title={profile?.is_premium && profile.premium_plan ? profile.premium_plan.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ') : 'Trial Tier'}
+                  >
                     {profile?.is_premium && profile.premium_plan 
                       ? profile.premium_plan.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ') 
                       : 'Trial Tier'}
