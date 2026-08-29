@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, UploadSimple, FileDoc, PresentationChart, CaretDown, MagicWand, WarningCircle } from '@phosphor-icons/react';
+import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, UploadSimple, FileDoc, PresentationChart, CaretDown, MagicWand, WarningCircle, PaperPlaneRight } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
@@ -322,9 +322,10 @@ const ReportGenerator = () => {
                   <button 
                     type="submit" 
                     disabled={(guideSource === 'custom' && !reportGuideFile) || (guideSource === 'verified' && !selectedGuideId)}
-                    className="w-full py-4 bg-white text-black hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed font-black text-sm tracking-widest uppercase rounded-2xl transition-all shadow-md flex items-center justify-center gap-3 mt-8"
+                    className="group relative overflow-hidden w-full py-4 bg-white text-black hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed font-black text-sm tracking-widest uppercase rounded-2xl transition-all shadow-md flex items-center justify-center gap-2 mt-8"
                   >
                     Next Step
+                    <PaperPlaneRight weight="fill" size={18} className="opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
                   </button>
                 </>
               )}
@@ -369,9 +370,16 @@ const ReportGenerator = () => {
                     <button 
                       type="submit" 
                       disabled={isGenerating || !internshipPeriod || !academicSupervisor || !industrySupervisor}
-                      className="flex-1 py-4 bg-white text-black hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed font-black text-sm tracking-widest uppercase rounded-2xl transition-all shadow-md flex items-center justify-center gap-3"
+                      className="group relative overflow-hidden flex-1 py-4 bg-white text-black hover:bg-gray-200 disabled:opacity-100 disabled:cursor-wait font-black text-sm tracking-widest uppercase rounded-2xl transition-all shadow-md flex items-center justify-center"
                     >
-                      Generate Report
+                      <div className={`flex items-center justify-center gap-2 transition-all duration-300 ease-in-out ${isGenerating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
+                        Generate Report
+                        <PaperPlaneRight weight="fill" size={18} className="opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
+                      </div>
+                      <div className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ease-in-out ${isGenerating ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                        <span className="z-10 relative text-black">Generating...</span>
+                        <PaperPlaneRight weight="fill" size={24} className={`absolute z-0 text-black/20 transition-all duration-[1200ms] cubic-bezier(0.4, 0, 0.2, 1) ${isGenerating ? 'translate-x-[200px] -translate-y-[200px] opacity-0 scale-50' : 'translate-x-[-30px] translate-y-[30px] opacity-100 scale-150'}`} />
+                      </div>
                     </button>
                   </div>
                 </>

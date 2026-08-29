@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Check, ArrowLeft } from '@phosphor-icons/react';
+import { Check, ArrowLeft, PaperPlaneRight } from '@phosphor-icons/react';
 import { getProfile, initializePayment } from '../services/api.js';
 import { useToast } from '../components/shared/ToastContext';
 
@@ -100,8 +100,9 @@ const Pricing = () => {
                 Start formatting your SIWES notes immediately. Perfect for trying out the platform.
               </p>
               <div className="text-4xl font-semibold text-white mb-8 tracking-tight">Free Plan</div>
-              <Link to="/signup" className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors flex items-center justify-center gap-2">
+              <Link to="/signup" className="group relative overflow-hidden w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors flex items-center justify-center gap-2">
                 Get Started
+                <PaperPlaneRight weight="fill" size={16} className="opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
               </Link>
             </div>
 
@@ -145,13 +146,21 @@ const Pricing = () => {
                 <button
                   onClick={() => handleCheckout("MONTHLY_PASS")}
                   disabled={isCheckingOut}
-                  className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] disabled:opacity-50 text-white rounded-2xl font-medium text-sm transition-colors shadow-lg shadow-black/10 flex items-center justify-center"
+                  className="group relative overflow-hidden flex items-center justify-center w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] disabled:opacity-100 disabled:cursor-wait text-white rounded-2xl font-medium text-sm transition-colors shadow-lg shadow-black/10"
                 >
-                  {isCheckingOut ? 'Loading...' : 'Get Monthly Pass'}
+                  <div className={`flex items-center justify-center gap-2 transition-all duration-300 ease-in-out ${isCheckingOut ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
+                    Get Monthly Pass
+                    <PaperPlaneRight weight="fill" size={16} className="opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
+                  </div>
+                  <div className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ease-in-out ${isCheckingOut ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                    <span className="z-10 relative text-white">Processing...</span>
+                    <PaperPlaneRight weight="fill" size={24} className={`absolute z-0 text-white/10 transition-all duration-[1200ms] cubic-bezier(0.4, 0, 0.2, 1) ${isCheckingOut ? 'translate-x-[200px] -translate-y-[200px] opacity-0 scale-50' : 'translate-x-[-30px] translate-y-[30px] opacity-100 scale-150'}`} />
+                  </div>
                 </button>
               ) : (
-                <Link to="/signup" className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors shadow-lg shadow-black/10 flex items-center justify-center">
+                <Link to="/signup" className="group relative overflow-hidden w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors shadow-lg shadow-black/10 flex items-center justify-center gap-2">
                   Get Monthly Pass
+                  <PaperPlaneRight weight="fill" size={16} className="opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
                 </Link>
               )}
             </div>
@@ -200,13 +209,21 @@ const Pricing = () => {
                 <button
                   onClick={() => handleCheckout("OPTIMIZATION_BUNDLE")}
                   disabled={isCheckingOut}
-                  className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] disabled:opacity-50 text-white rounded-2xl font-medium text-sm transition-colors flex items-center justify-center"
+                  className="group relative overflow-hidden flex items-center justify-center w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] disabled:opacity-100 disabled:cursor-wait text-white rounded-2xl font-medium text-sm transition-colors"
                 >
-                  {isCheckingOut ? 'Loading...' : 'Get Bundle'}
+                  <div className={`flex items-center justify-center gap-2 transition-all duration-300 ease-in-out ${isCheckingOut ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
+                    Get Bundle
+                    <PaperPlaneRight weight="fill" size={16} className="opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
+                  </div>
+                  <div className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ease-in-out ${isCheckingOut ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+                    <span className="z-10 relative text-white">Processing...</span>
+                    <PaperPlaneRight weight="fill" size={24} className={`absolute z-0 text-white/10 transition-all duration-[1200ms] cubic-bezier(0.4, 0, 0.2, 1) ${isCheckingOut ? 'translate-x-[200px] -translate-y-[200px] opacity-0 scale-50' : 'translate-x-[-30px] translate-y-[30px] opacity-100 scale-150'}`} />
+                  </div>
                 </button>
               ) : (
-                <Link to="/signup" className="w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors flex items-center justify-center">
+                <Link to="/signup" className="group relative overflow-hidden w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] text-white rounded-2xl font-medium text-sm transition-colors flex items-center justify-center gap-2">
                   Get Bundle
+                  <PaperPlaneRight weight="fill" size={16} className="opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
                 </Link>
               )}
             </div>

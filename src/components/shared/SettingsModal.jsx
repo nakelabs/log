@@ -409,12 +409,20 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                   ) : (
                     <div className="divide-y divide-white/5">
                       {subscriptions.map((sub) => {
-                        const nextPaymentDate = new Date(sub.next_payment_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                        const formattedDate = sub.next_payment_date 
+                          ? new Date(sub.next_payment_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+                          : 'N/A';
+                          
+                        const formatPlanName = (name) => {
+                          if (!name) return '';
+                          return name.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ');
+                        };
+                        
                         return (
                           <div key={sub.id} className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div>
                               <div className="flex items-center gap-3 mb-1">
-                                <h4 className={`text-base font-semibold ${sub.status === 'expired' ? 'text-white/40' : 'text-white'}`}>{sub.plan_name}</h4>
+                                <h4 className={`text-base font-semibold ${sub.status === 'expired' ? 'text-white/40' : 'text-white'}`}>{formatPlanName(sub.plan_name)}</h4>
                                 <span className={`px-2.5 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider ${
                                   sub.status === 'active' ? 'bg-green-500/20 text-green-400' : 
                                   sub.status === 'success' ? 'bg-blue-500/20 text-blue-400' : 
@@ -424,9 +432,9 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                                 </span>
                               </div>
                               <p className="text-xs text-white/50">
-                                {sub.status === 'active' ? `Next payment on ${nextPaymentDate}` : 
-                                 sub.status === 'success' ? `Purchased on ${nextPaymentDate}` : 
-                                 `Expired on ${nextPaymentDate}`}
+                                {sub.status === 'active' ? `Next payment on ${formattedDate}` : 
+                                 sub.status === 'success' ? `Purchased on ${formattedDate}` : 
+                                 `Expired on ${formattedDate}`}
                               </p>
                             </div>
                             

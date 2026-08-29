@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CheckSquare, Clock, FileText, FileArrowDown, Stack, FilePdf, Headset } from '@phosphor-icons/react';
+import { CheckSquare, Clock, FileText, FileArrowDown, Stack, FilePdf, Headset, PaperPlaneRight } from '@phosphor-icons/react';
 
 const LandingPage = () => {
   return (
@@ -31,9 +31,10 @@ const LandingPage = () => {
               </p>
               <Link 
                 to="/signup" 
-                className="inline-block px-10 py-5 bg-orange-500 hover:bg-orange-400 text-[#1A1A1D] font-bold text-sm tracking-[0.2em] uppercase btn-cut transition-all hover:-translate-y-0.5 rounded-none shadow-xl shadow-black/20 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 fill-mode-both"
+                className="group inline-flex items-center justify-center gap-2 overflow-hidden px-10 py-5 bg-orange-500 hover:bg-orange-400 text-[#1A1A1D] font-bold text-sm tracking-[0.2em] uppercase btn-cut transition-all hover:-translate-y-0.5 rounded-none shadow-xl shadow-black/20 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 fill-mode-both"
               >
                 GET STARTED FREE
+                <PaperPlaneRight weight="fill" size={18} className="opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 text-[#1A1A1D]" />
               </Link>
             </div>
 
