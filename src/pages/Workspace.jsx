@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Play, DownloadSimple, Sparkle, PaperPlaneRight, FileText, Briefcase, CheckCircle, X, Plus, CaretDown, Image as ImageIcon } from '@phosphor-icons/react';
 import { sendChatMessage, getChatHistory, getReports } from '../services/api';
 import { useToast } from '../components/shared/ToastContext';
@@ -25,11 +25,11 @@ const MarkdownComponents = {
 const Workspace = () => {
   const { week_id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { error: toastError } = useToast();
   
   // App State
   const [workspaceMode, setWorkspaceMode] = useState('initial'); // 'initial' | 'split'
-  const [field, setField] = useState('Software Engineering');
   const [roughNotes, setRoughNotes] = useState('');
   const [selectedWeek, setSelectedWeek] = useState(week_id === 'new' ? '1' : (week_id || '1'));
   const [reportData, setReportData] = useState(null);
@@ -43,6 +43,20 @@ const Workspace = () => {
   const [isChatExpanded, setIsChatExpanded] = useState(false);
   const [mobileTab, setMobileTab] = useState('editor');
   const [chatHistory, setChatHistory] = useState([]);
+  
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chatHistory]);
+
+  useEffect(() => {
+    if (location.state?.initialNotes) {
+      setChatMessage(location.state.initialNotes);
+      // Clear the state so it doesn't persist on refresh
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
 
   useEffect(() => {
     if (week_id && week_id !== 'new') {
@@ -93,6 +107,21 @@ const Workspace = () => {
   const handleInitialCompile = async () => {
     if (!roughNotes.trim()) return;
     
+    // Check if the user is trying to create a week that already exists
+    if (week_id === 'new') {
+      try {
+        const allReports = await getReports();
+        const existing = allReports.find(r => r.week_number === parseInt(selectedWeek, 10));
+        if (existing) {
+          toastError(`Week ${selectedWeek} already exists. We brought up the chat for that week instead.`);
+          navigate(`/workspace/${selectedWeek}`, { state: { initialNotes: roughNotes } });
+          return;
+        }
+      } catch (err) {
+        console.error("Failed to check existing reports", err);
+      }
+    }
+
     // Transition to split mode
     setWorkspaceMode('split');
     setIsCompiling(true);
@@ -257,6 +286,10 @@ const Workspace = () => {
               <textarea
                 value={roughNotes}
                 onChange={(e) => setRoughNotes(e.target.value)}
+                onInput={(e) => {
+                  e.target.style.height = '140px';
+                  e.target.style.height = `${e.target.scrollHeight}px`;
+                }}
                 onKeyDown={(e) => { 
                   if (e.key === 'Enter' && !e.shiftKey) { 
                     e.preventDefault();
@@ -264,7 +297,7 @@ const Workspace = () => {
                   } 
                 }}
                 placeholder="Paste your rough notes for the week..."
-                className="w-full h-[140px] bg-transparent text-gray-200 text-base placeholder:text-white/50 focus:outline-none px-5 pt-5 pb-3 resize-none leading-relaxed"
+                className="w-full min-h-[140px] max-h-[400px] overflow-y-auto bg-transparent text-gray-200 text-[15px] placeholder:text-white/50 focus:outline-none px-5 pt-5 pb-3 resize-none leading-relaxed"
               />
               
               {/* Bottom Bar */}
@@ -327,8 +360,9 @@ const Workspace = () => {
             <Link to="/dashboard" className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors text-gray-300">
               <ArrowLeft weight="bold" size={18} />
             </Link>
-            <div>
+            <div className="flex items-center gap-3">
               <h1 className="text-lg font-black text-white tracking-tight">Week {selectedWeek}</h1>
+              <span className="w-1.5 h-1.5 rounded-full bg-white/20"></span>
               <p className="text-xs font-bold text-white/50 uppercase tracking-widest mt-0.5">Rough Notes</p>
             </div>
           </div>
@@ -378,6 +412,7 @@ const Workspace = () => {
                   </div>
                 );
               })}
+              <div ref={messagesEndRef} />
             </div>
           ) : (
             <div className={`flex-1 flex flex-col relative group ${!showRightPane ? 'max-w-3xl mx-auto w-full' : ''}`}>
@@ -395,16 +430,23 @@ const Workspace = () => {
         {/* Footer / Chat Input */}
         <div className={`p-4 md:p-6 shrink-0 transition-colors ${showRightPane ? 'bg-[#2C2C2E] border-t border-white/5' : 'bg-[#131314] w-full pb-8'}`}>
           <div className={`${!showRightPane ? 'max-w-3xl mx-auto w-full' : ''}`}>
-            <div className="bg-[#1E1F20] rounded-full pl-5 pr-2 py-2 md:py-2.5 flex items-center shadow-lg w-full relative">
-              <input 
-                type="text"
+            <div className="bg-[#1E1F20] rounded-[24px] pl-5 pr-2 py-2 md:py-2 flex items-end shadow-lg w-full relative">
+              <textarea 
                 value={chatMessage}
                 onChange={(e) => setChatMessage(e.target.value)}
+                onInput={(e) => {
+                  e.target.style.height = '40px';
+                  e.target.style.height = `${Math.min(e.target.scrollHeight, 200)}px`;
+                }}
                 placeholder="Ask Log AI..."
-                className="flex-1 bg-transparent text-[15px] text-gray-200 focus:outline-none px-3 placeholder:text-gray-500"
+                className="flex-1 bg-transparent text-[15px] text-gray-200 focus:outline-none px-3 py-2.5 placeholder:text-gray-500 resize-none overflow-y-auto leading-relaxed"
+                style={{ height: '40px', minHeight: '40px' }}
                 disabled={isCompiling}
                 onKeyDown={(e) => { 
-                  if (e.key === 'Enter') handleToneChat();
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleToneChat();
+                  }
                 }}
               />
               <div className="flex items-center gap-1 shrink-0 pl-2">
@@ -470,7 +512,7 @@ const Workspace = () => {
                  <div className="w-8 h-8 border-4 border-[#5D5FEF]/30 border-t-[#5D5FEF] rounded-full animate-spin"></div>
                </div>
                <h3 className="text-xl font-bold text-white mb-2">AI is structuring your week</h3>
-               <p className="text-white/50 font-medium">Applying technical terminology for {field}...</p>
+               <p className="text-white/50 font-medium">Applying technical terminology...</p>
              </div>
           ) : null}
 
@@ -490,7 +532,6 @@ const Workspace = () => {
                     <p className="text-xs md:text-sm font-bold text-gray-500 uppercase tracking-widest mb-2">Student Industrial Work Experience Scheme</p>
                     <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight m-0">Week {selectedWeek} Summary</h2>
                   </div>
-                  <span className="text-xs md:text-sm font-black text-white bg-black px-4 py-1.5 rounded-full uppercase tracking-widest shrink-0">{field}</span>
                 </div>
                 
                 <div className="space-y-12">
