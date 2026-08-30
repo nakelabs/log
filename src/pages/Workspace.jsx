@@ -182,6 +182,12 @@ const Workspace = () => {
   const handleInitialCompile = async () => {
     if (!roughNotes.trim()) return;
 
+    if (listeningTarget) {
+      recognitionRef.current?.stop();
+      setListeningTarget(null);
+    }
+    baselineNotesRef.current = '';
+
     // Check if the user is trying to create a week that already exists
     if (week_id === 'new') {
       try {
@@ -231,6 +237,13 @@ const Workspace = () => {
 
   const handleRecompile = async () => {
     if (!roughNotes.trim()) return;
+
+    if (listeningTarget) {
+      recognitionRef.current?.stop();
+      setListeningTarget(null);
+    }
+    baselineNotesRef.current = '';
+
     setIsCompiled(false);
     setIsCompiling(true);
     setMobileTab('preview');
@@ -259,6 +272,12 @@ const Workspace = () => {
 
   const handleToneChat = async () => {
     if (!chatMessage.trim()) return;
+
+    if (listeningTarget) {
+      recognitionRef.current?.stop();
+      setListeningTarget(null);
+    }
+    baselineNotesRef.current = '';
 
     const msg = chatMessage;
     setChatMessage('');
@@ -581,32 +600,14 @@ const Workspace = () => {
       {/* RIGHT PANE: CANVAS & PREVIEW */}
       <div className={`flex-1 flex-col min-h-0 md:h-full bg-[#1C1C1E] relative transition-opacity duration-700 ${mobileTab === 'preview' ? 'flex' : 'hidden'} ${showRightPane ? 'md:flex opacity-100' : 'md:hidden opacity-0'}`}>
 
-        {/* Canvas Toolbar */}
-        <div className="h-20 border-b border-white/5 bg-[#2C2C2E]/80 backdrop-blur-md px-10 flex items-center justify-between shrink-0 w-full z-10">
-          <div className="flex items-center gap-3 text-sm font-bold text-gray-200">
-            <div className="w-8 h-8 rounded-lg bg-green-900/50 text-green-400 flex items-center justify-center">
-              <CheckCircle weight="bold" size={16} />
-            </div>
-            <span>Generation Complete</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <button
-              onClick={handleDownloadPDF}
-              className={`px-6 py-3 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${isCompiled ? 'bg-[#2C2C2E] text-white hover:bg-[#3a3a3c]' : 'bg-gray-800 text-white/50 cursor-not-allowed'}`}
-              disabled={!isCompiled}
-            >
-              <DownloadSimple weight="bold" size={16} />
-              Download PDF
-            </button>
-            <button
-              onClick={() => setShowRightPane(false)}
-              className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/5 hover:bg-white/10 text-white transition-colors"
-              title="Close Preview"
-            >
-              <X weight="bold" size={18} />
-            </button>
-          </div>
-        </div>
+        {/* Floating Close Button */}
+        <button
+          onClick={() => setShowRightPane(false)}
+          className="absolute top-6 right-6 md:top-8 md:right-8 w-10 h-10 rounded-xl flex items-center justify-center bg-[#2C2C2E]/80 backdrop-blur-md hover:bg-[#3a3a3c] text-white shadow-lg transition-colors z-30"
+          title="Close Preview"
+        >
+          <X weight="bold" size={18} />
+        </button>
 
         {/* Canvas Area (The Document) */}
         <div className="flex-1 overflow-hidden p-8 lg:px-12 lg:pt-8 flex justify-center relative">

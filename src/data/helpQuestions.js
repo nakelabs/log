@@ -11,13 +11,13 @@ export const helpQuestions = [
   },
   {
     id: 3,
-    question: "How do I download my logbook as a PDF?",
-    answer: "Once you are satisfied with your logbook, click the 'Download PDF' button located at the top right of the preview canvas. The system will format your document and download it automatically."
+    question: "Can I use voice to dictate my logs?",
+    answer: "Absolutely! You can click the microphone icon to start recording your voice. When you are done speaking, simply press Enter to submit your text—your microphone will automatically turn off and reset."
   },
   {
     id: 4,
     question: "What happens if I run out of free generations?",
-    answer: "If you run out of free generations, you will need to upgrade to a premium plan to continue creating new logbooks. You can do this by clicking 'Upgrade plan' in your profile dropdown."
+    answer: "If you run out of free generations, you will need to upgrade to a premium plan to continue creating new logbooks. Premium users enjoy unlimited generations, so the remaining count will no longer be displayed on your dashboard."
   },
   {
     id: 5,

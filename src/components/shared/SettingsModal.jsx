@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X, Gear as SettingsIcon, User, Shield, Link as LinkIcon, CreditCard, CircleNotch } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router-dom';
-import { getSubscriptions, austRequestVerification, austVerifyCode } from '../../services/api.js';
+import { getSubscriptions, austRequestVerification, austVerifyCode, deleteAccount, logout } from '../../services/api.js';
 import { useToast } from './ToastContext';
 
 const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
@@ -20,6 +20,42 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
   const [verificationCode, setVerificationCode] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [isVerificationStep, setIsVerificationStep] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const tabsList = [
+    { id: 'general', label: 'General', icon: SettingsIcon, keywords: ['profile', 'avatar', 'name', 'department', 'institution', 'company', 'siwes', 'matric', 'tier', 'preferences', 'instructions', 'verification', 'student'] },
+    { id: 'account', label: 'Account', icon: User, keywords: ['password', 'change', 'log out', 'delete', 'account'] },
+    { id: 'privacy', label: 'Privacy', icon: Shield, keywords: ['privacy', 'policy', 'terms', 'service', 'data'] },
+    { id: 'payment', label: 'Payment', icon: CreditCard, keywords: ['payment', 'subscription', 'billing', 'history', 'plan', 'upgrade'] }
+  ];
+
+  const filteredTabs = tabsList.filter(tab => 
+    tab.label.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    tab.keywords.some(k => k.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
+
+  useEffect(() => {
+    if (searchQuery && filteredTabs.length > 0 && !filteredTabs.find(t => t.id === activeTab)) {
+      setActiveTab(filteredTabs[0].id);
+    }
+  }, [searchQuery, filteredTabs, activeTab]);
+
+  const confirmDeleteAccount = async () => {
+    setIsDeleting(true);
+    try {
+      await deleteAccount();
+      toastSuccess("Your account has been deleted.");
+      await logout();
+      onClose();
+      navigate('/');
+    } catch (err) {
+      toastError(err?.detail || "Failed to delete account.");
+      setIsDeleting(false); // Only set false if error, since on success we navigate away
+      setShowDeleteConfirm(false);
+    }
+  };
 
   const handleRequestAustVerification = async () => {
     if (!austEmail.endsWith('@student.aust.edu.ng')) {
@@ -94,7 +130,9 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
             <div className="relative">
               <input 
                 type="text" 
-                placeholder="Search" 
+                placeholder="Search settings..." 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-[#1C1C1E] border border-white/10 rounded-xl px-9 py-2 text-sm text-white focus:outline-none focus:border-white/20"
               />
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40">
@@ -108,30 +146,24 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
               <span className="text-[11px] font-semibold text-white/40 uppercase tracking-wider">Settings</span>
             </div>
             
-            <button 
-              onClick={() => setActiveTab('general')}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${activeTab === 'general' ? 'bg-white/10 text-white font-medium' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
-            >
-              <SettingsIcon weight="bold" size={16} /> General
-            </button>
-            <button 
-              onClick={() => setActiveTab('account')}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${activeTab === 'account' ? 'bg-white/10 text-white font-medium' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
-            >
-              <User weight="bold" size={16} /> Account
-            </button>
-            <button 
-              onClick={() => setActiveTab('privacy')}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${activeTab === 'privacy' ? 'bg-white/10 text-white font-medium' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
-            >
-              <Shield weight="bold" size={16} /> Privacy
-            </button>
-            <button 
-              onClick={() => setActiveTab('payment')}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${activeTab === 'payment' ? 'bg-white/10 text-white font-medium' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
-            >
-              <CreditCard weight="bold" size={16} /> Payment
-            </button>
+            {filteredTabs.length === 0 ? (
+              <div className="px-3 py-4 text-center text-white/40 text-xs">
+                No settings found.
+              </div>
+            ) : (
+              filteredTabs.map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <button 
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors ${activeTab === tab.id ? 'bg-white/10 text-white font-medium' : 'text-white/70 hover:bg-white/5 hover:text-white'}`}
+                  >
+                    <Icon weight="bold" size={16} /> {tab.label}
+                  </button>
+                );
+              })
+            )}
 
           </div>
         </div>
@@ -159,7 +191,7 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       type="text" 
                       value={profile?.name || ''} 
                       readOnly 
-                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed capitalize"
                     />
                   </div>
                   <div>
@@ -168,7 +200,7 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       type="text" 
                       value={profile?.department || ''} 
                       readOnly 
-                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed capitalize"
                     />
                   </div>
                   <div>
@@ -178,7 +210,7 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       value={profile?.institution || ''} 
                       placeholder="Pending backend update..."
                       readOnly 
-                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed capitalize"
                     />
                   </div>
                   <div>
@@ -187,7 +219,7 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       type="text" 
                       value={profile?.company_name || 'Not provided'} 
                       readOnly 
-                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed capitalize"
                     />
                   </div>
                   <div>
@@ -196,7 +228,7 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       type="text" 
                       value={profile?.company_unit || 'Not provided'} 
                       readOnly 
-                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
+                      className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed capitalize"
                     />
                   </div>
                   <div>
@@ -316,11 +348,22 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                 <h2 className="text-xl font-semibold text-white mb-6">Account</h2>
                 
                 <div className="flex flex-col">
-                  {/* Row 1: Log out */}
+                  {/* Row 1: Change password */}
+                  <div className="flex items-center justify-between py-5 border-b border-white/10">
+                    <span className="text-sm font-medium text-white/90">Change your password</span>
+                    <button 
+                      onClick={async () => { onClose(); await logout(); navigate('/forgot-password'); }}
+                      className="px-4 py-1.5 bg-[#2C2C2E] hover:bg-[#3C3C3E] text-white text-sm font-medium rounded-lg transition-colors border border-white/10"
+                    >
+                      Change
+                    </button>
+                  </div>
+
+                  {/* Row 2: Log out */}
                   <div className="flex items-center justify-between py-5 border-b border-white/10">
                     <span className="text-sm font-medium text-white/90">Log out of all devices</span>
                     <button 
-                      onClick={() => { onClose(); navigate('/'); }}
+                      onClick={async () => { onClose(); await logout(); navigate('/'); }}
                       className="px-4 py-1.5 bg-[#2C2C2E] hover:bg-[#3C3C3E] text-white text-sm font-medium rounded-lg transition-colors border border-white/10"
                     >
                       Log out
@@ -330,7 +373,10 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                   {/* Row 2: Delete account */}
                   <div className="flex items-center justify-between py-5 border-b border-white/10">
                     <span className="text-sm font-medium text-white/90">Delete your account</span>
-                    <button className="px-4 py-1.5 bg-white hover:bg-gray-100 text-black text-sm font-medium rounded-lg transition-colors">
+                    <button 
+                      onClick={() => setShowDeleteConfirm(true)}
+                      className="px-4 py-1.5 bg-white hover:bg-gray-100 text-black text-sm font-medium rounded-lg transition-colors"
+                    >
                       Delete account
                     </button>
                   </div>
@@ -439,6 +485,33 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
 
           </div>
         </div>
+
+        {/* Custom Delete Confirmation Modal */}
+        {showDeleteConfirm && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in rounded-3xl">
+            <div className="bg-[#1C1C1E] border border-white/10 p-8 rounded-2xl max-w-sm w-full text-center shadow-2xl mx-4">
+              <h3 className="text-xl font-bold text-white mb-2">Delete Account?</h3>
+              <p className="text-sm text-white/70 mb-6">Are you absolutely sure you want to delete your account? This action cannot be undone.</p>
+              <div className="flex gap-4 justify-center">
+                <button 
+                  onClick={() => setShowDeleteConfirm(false)}
+                  disabled={isDeleting}
+                  className="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-colors"
+                >
+                  Cancel
+                </button>
+                <button 
+                  onClick={confirmDeleteAccount}
+                  disabled={isDeleting}
+                  className="px-6 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 disabled:opacity-50 text-white font-bold transition-colors"
+                >
+                  {isDeleting ? 'Deleting...' : 'Yes, Delete'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
       </div>
     </div>
   );

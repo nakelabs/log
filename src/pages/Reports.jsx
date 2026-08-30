@@ -212,16 +212,13 @@ const Reports = () => {
                             <div className="text-xs text-white/50 font-medium">
                               {dateStr} &nbsp;•&nbsp; {timeStr}
                             </div>
-                            <div className="flex items-center gap-1 md:gap-2 shrink-0">
-                              {report.image_url && (
+                            {report.image_url && (
+                              <div className="flex items-center gap-1 md:gap-2 shrink-0">
                                  <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View Image Attachment">
                                    <FilePlus size={18} />
                                  </button>
-                              )}
-                              <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="Download">
-                                <DownloadSimple weight="bold" size={18} />
-                              </button>
-                            </div>
+                              </div>
+                            )}
                           </div>
                           
                         </div>

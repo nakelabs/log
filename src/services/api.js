@@ -237,6 +237,14 @@ export function updateProfile(data) {
 }
 
 /**
+ * Soft delete the authenticated user's account.
+ * @returns {Promise<any>}
+ */
+export function deleteAccount() {
+  return request('/api/user/me', { method: 'DELETE' });
+}
+
+/**
  * Request an AUST student verification code to be sent to the given email.
  * @param {{ email: string }} payload 
  * @returns {Promise<any>}

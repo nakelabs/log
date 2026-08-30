@@ -135,10 +135,6 @@ const Dashboard = () => {
           </div>
 
           <div className="flex items-center gap-6 md:gap-8">
-            <button className="relative text-white/50 hover:text-white/60 transition-colors">
-              <Bell weight="bold" size={24} />
-              <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#1C1C1E]"></span>
-            </button>
             <div className="relative">
               <button 
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
@@ -209,7 +205,7 @@ const Dashboard = () => {
                   <div>
                     <h3 className="text-3xl font-black text-white mb-1 tracking-tight">{profile?.credits_remaining || 0}</h3>
                     <p className="text-xs text-white/50 font-medium">Credits remaining</p>
-                    {profile?.free_generations_left > 0 && (
+                    {!profile?.is_premium && profile?.free_generations_left > 0 && (
                       <p className="text-[10px] text-green-400 font-bold mt-1.5 uppercase tracking-wide">
                         + {profile.free_generations_left} Free Generations
                       </p>
@@ -331,11 +327,6 @@ const Dashboard = () => {
                     <div className="flex items-center justify-between w-full md:w-auto md:flex-1 md:justify-end gap-4 border-t border-white/5 md:border-t-0 pt-4 md:pt-0 mt-1 md:mt-0">
                       <div className="text-xs text-white/50 font-medium">
                         {dateStr} &nbsp;•&nbsp; {timeStr}
-                      </div>
-                      <div className="flex items-center gap-1 md:gap-2 shrink-0">
-                        <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="Download">
-                          <DownloadSimple weight="bold" size={18} />
-                        </button>
                       </div>
                     </div>
                     

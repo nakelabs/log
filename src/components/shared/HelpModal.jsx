@@ -23,9 +23,6 @@ const HelpModal = ({ isOpen, onClose }) => {
         {/* Header */}
         <div className="px-8 py-6 border-b border-white/5 flex items-center justify-between bg-[#2C2C2E]/50">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-[#aa3bff]/20 flex items-center justify-center text-[#aa3bff]">
-              <Question weight="bold" size={20} />
-            </div>
             <div>
               <h2 className="text-xl font-bold text-white">Get Help</h2>
               <p className="text-sm text-white/50">Find answers to common questions below.</p>

@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Gear, Question, ArrowCircleUp, Info, SignOut } from '@phosphor-icons/react';
+import { Gear, Question, ArrowCircleUp, Info, SignOut, LockKey } from '@phosphor-icons/react';
 import { logout } from '../../services/api.js';
 
 const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile }) => {
@@ -69,6 +69,14 @@ const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile 
             <span className="font-medium text-sm">Learn more</span>
           </div>
           <span className="text-white/30">&rsaquo;</span>
+        </button>
+
+        <button 
+          onClick={async () => { onClose(); await logout(); navigate('/forgot-password'); }}
+          className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors"
+        >
+          <LockKey weight="bold" size={18} className="text-white/70" />
+          <span className="font-medium text-sm">Change password</span>
         </button>
 
         <div className="h-px bg-white/5 my-1 mx-2"></div>
