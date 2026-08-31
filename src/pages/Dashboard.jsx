@@ -59,6 +59,16 @@ const Dashboard = () => {
 
   const isLoading = isProfileLoading || isReportsLoading;
 
+  const getPlanMaxCredits = () => {
+    const plan = (profile?.premium_plan || '').toLowerCase();
+    if (plan.includes('monthly') || plan.includes('pass')) return 2500000;
+    if (plan.includes('optimization') || plan.includes('bundle')) return 5000000;
+    return Math.max(profile?.credits_remaining || 10000, 10000); 
+  };
+  
+  const maxCredits = getPlanMaxCredits();
+  const creditsPercentage = Math.min(((profile?.credits_remaining || 0) / maxCredits) * 100, 100);
+
   useEffect(() => {
     if (profile && profile.is_profile_complete === false) {
       setShowCompleteProfile(true);
@@ -129,8 +139,7 @@ const Dashboard = () => {
               <List weight="bold" size={24} />
             </button>
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-white mb-1">Dashboard</h1>
-              <p className="text-white/50 text-xs md:text-sm font-medium">{greeting}, {profile?.name?.split(' ')[0] || 'User'}.</p>
+              <h1 className="text-2xl md:text-3xl font-bold text-white mb-1">{greeting}, {profile?.name?.split(' ')[0] || 'User'}.</h1>
             </div>
           </div>
 
@@ -214,7 +223,7 @@ const Dashboard = () => {
                   <div className="relative w-12 h-12 shrink-0">
                     <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                       <path className="text-white/10" strokeDasharray="100 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
-                      <path className="text-[#5D5FEF] group-hover:text-blue-400 transition-colors duration-500" strokeDasharray={`${Math.min(((profile?.credits_remaining || 0) / 1000) * 100, 100)}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
+                      <path className="text-[#5D5FEF] group-hover:text-blue-400 transition-colors duration-500" strokeDasharray={`${creditsPercentage}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
                     </svg>
                   </div>
                 </div>

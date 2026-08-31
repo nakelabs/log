@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Play, DownloadSimple, Sparkle, PaperPlaneRight, FileText, Briefcase, CheckCircle, X, Plus, CaretDown, Image as ImageIcon, Microphone } from '@phosphor-icons/react';
-import { sendChatMessage, getChatHistory, getReports } from '../services/api';
+import { ArrowLeft, Play, DownloadSimple, Sparkle, PaperPlaneRight, FileText, Briefcase, CheckCircle, X, Plus, CaretDown, Image as ImageIcon, Microphone, PencilSimple } from '@phosphor-icons/react';
+import { useQuery } from '@tanstack/react-query';
+import { sendChatMessage, getChatHistory, getReports, getProfile } from '../services/api';
 import { useToast } from '../components/shared/ToastContext';
 import html2pdf from 'html2pdf.js';
 import ReactMarkdown from 'react-markdown';
@@ -36,6 +37,35 @@ const Workspace = () => {
   const [listeningTarget, setListeningTarget] = useState(null); // 'roughNotes' | 'chat' | null
   const recognitionRef = useRef(null);
   const baselineNotesRef = useRef('');
+
+  const { data: profile } = useQuery({
+    queryKey: ['profile'],
+    queryFn: getProfile,
+  });
+
+  const [greeting, setGreeting] = useState('');
+  const [headingIndex, setHeadingIndex] = useState(0);
+
+  useEffect(() => {
+    const hour = new Date().getHours();
+    if (hour < 12) setGreeting('Good morning');
+    else if (hour < 18) setGreeting('Good afternoon');
+    else setGreeting('Good evening');
+    
+    setHeadingIndex(Math.floor(Math.random() * 5));
+  }, []);
+
+  const getDynamicHeading = () => {
+    const firstName = profile?.name ? profile.name.split(' ')[0] : '';
+    const prompts = [
+      `What did you do this week${firstName ? `, ${firstName}` : ''}?`,
+      `What's the log for this week?`,
+      `${greeting}${firstName ? `, ${firstName}` : ''}. What are we doing today?`,
+      `Ready to log week ${selectedWeek}?`,
+      `What did you accomplish this week?`
+    ];
+    return prompts[headingIndex] || prompts[0];
+  };
 
   const toggleListening = (target) => {
     if (listeningTarget === target) {
@@ -358,19 +388,23 @@ const Workspace = () => {
           </div>
 
           {/* Week Selector Pill */}
-          <div className="mt-12 md:mt-0 mb-6 bg-[#1A1A1E] focus-within:bg-[#202024] transition-colors border border-white/5 focus-within:border-white/20 rounded-full px-5 py-2 flex items-center gap-2 cursor-text shadow-lg">
-            <span className="text-sm font-medium text-white/50">Week</span>
-            <input
-              type="text"
-              value={selectedWeek}
-              onChange={(e) => setSelectedWeek(e.target.value)}
-              className="bg-transparent text-sm font-bold text-gray-100 focus:outline-none w-8 text-center"
-              placeholder="1"
-            />
+          <div className="flex flex-col items-center mb-6 mt-12 md:mt-0">
+            <div className="group bg-[#1A1A1E] hover:bg-[#202024] focus-within:bg-[#202024] transition-colors border border-white/5 focus-within:border-white/20 rounded-full pl-5 pr-4 py-2 flex items-center gap-2 cursor-text shadow-lg">
+              <span className="text-sm font-medium text-white/50">Week</span>
+              <input
+                type="text"
+                value={selectedWeek}
+                onChange={(e) => setSelectedWeek(e.target.value)}
+                className="bg-transparent text-sm font-bold text-gray-100 focus:outline-none w-8 text-center border-b border-transparent focus:border-white/20 transition-colors"
+                placeholder="1"
+              />
+              <PencilSimple size={14} weight="bold" className="text-white/30 group-hover:text-white/70 transition-colors" />
+            </div>
+            <span className="text-[11px] text-white/30 mt-2 font-medium tracking-wide">Click to edit week number</span>
           </div>
 
           <h1 className="text-3xl md:text-4xl font-medium text-gray-100 mb-8 tracking-wide text-center">
-            Where should we start?
+            {getDynamicHeading()}
           </h1>
 
           {/* The Tall Rounded Input Box */}

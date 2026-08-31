@@ -42,6 +42,11 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
     }
   }, [searchQuery, filteredTabs, activeTab]);
 
+  const matchesSearch = (text) => {
+    if (!searchQuery) return true;
+    return text.toLowerCase().includes(searchQuery.toLowerCase());
+  };
+
   const confirmDeleteAccount = async () => {
     setIsDeleting(true);
     try {
@@ -177,14 +182,17 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
               <div className="space-y-8 animate-in fade-in">
                 <h2 className="text-xl font-semibold text-white">Profile</h2>
                 
+                {matchesSearch('Avatar') && (
                 <div className="flex items-center justify-between py-4 border-b border-white/10">
                   <span className="text-sm font-medium text-white/80">Avatar</span>
                   <div className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center font-bold text-lg uppercase">
                     {profile?.name?.charAt(0) || 'U'}
                   </div>
                 </div>
+                )}
 
                 <div className="space-y-6">
+                  {matchesSearch('Full name') && (
                   <div>
                     <label className="block text-sm font-medium text-white/80 mb-2">Full name</label>
                     <input 
@@ -194,6 +202,8 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed capitalize"
                     />
                   </div>
+                  )}
+                  {matchesSearch('Department') && (
                   <div>
                     <label className="block text-sm font-medium text-white/80 mb-2">Department</label>
                     <input 
@@ -203,6 +213,8 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed capitalize"
                     />
                   </div>
+                  )}
+                  {matchesSearch('Institution') && (
                   <div>
                     <label className="block text-sm font-medium text-white/80 mb-2">Institution</label>
                     <input 
@@ -213,6 +225,8 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed capitalize"
                     />
                   </div>
+                  )}
+                  {matchesSearch('Company Name SIWES Placement') && (
                   <div>
                     <label className="block text-sm font-medium text-white/80 mb-2">Company Name (SIWES Placement)</label>
                     <input 
@@ -222,6 +236,8 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed capitalize"
                     />
                   </div>
+                  )}
+                  {matchesSearch('Company Unit Department') && (
                   <div>
                     <label className="block text-sm font-medium text-white/80 mb-2">Company Unit/Department</label>
                     <input 
@@ -231,6 +247,8 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed capitalize"
                     />
                   </div>
+                  )}
+                  {matchesSearch('SIWES Duration Weeks') && (
                   <div>
                     <label className="block text-sm font-medium text-white/80 mb-2">SIWES Duration (Weeks)</label>
                     <input 
@@ -240,6 +258,8 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed"
                     />
                   </div>
+                  )}
+                  {matchesSearch('Matric Number') && (
                   <div>
                     <label className="block text-sm font-medium text-white/80 mb-2">Matric Number</label>
                     <input 
@@ -249,6 +269,8 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       className="w-full bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none opacity-80 cursor-not-allowed uppercase"
                     />
                   </div>
+                  )}
+                  {matchesSearch('Current Tier') && (
                   <div>
                     <label className="block text-sm font-medium text-white/80 mb-2">Current Tier</label>
                     <div className="w-full flex items-center justify-between bg-[#2C2C2E] border border-white/10 rounded-xl px-4 py-3">
@@ -266,8 +288,10 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       )}
                     </div>
                   </div>
+                  )}
                 </div>
 
+                {matchesSearch('AUST Student Verification') && (
                 <div className="pt-8">
                   <h2 className="text-xl font-semibold text-white mb-4">AUST Student Verification</h2>
                   {profile?.is_aust_verified ? (
@@ -331,7 +355,9 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                     </div>
                   )}
                 </div>
+                )}
 
+                {matchesSearch('Preferences Global Instructions') && (
                 <div className="pt-8">
                   <h2 className="text-xl font-semibold text-white mb-4">Preferences</h2>
                   <div className="bg-[#2C2C2E] border border-white/10 rounded-2xl p-6 opacity-60">
@@ -339,6 +365,7 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                     <p className="text-xs text-white/40">AI will keep these in mind across all your logs within SIWES guidelines.</p>
                   </div>
                 </div>
+                )}
               </div>
             )}
 
@@ -349,6 +376,7 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                 
                 <div className="flex flex-col">
                   {/* Row 1: Change password */}
+                  {matchesSearch('Change your password') && (
                   <div className="flex items-center justify-between py-5 border-b border-white/10">
                     <span className="text-sm font-medium text-white/90">Change your password</span>
                     <button 
@@ -358,8 +386,10 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       Change
                     </button>
                   </div>
+                  )}
 
                   {/* Row 2: Log out */}
+                  {matchesSearch('Log out of all devices') && (
                   <div className="flex items-center justify-between py-5 border-b border-white/10">
                     <span className="text-sm font-medium text-white/90">Log out of all devices</span>
                     <button 
@@ -369,8 +399,10 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       Log out
                     </button>
                   </div>
+                  )}
 
-                  {/* Row 2: Delete account */}
+                  {/* Row 3: Delete account */}
+                  {matchesSearch('Delete your account') && (
                   <div className="flex items-center justify-between py-5 border-b border-white/10">
                     <span className="text-sm font-medium text-white/90">Delete your account</span>
                     <button 
@@ -380,6 +412,7 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       Delete account
                     </button>
                   </div>
+                  )}
 
                 </div>
               </div>
@@ -395,21 +428,27 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                     Log AI takes your privacy seriously. Your logbook entries are securely stored and strictly used to generate your SIWES documents. We do not sell your personal academic data to third parties.
                   </p>
                   <ul className="space-y-3 mt-6">
+                    {matchesSearch('Terms of Service') && (
                     <li>
                       <button onClick={() => { onClose(); navigate('/terms'); }} className="text-[#5D5FEF] hover:underline flex items-center gap-2">
                         Terms of Service <LinkIcon weight="bold" size={12} />
                       </button>
                     </li>
+                    )}
+                    {matchesSearch('Privacy Policy') && (
                     <li>
                       <button onClick={() => { onClose(); navigate('/privacy'); }} className="text-[#5D5FEF] hover:underline flex items-center gap-2">
                         Privacy Policy <LinkIcon weight="bold" size={12} />
                       </button>
                     </li>
+                    )}
+                    {matchesSearch('Data Processing Agreement') && (
                     <li>
                       <button className="text-[#5D5FEF] hover:underline flex items-center gap-2 opacity-50 cursor-not-allowed" title="Coming soon">
                         Data Processing Agreement <LinkIcon weight="bold" size={12} />
                       </button>
                     </li>
+                    )}
                   </ul>
                 </div>
               </div>

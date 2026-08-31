@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Check, ArrowLeft, PaperPlaneRight } from '@phosphor-icons/react';
+import { Check, ArrowLeft, PaperPlaneRight, CaretDown } from '@phosphor-icons/react';
 import { getProfile, initializePayment } from '../services/api.js';
 import { useToast } from '../components/shared/ToastContext';
 
@@ -73,7 +73,7 @@ const Pricing = () => {
           <div className="bg-[#5D5FEF]/10 border border-[#5D5FEF]/30 rounded-2xl p-4 mb-12 flex flex-col md:flex-row items-center justify-between gap-4">
             <div>
               <h3 className="text-white font-semibold">Are you an AUST Student?</h3>
-              <p className="text-white/70 text-sm">Verify your @student.aust.edu.ng email in your Account Settings to unlock a 15% student discount on all plans.</p>
+              <p className="text-white/70 text-sm">Verify your @student.aust.edu.ng email in your Account Settings to unlock a student discount on all plans.</p>
             </div>
             {profile ? (
               <button onClick={() => navigate('/dashboard', { state: { openSettings: true } })} className="px-5 py-2 bg-[#5D5FEF] hover:bg-[#4C4EDC] text-white text-sm font-semibold rounded-xl whitespace-nowrap transition-colors">
@@ -250,6 +250,12 @@ const Pricing = () => {
               </ul>
             </div>
           </div>
+        </div>
+
+        {/* Scroll indicator */}
+        <div className="flex flex-col items-center mt-20 -mb-16 animate-bounce text-white/40">
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] mb-1">Scroll for Add-ons</span>
+          <CaretDown weight="bold" size={16} />
         </div>
 
         {/* Add-ons Section */}
