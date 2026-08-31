@@ -206,7 +206,7 @@ const ReportGenerator = () => {
                 You need a one-time Report Generation pass to automatically structure and format your official SIWES technical report.
               </p>
               <button 
-                onClick={() => navigate('/pricing', { state: { fromDashboard: true } })}
+                onClick={() => navigate('/upgrade')}
                 className="px-8 py-4 bg-white hover:bg-gray-200 text-black font-black text-sm uppercase tracking-widest rounded-2xl transition-all shadow-md"
               >
                 Get Access Now

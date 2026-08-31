@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { X, Gear as SettingsIcon, User, Shield, Link as LinkIcon, CreditCard, CircleNotch } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router-dom';
 import { getSubscriptions, austRequestVerification, austVerifyCode, deleteAccount, logout } from '../../services/api.js';
@@ -9,6 +9,7 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
   const [activeTab, setActiveTab] = useState('general');
   const navigate = useNavigate();
   const { success: toastSuccess, error: toastError } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: subscriptions = [], isLoading: isLoadingSubscriptions } = useQuery({
     queryKey: ['subscriptions'],
@@ -88,6 +89,7 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
     try {
       await austVerifyCode({ code: verificationCode });
       toastSuccess("Successfully verified as AUST student!");
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
       if (setProfile) {
         setProfile({ ...profile, is_aust_verified: true, aust_email: austEmail });
       }
@@ -280,7 +282,7 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       </div>
                       {!profile?.is_premium && (
                         <button 
-                          onClick={() => { onClose(); navigate('/pricing', { state: { fromDashboard: true } }); }}
+                          onClick={() => { onClose(); navigate('/upgrade'); }}
                           className="text-xs text-[#5D5FEF] font-semibold hover:text-white transition-colors"
                         >
                           Upgrade
@@ -472,7 +474,7 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                     <div className="px-6 py-12 text-center">
                       <p className="text-sm text-white/50">You have no active subscriptions.</p>
                       <button 
-                        onClick={() => { onClose(); navigate('/pricing', { state: { fromDashboard: true } }); }}
+                        onClick={() => { onClose(); navigate('/upgrade'); }}
                         className="mt-4 px-6 py-2 bg-[#5D5FEF] hover:bg-[#4C4EDC] text-white text-sm font-semibold rounded-xl transition-colors"
                       >
                         View Plans

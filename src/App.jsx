@@ -6,6 +6,7 @@ import HowItWorks from './pages/HowItWorks'
 import LearnMore from './pages/LearnMore'
 import Features from './pages/Features'
 import Pricing from './pages/Pricing'
+import Upgrade from './pages/Upgrade'
 import Auth from './pages/Auth'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
@@ -56,6 +57,9 @@ function App() {
             <PublicRoute><ResetPassword /></PublicRoute>
           } />
           
+          <Route path="/upgrade" element={
+            <ProtectedRoute><Upgrade /></ProtectedRoute>
+          } />
           <Route path="/dashboard/*" element={
             <ProtectedRoute><Dashboard /></ProtectedRoute>
           } />

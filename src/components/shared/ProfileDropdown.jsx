@@ -53,7 +53,7 @@ const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile 
         <div className="h-px bg-white/5 my-1 mx-2"></div>
 
         <button 
-          onClick={() => { onClose(); navigate('/pricing', { state: { fromDashboard: true } }); }}
+          onClick={() => { onClose(); navigate('/upgrade'); }}
           className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors mt-2"
         >
           <ArrowCircleUp weight="bold" size={18} className="text-white/70" />

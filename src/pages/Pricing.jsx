@@ -138,7 +138,7 @@ const Pricing = () => {
               </p>
               <div className="flex items-end gap-1 mb-8">
                 <span className="text-4xl font-semibold text-white tracking-tight">
-                  ₦{profile?.is_aust_verified ? '2,549' : '2,999'}
+                  ₦2,999
                 </span>
                 <span className="text-white/50 font-medium mb-1">/Month</span>
               </div>
@@ -201,7 +201,7 @@ const Pricing = () => {
               </p>
               <div className="flex items-end gap-1 mb-8">
                 <span className="text-4xl font-semibold text-white tracking-tight">
-                  ₦{profile?.is_aust_verified ? '4,249' : '4,999'}
+                  ₦4,999
                 </span>
                 <span className="text-white/50 font-medium mb-1">/60 Days</span>
               </div>
@@ -275,7 +275,7 @@ const Pricing = () => {
                 <p className="text-sm text-white/50 max-w-[250px]">Compiles all weekly logs into a standard 5-chapter Word document.</p>
               </div>
               <div className="text-2xl font-semibold text-white">
-                ₦{profile?.is_aust_verified ? '6,799' : '7,999'}
+                ₦{profile?.is_aust_verified ? '5,500' : '7,999'}
               </div>
             </div>
 
@@ -288,7 +288,7 @@ const Pricing = () => {
                 <p className="text-sm text-white/50 max-w-[250px]">Automatically generates your summary PowerPoint presentation.</p>
               </div>
               <div className="text-2xl font-semibold text-white">
-                ₦{profile?.is_aust_verified ? '2,549' : '2,999'}
+                ₦{profile?.is_aust_verified ? '2,000' : '2,999'}
               </div>
             </div>
           </div>

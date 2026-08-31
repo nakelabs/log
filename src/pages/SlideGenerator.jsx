@@ -146,7 +146,7 @@ const SlideGenerator = () => {
                 You need a one-time Slide Generation pass to automatically create your SIWES defense presentation PowerPoint.
               </p>
               <button 
-                onClick={() => navigate('/pricing', { state: { fromDashboard: true } })}
+                onClick={() => navigate('/upgrade')}
                 className="px-8 py-4 bg-white hover:bg-gray-200 text-black font-black text-sm uppercase tracking-widest rounded-2xl transition-all shadow-md"
               >
                 Get Access Now

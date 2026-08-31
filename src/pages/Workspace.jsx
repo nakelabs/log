@@ -255,7 +255,7 @@ const Workspace = () => {
       console.error(err);
       if (err.status === 402) {
         toastError("Your subscription has expired. Please renew your plan to continue.");
-        navigate('/pricing');
+        navigate('/upgrade');
       } else {
         toastError(err.detail || 'Failed to generate logbook');
         setWorkspaceMode('initial');
@@ -290,7 +290,7 @@ const Workspace = () => {
       console.error(err);
       if (err.status === 402) {
         toastError("Your subscription has expired. Please renew your plan to continue.");
-        navigate('/pricing');
+        navigate('/upgrade');
       } else {
         toastError(err.detail || 'Failed to regenerate logbook');
         setIsCompiled(true);
@@ -331,7 +331,7 @@ const Workspace = () => {
       console.error(err);
       if (err.status === 402) {
         toastError("Your subscription has expired. Please renew your plan to continue.");
-        navigate('/pricing');
+        navigate('/upgrade');
       } else {
         toastError(err.detail || 'Failed to update tone');
         setIsCompiled(true);
