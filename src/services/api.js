@@ -237,6 +237,15 @@ export function updateProfile(data) {
 }
 
 /**
+ * Update the authenticated Google user's profile with all missing information.
+ * @param {{ matric_number: string, institution: string, department: string, company_name: string, company_unit: string, siwes_duration_weeks: number }} data 
+ * @returns {Promise<any>}
+ */
+export function updateGoogleProfile(data) {
+  return post('/api/user/update-google-profile', data);
+}
+
+/**
  * Soft delete the authenticated user's account.
  * @returns {Promise<any>}
  */

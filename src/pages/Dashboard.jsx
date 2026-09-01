@@ -171,7 +171,7 @@ const Dashboard = () => {
 
         {/* Profile Completion Banner */}
         {showCompleteProfile && (
-          <CompleteProfileBanner onComplete={handleProfileCompleted} />
+          <CompleteProfileBanner onComplete={handleProfileCompleted} profile={profile} />
         )}
 
         {/* Metrics/Credit Banner */}
