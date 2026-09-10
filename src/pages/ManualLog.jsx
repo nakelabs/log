@@ -65,11 +65,16 @@ const ManualLog = () => {
       
       const response = await extractLogsFromImages(formData);
       if (response.weeks && response.weeks.length > 0) {
-        // We will just replace everything for a clean start if extracting new logs
-        setWeeksData(response.weeks.map(w => ({
-          ...w,
-          week_number: parseInt(w.week_number, 10) || 1
-        })));
+        // Replace everything but strictly use the week number the user inputted
+        // Ignorig whatever week number the AI might have extracted
+        const baseWeekNumber = parseInt(weeksData[currentWeekIndex]?.week_number, 10) || 1;
+        
+        setWeeksData(response.weeks.map((w, index) => {
+          return {
+            ...w,
+            week_number: baseWeekNumber + index
+          };
+        }));
         setCurrentWeekIndex(0);
         success(`Successfully extracted ${response.weeks.length} weeks of logs!`);
       }
@@ -147,7 +152,7 @@ const ManualLog = () => {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isExtracting}
-                className="px-6 py-3.5 bg-[#5D5FEF] text-white hover:bg-[#4B4DDF] disabled:opacity-50 disabled:cursor-not-allowed font-bold text-sm rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 whitespace-nowrap"
+                className="px-6 py-3.5 bg-white text-black hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed font-bold text-sm rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 whitespace-nowrap"
               >
                 {isExtracting ? (
                   <CircleNotch weight="bold" size={20} className="animate-spin" />
