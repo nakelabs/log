@@ -69,13 +69,26 @@ const ManualLog = () => {
         // Ignorig whatever week number the AI might have extracted
         const baseWeekNumber = parseInt(weeksData[currentWeekIndex]?.week_number, 10) || 1;
         
-        setWeeksData(response.weeks.map((w, index) => {
-          return {
-            ...w,
-            week_number: baseWeekNumber + index
-          };
-        }));
-        setCurrentWeekIndex(0);
+        setWeeksData(prevData => {
+          const newData = [...prevData];
+          
+          response.weeks.forEach((w, index) => {
+            const targetIndex = currentWeekIndex + index;
+            const weekObj = {
+              ...w,
+              week_number: baseWeekNumber + index
+            };
+            
+            if (targetIndex < newData.length) {
+              newData[targetIndex] = { ...newData[targetIndex], ...weekObj };
+            } else {
+              newData.push(weekObj);
+            }
+          });
+          
+          return newData;
+        });
+        
         success(`Successfully extracted ${response.weeks.length} weeks of logs!`);
       }
     } catch (err) {
