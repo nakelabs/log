@@ -30,7 +30,8 @@ const Workspace = () => {
   const { error: toastError } = useToast();
 
   // App State
-  const [workspaceMode, setWorkspaceMode] = useState('initial'); // 'initial' | 'split'
+  const isExistingLog = week_id && week_id !== 'new';
+  const [workspaceMode, setWorkspaceMode] = useState(isExistingLog ? 'split' : 'initial'); // 'initial' | 'split'
   const [roughNotes, setRoughNotes] = useState('');
   const [selectedWeek, setSelectedWeek] = useState(week_id === 'new' ? '1' : (week_id || '1'));
   const [reportData, setReportData] = useState(null);
@@ -138,11 +139,11 @@ const Workspace = () => {
   };
 
   // Right Pane State
-  const [isCompiled, setIsCompiled] = useState(false);
+  const [isCompiled, setIsCompiled] = useState(isExistingLog);
   const [isCompiling, setIsCompiling] = useState(false);
   const [chatMessage, setChatMessage] = useState('');
   const [aiMessage, setAiMessage] = useState('');
-  const [showRightPane, setShowRightPane] = useState(false);
+  const [showRightPane, setShowRightPane] = useState(isExistingLog);
   const [isChatExpanded, setIsChatExpanded] = useState(false);
   const [mobileTab, setMobileTab] = useState('editor');
   const [chatHistory, setChatHistory] = useState([]);

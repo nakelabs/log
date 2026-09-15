@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, DownloadSimple, Trash, CaretDown, MagicWand } from '@phosphor-icons/react';
+import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, DownloadSimple, Trash, CaretDown, MagicWand, FileDoc, PresentationChart } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
 import Sidebar from '../components/shared/Sidebar';
 import Skeleton from '../components/shared/Skeleton';
 import EmptyState from '../components/shared/EmptyState';
-import { getProfile, getReports, getGeneratedDocuments, getGeneratedSlides, logout } from '../services/api.js';
+import { getProfile, getReports, getGeneratedDocuments, getGeneratedSlides, logout, downloadReport } from '../services/api.js';
 
 const Reports = () => {
   const navigate = useNavigate();
@@ -16,9 +16,9 @@ const Reports = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isGeneratorsOpen, setIsGeneratorsOpen] = useState(false);
   const [isLoggingOpen, setIsLoggingOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('logs'); // 'logs', 'documents', 'slides'
+  const [downloadingId, setDownloadingId] = useState(null);
   const location = useLocation();
 
   const { data: profile, isLoading: isProfileLoading } = useQuery({
@@ -52,6 +52,18 @@ const Reports = () => {
   });
 
   const isLoading = isProfileLoading || isReportsLoading || isDocsLoading || isSlidesLoading;
+
+  const handleDownload = async (id) => {
+    try {
+      setDownloadingId(id);
+      await downloadReport(id);
+    } catch (error) {
+      console.error('Download failed', error);
+      alert('Failed to download report. Please try again.');
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
 
 
@@ -260,6 +272,14 @@ const Reports = () => {
                             <div className="px-3 py-1.5 text-xs font-bold rounded-full uppercase tracking-wider text-green-400 bg-green-500/10">
                               Ready
                             </div>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); handleDownload(doc.id); }}
+                              disabled={downloadingId === doc.id}
+                              className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all disabled:opacity-50"
+                              title="Download Report"
+                            >
+                              {downloadingId === doc.id ? <CircleNotch size={20} className="animate-spin" /> : <DownloadSimple size={20} />}
+                            </button>
                           </div>
                         </div>
                       );
@@ -300,6 +320,14 @@ const Reports = () => {
                         <div className="px-3 py-1.5 text-xs font-bold rounded-full uppercase tracking-wider text-green-400 bg-green-500/10">
                           Ready
                         </div>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); handleDownload(slide.id); }}
+                          disabled={downloadingId === slide.id}
+                          className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all disabled:opacity-50"
+                          title="Download Presentation"
+                        >
+                          {downloadingId === slide.id ? <CircleNotch size={20} className="animate-spin" /> : <DownloadSimple size={20} />}
+                        </button>
                       </div>
                     </div>
                   );

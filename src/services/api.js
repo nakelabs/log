@@ -504,6 +504,59 @@ export async function generateSlides(payload) {
   return true;
 }
 
+/**
+ * Download a generated document or presentation by its ID.
+ * @param {number|string} documentId
+ * @returns {Promise<boolean>} Resolves when download is triggered
+ */
+export async function downloadReport(documentId) {
+  const token = tokenStorage.get();
+  const headers = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${BASE_URL}/api/reports/download/${documentId}`, {
+    method: 'GET',
+    headers,
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    let detail = errorText;
+    try {
+      const errJson = JSON.parse(errorText);
+      detail = errJson.detail || errorText;
+    } catch(e) {}
+    throw new ApiError(response.status, detail);
+  }
+
+  const blob = await response.blob();
+  
+  // Try to get filename from Content-Disposition header
+  let filename = `Report_${documentId}.docx`;
+  const contentDisposition = response.headers.get('content-disposition');
+  if (contentDisposition && contentDisposition.includes('attachment')) {
+    const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+    const matches = filenameRegex.exec(contentDisposition);
+    if (matches != null && matches[1]) { 
+      filename = matches[1].replace(/['"]/g, '');
+    }
+  }
+
+  // Programmatically trigger download
+  const downloadUrl = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = downloadUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(downloadUrl);
+  
+  return true;
+}
+
 // ---------------------------------------------------------------------------
 // Payments API  –  /api/payments
 // ---------------------------------------------------------------------------
