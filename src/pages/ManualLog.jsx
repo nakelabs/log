@@ -13,7 +13,7 @@ const ManualLog = () => {
   const fileInputRef = useRef(null);
 
   const [weeksData, setWeeksData] = useState([
-    { week_number: 1, monday_log: '', tuesday_log: '', wednesday_log: '', thursday_log: '', friday_log: '' }
+    { week_number: '', monday_log: '', tuesday_log: '', wednesday_log: '', thursday_log: '', friday_log: '' }
   ]);
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -30,7 +30,7 @@ const ManualLog = () => {
   const handleWeekNumberChange = (value) => {
     setWeeksData((prev) => {
       const newData = [...prev];
-      newData[currentWeekIndex] = { ...newData[currentWeekIndex], week_number: parseInt(value, 10) || 1 };
+      newData[currentWeekIndex] = { ...newData[currentWeekIndex], week_number: value };
       return newData;
     });
   };
@@ -38,7 +38,8 @@ const ManualLog = () => {
   const nextWeek = () => {
     if (currentWeekIndex === weeksData.length - 1) {
       // Add a new empty week
-      const nextWeekNum = parseInt(weeksData[weeksData.length - 1].week_number, 10) + 1 || currentWeekIndex + 2;
+      const currentWeekNum = parseInt(weeksData[weeksData.length - 1].week_number, 10);
+      const nextWeekNum = isNaN(currentWeekNum) ? '' : currentWeekNum + 1;
       setWeeksData(prev => [
         ...prev, 
         { week_number: nextWeekNum, monday_log: '', tuesday_log: '', wednesday_log: '', thursday_log: '', friday_log: '' }
@@ -102,6 +103,12 @@ const ManualLog = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const invalidWeeks = weeksData.filter(week => !week.week_number || isNaN(parseInt(week.week_number, 10)));
+    if (invalidWeeks.length > 0) {
+      toastError('Please enter a valid week number for all weeks.');
+      return;
+    }
     
     // Quick validation check on all weeks
     const emptyWeeks = weeksData.filter(week => 
@@ -214,9 +221,10 @@ const ManualLog = () => {
               <input 
                 type="number" 
                 min="1"
-                value={weeksData[currentWeekIndex].week_number || ''}
+                placeholder="1"
+                value={weeksData[currentWeekIndex].week_number}
                 onChange={(e) => handleWeekNumberChange(e.target.value)}
-                className="w-full max-w-[120px] bg-[#1C1C1E] border border-white/10 rounded-xl px-5 py-4 text-white text-xl font-black focus:outline-none focus:border-[#5D5FEF] transition-colors text-center"
+                className="w-full max-w-[120px] bg-[#1C1C1E] border border-white/10 rounded-xl px-5 py-4 text-white text-xl font-black focus:outline-none focus:border-[#5D5FEF] transition-colors text-center placeholder:text-white/20"
                 required
               />
             </div>
