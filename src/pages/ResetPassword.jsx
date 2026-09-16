@@ -217,6 +217,12 @@ const ResetPassword = () => {
           )}
 
         </div>
+
+        <div className="mt-8 text-center relative z-10">
+          <p className="text-white/40 text-xs font-medium">
+            If you have any issues, reach out to us at <a href="mailto:support@logai.online" className="text-white/70 hover:text-white transition-colors underline underline-offset-2">support@logai.online</a>
+          </p>
+        </div>
       </div>
     </div>
   );

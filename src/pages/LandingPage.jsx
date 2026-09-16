@@ -123,10 +123,17 @@ const LandingPage = () => {
             </div>
           </main>
 
+          {/* Simple Footer / Contact Info */}
+          <div className="absolute bottom-6 left-0 right-0 text-center z-40 pointer-events-none px-4">
+            <p className="text-white/40 text-xs md:text-sm font-medium pointer-events-auto">
+              If you have any issues, reach out to us at <a href="mailto:support@logai.online" className="text-white/70 hover:text-white transition-colors underline underline-offset-2">support@logai.online</a>
+            </p>
+          </div>
+
           {/* Contact Support Floating Button */}
           <Link 
             to="/contact"
-            className="absolute bottom-8 right-8 md:bottom-12 md:right-12 w-12 h-12 bg-[#242528] hover:bg-[#3a3a3c] border border-white/10 rounded-full flex items-center justify-center text-gray-400 hover:text-white transition-all shadow-lg z-50 group"
+            className="absolute bottom-8 right-8 md:bottom-12 md:right-12 w-12 h-12 bg-[#242528] hover:bg-[#3a3a3c] border border-white/10 rounded-full flex items-center justify-center text-gray-400 hover:text-white transition-all shadow-lg z-50 group pointer-events-auto"
             title="Contact Support"
           >
             <Headset size={22} weight="fill" className="group-hover:scale-110 transition-transform" />

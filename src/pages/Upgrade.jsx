@@ -273,14 +273,16 @@ const Upgrade = () => {
               </div>
 
               <div 
-                onClick={() => handleCheckout("SLIDE_GENERATION")}
-                className={`bg-[#1C1C1E] rounded-3xl p-8 border border-white/10 shadow-sm flex items-center justify-between hover:border-white/20 transition-all cursor-pointer ${isCheckingOut ? 'opacity-50 pointer-events-none' : ''}`}
+                className={`bg-[#1C1C1E] rounded-3xl p-8 border border-white/10 shadow-sm flex items-center justify-between transition-all opacity-40 pointer-events-none relative overflow-hidden`}
               >
-                <div>
+                <div className="absolute inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-10">
+                  <span className="px-4 py-1.5 bg-black/80 text-white text-xs font-bold uppercase tracking-widest rounded-lg border border-white/10">Under Maintenance</span>
+                </div>
+                <div className="relative z-0">
                   <h4 className="text-lg font-semibold text-white mb-1">Defense Slide Deck Engine</h4>
                   <p className="text-sm text-white/50 max-w-[250px]">Automatically generates your summary PowerPoint presentation.</p>
                 </div>
-                <div className="text-2xl font-semibold text-white">
+                <div className="text-2xl font-semibold text-white relative z-0">
                   ₦{profile?.is_aust_verified ? '2,000' : '2,999'}
                 </div>
               </div>
