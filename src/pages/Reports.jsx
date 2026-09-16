@@ -141,25 +141,36 @@ const Reports = () => {
               </div>
             </div>
             
-            <div className="flex p-1 bg-white/5 rounded-2xl border border-white/10 w-full md:w-fit overflow-x-auto flex-nowrap custom-scrollbar">
-              <button 
-                onClick={() => setActiveTab('logs')}
-                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${activeTab === 'logs' ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
-              >
-                Weekly Logs
-              </button>
-              <button 
-                onClick={() => setActiveTab('documents')}
-                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${activeTab === 'documents' ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
-              >
-                Final Reports
-              </button>
-              <button 
-                onClick={() => setActiveTab('slides')}
-                className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${activeTab === 'slides' ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
-              >
-                Presentations
-              </button>
+            <div className="relative w-full md:w-fit group">
+              <div className="flex p-1 bg-white/5 rounded-2xl border border-white/10 w-full overflow-x-auto flex-nowrap custom-scrollbar relative z-10">
+                <button 
+                  onClick={() => setActiveTab('logs')}
+                  className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${activeTab === 'logs' ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
+                >
+                  Weekly Logs
+                </button>
+                <button 
+                  onClick={() => setActiveTab('documents')}
+                  className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${activeTab === 'documents' ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
+                >
+                  Final Reports
+                </button>
+                <button 
+                  onClick={() => setActiveTab('slides')}
+                  className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${activeTab === 'slides' ? 'bg-white text-black shadow-sm' : 'text-white/60 hover:text-white'}`}
+                >
+                  Presentations
+                </button>
+              </div>
+              
+              {/* Fade out indicator for mobile horizontal scroll */}
+              <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-[#2C2C2E] to-transparent pointer-events-none md:hidden z-20 rounded-r-2xl"></div>
+              
+              {/* Small "Swipe" hint text */}
+              <div className="absolute -bottom-6 right-2 text-[10px] text-white/30 font-semibold uppercase tracking-widest flex items-center gap-1 md:hidden pointer-events-none">
+                <span>Swipe</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </div>
             </div>
           </div>
 
