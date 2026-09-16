@@ -30,9 +30,22 @@ const Dashboard = () => {
 
   useEffect(() => {
     const hour = new Date().getHours();
-    if (hour < 12) setGreeting('Good morning');
-    else if (hour < 18) setGreeting('Good afternoon');
-    else setGreeting('Good evening');
+    let timeGreeting = 'Good evening';
+    if (hour < 12) timeGreeting = 'Good morning';
+    else if (hour < 18) timeGreeting = 'Good afternoon';
+
+    const greetings = [
+      timeGreeting,
+      'Welcome back boss',
+      'I am active',
+      "Let's work",
+      'Ready when you are',
+      'Great to see you again',
+      "Let's get things done"
+    ];
+    
+    const randomGreeting = greetings[Math.floor(Math.random() * greetings.length)];
+    setGreeting(randomGreeting);
   }, []);
 
   const queryClient = useQueryClient();
