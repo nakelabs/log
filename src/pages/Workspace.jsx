@@ -249,6 +249,22 @@ const Workspace = () => {
               image_url: currentReport.image_url || '',
               drawing_concept: currentReport.drawing_concept || ''
             });
+          } else if (data && data.messages && data.messages.length > 0) {
+            // If they haven't explicitly saved a report yet, try to load it from the last AI chat message
+            const lastDataMessage = data.messages.slice().reverse().find(m => (m.sender === 'AI' || m.sender === 'ai') && (m.monday || m.compiled_report));
+            if (lastDataMessage) {
+              setReportData({
+                is_log_data: true,
+                monday: lastDataMessage.monday || '',
+                tuesday: lastDataMessage.tuesday || '',
+                wednesday: lastDataMessage.wednesday || '',
+                thursday: lastDataMessage.thursday || '',
+                friday: lastDataMessage.friday || '',
+                compiled_report: lastDataMessage.compiled_report || '',
+                image_url: lastDataMessage.image_url || '',
+                drawing_concept: lastDataMessage.drawing_concept || ''
+              });
+            }
           }
 
           setWorkspaceMode('split');
