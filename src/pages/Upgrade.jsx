@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { Check, PaperPlaneRight, CaretDown, List, Bell, Star } from '@phosphor-icons/react';
-import { getProfile, initializePayment, logout } from '../services/api.js';
+import { Check, PaperPlaneRight, CaretDown, List, Bell, Star, Wallet } from '@phosphor-icons/react';
+import { getProfile, getReferralDetails, initializePayment, logout } from '../services/api.js';
 import { useToast } from '../components/shared/ToastContext';
 import Sidebar from '../components/shared/Sidebar';
 import SettingsModal from '../components/shared/SettingsModal';
@@ -20,14 +20,19 @@ const Upgrade = () => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [useReferralBalance, setUseReferralBalance] = useState(false);
 
   const { error: toastError, warning: toastWarning } = useToast();
 
-  const { data: profile, isLoading: isProfileLoading } = useQuery({
-    queryKey: ['profile'],
+  const { data, isLoading: isProfileLoading } = useQuery({
+    queryKey: ['profile_and_referrals'],
     queryFn: async () => {
       try {
-        return await getProfile();
+        const [profileRes, referralRes] = await Promise.all([
+          getProfile(),
+          getReferralDetails().catch(() => null)
+        ]);
+        return { profile: profileRes, referrals: referralRes };
       } catch (err) {
         if (err.status === 401) {
           await logout();
@@ -37,6 +42,9 @@ const Upgrade = () => {
       }
     },
   });
+
+  const profile = data?.profile;
+  const referrals = data?.referrals;
 
   const handleCheckout = async (planName) => {
     if (!profile) {
@@ -49,6 +57,7 @@ const Upgrade = () => {
     try {
       const response = await initializePayment({ 
         plan: planName,
+        use_referral_balance: useReferralBalance,
         callback_url: `${window.location.origin}/dashboard`
       });
       if (response && response.authorization_url) {
@@ -127,7 +136,7 @@ const Upgrade = () => {
 
         <div className="max-w-6xl mx-auto">
           {!profile?.is_aust_verified && (
-            <div className="bg-[#5D5FEF]/10 border border-[#5D5FEF]/30 rounded-2xl p-4 mb-12 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="bg-[#5D5FEF]/10 border border-[#5D5FEF]/30 rounded-2xl p-4 mb-8 flex flex-col md:flex-row items-center justify-between gap-4">
               <div>
                 <h3 className="text-white font-semibold">Are you an AUST Student?</h3>
                 <p className="text-white/70 text-sm">Verify your @student.aust.edu.ng email in your Account Settings to unlock a student discount on all plans.</p>
@@ -135,6 +144,32 @@ const Upgrade = () => {
               <button onClick={() => setIsSettingsOpen(true)} className="px-5 py-2 bg-[#5D5FEF] hover:bg-[#4C4EDC] text-white text-sm font-semibold rounded-xl whitespace-nowrap transition-colors">
                 Go to Settings
               </button>
+            </div>
+          )}
+
+          {referrals?.referral_wallet_balance > 0 && (
+            <div className="bg-gradient-to-r from-green-500/10 to-[#2C2C2E]/60 border border-green-500/30 rounded-2xl p-5 mb-12 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-lg shadow-green-500/5">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center shrink-0">
+                  <Wallet size={24} weight="fill" className="text-green-400" />
+                </div>
+                <div>
+                  <h3 className="text-white font-semibold flex items-center gap-2">
+                    Referral Wallet Balance: <span className="text-green-400 font-black tracking-tight text-lg">₦{referrals.referral_wallet_balance.toLocaleString()}</span>
+                  </h3>
+                  <p className="text-white/60 text-sm mt-0.5">You can apply this balance to offset the price of any purchase.</p>
+                </div>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer shrink-0 group">
+                <input 
+                  type="checkbox" 
+                  className="sr-only peer" 
+                  checked={useReferralBalance}
+                  onChange={() => setUseReferralBalance(!useReferralBalance)}
+                />
+                <div className="w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-green-500 group-hover:bg-white/20 peer-checked:group-hover:bg-green-400"></div>
+                <span className="ml-3 text-sm font-bold text-white transition-colors uppercase tracking-wider">{useReferralBalance ? 'Applied' : 'Apply'}</span>
+              </label>
             </div>
           )}
 
