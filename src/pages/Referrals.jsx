@@ -182,34 +182,34 @@ const Referrals = () => {
             </div>
 
             {/* Main Action Area */}
-            <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2.5rem] p-6 lg:p-12 border border-white/[0.05] shadow-2xl relative overflow-hidden mt-6">
+            <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2.5rem] p-6 lg:p-10 xl:p-12 border border-white/[0.05] shadow-2xl relative overflow-hidden mt-6">
               
-              <div className="flex flex-col xl:flex-row gap-8 xl:gap-12 items-start relative z-10">
-                <div className="flex-1 w-full">
+              <div className="flex flex-col lg:flex-row gap-8 lg:gap-8 xl:gap-12 items-start relative z-10">
+                <div className="flex-1 w-full min-w-0">
                   <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center mb-6 shadow-sm">
                     <Users size={32} weight="fill" className="text-white" />
                   </div>
                   <h2 className="text-3xl font-black text-white tracking-tight mb-4">Invite your friends. Get paid.</h2>
                   <p className="text-white/60 text-lg leading-relaxed mb-8 max-w-md">
-                    Share Log AI with your classmates. Whenever someone signs up and purchases a premium plan using your link, you instantly get ₦ 500 credited straight into your wallet.
+                    Share Log AI with your classmates. Whenever someone signs up and purchases a premium plan using your link, you instantly get <span className="font-sans pr-0.5">₦</span>500 credited straight into your wallet.
                   </p>
                   
-                  <div className="flex flex-col xl:flex-row gap-6 mt-12">
+                  <div className="flex flex-col gap-6 mt-12 max-w-[450px]">
                     {/* Link Section */}
-                    <div className="space-y-3 flex-1">
+                    <div className="space-y-2 w-full">
                       <label className="text-xs font-bold text-white/50 uppercase tracking-wider pl-2">Your Unique Referral Link</label>
                       <div className="flex items-center gap-3 bg-[#1C1C1E] border border-white/10 p-2 pl-6 rounded-2xl shadow-inner">
                         <span className="text-white font-medium text-sm flex-1 truncate opacity-80">{referralLink}</span>
                         <button 
                           onClick={copyToClipboard}
-                          className={`flex items-center justify-center w-12 h-12 rounded-xl transition-all ${copied ? 'bg-green-500 text-white' : 'bg-white/10 hover:bg-white/20 text-white'}`}
+                          className={`flex items-center justify-center w-12 h-12 rounded-xl shrink-0 transition-all ${copied ? 'bg-green-500 text-white' : 'bg-white/10 hover:bg-white/20 text-white'}`}
                           title="Copy Link"
                         >
                           {copied ? <CheckCircle weight="bold" size={20} /> : <Copy weight="bold" size={20} />}
                         </button>
                         <button 
                           onClick={shareLink}
-                          className="hidden sm:flex items-center justify-center px-6 h-12 rounded-xl bg-white hover:bg-gray-200 text-black font-bold text-sm transition-all"
+                          className="hidden sm:flex items-center justify-center px-6 h-12 rounded-xl bg-white hover:bg-gray-200 text-black font-bold text-sm shrink-0 transition-all"
                         >
                           <ShareNetwork weight="bold" size={18} className="mr-2" />
                           Share
@@ -218,13 +218,13 @@ const Referrals = () => {
                     </div>
 
                     {/* Code Section */}
-                    <div className="space-y-3 w-full xl:w-[260px] shrink-0">
+                    <div className="space-y-2 w-full">
                       <label className="text-xs font-bold text-white/50 uppercase tracking-wider pl-2">Referral Code</label>
                       <div className="flex items-center gap-3 bg-[#1C1C1E] border border-white/10 p-2 pl-6 rounded-2xl shadow-inner">
                         <span className="text-white font-black text-sm flex-1 truncate tracking-widest">{referralCode}</span>
                         <button 
                           onClick={copyCodeToClipboard}
-                          className={`flex items-center justify-center w-12 h-12 rounded-xl transition-all ${codeCopied ? 'bg-green-500 text-white' : 'bg-white/10 hover:bg-white/20 text-white'}`}
+                          className={`flex items-center justify-center w-12 h-12 rounded-xl shrink-0 transition-all ${codeCopied ? 'bg-green-500 text-white' : 'bg-white/10 hover:bg-white/20 text-white'}`}
                           title="Copy Code"
                         >
                           {codeCopied ? <CheckCircle weight="bold" size={20} /> : <Copy weight="bold" size={20} />}
@@ -234,7 +234,7 @@ const Referrals = () => {
                   </div>
                 </div>
 
-                <div className="w-full xl:w-[340px] shrink-0 bg-[#1C1C1E] rounded-3xl p-6 lg:p-8 border border-white/5 shadow-inner">
+                <div className="w-full lg:w-[280px] xl:w-[320px] shrink-0 bg-[#1C1C1E] rounded-3xl p-6 xl:p-8 border border-white/5 shadow-inner">
                   <h3 className="text-lg font-bold text-white mb-6">How it works</h3>
                   <div className="space-y-6">
                     <div className="flex gap-4">
@@ -254,8 +254,8 @@ const Referrals = () => {
                     <div className="flex gap-4">
                       <div className="w-8 h-8 rounded-full bg-white/10 text-white font-bold flex items-center justify-center shrink-0 text-sm">3</div>
                       <div>
-                        <h4 className="text-white font-semibold text-sm">You Earn ₦ 500</h4>
-                        <p className="text-white/50 text-xs mt-1 leading-relaxed">You instantly earn ₦ 500 credited to your referral wallet.</p>
+                        <h4 className="text-white font-semibold text-sm">You Earn <span className="font-sans pr-0.5">₦</span>500</h4>
+                        <p className="text-white/50 text-xs mt-1 leading-relaxed">You instantly earn <span className="font-sans pr-0.5">₦</span>500 credited to your referral wallet.</p>
                       </div>
                     </div>
                   </div>
