@@ -58,10 +58,16 @@ const Workspace = () => {
     setChatHistory(prev => [...prev, { id: Date.now(), sender: 'USER', content: `[Uploaded Audio File: ${file.name}]` }]);
 
     try {
+      const msg = workspaceMode === 'initial' ? roughNotes : chatMessage;
+      
       const formData = new FormData();
       formData.append('week_number', parseInt(selectedWeek) || 1);
+      formData.append('user_message', msg || "Please process this audio recording.");
       formData.append('audio_file', file);
       
+      if (workspaceMode === 'initial' && roughNotes) setRoughNotes('');
+      if (workspaceMode !== 'initial' && chatMessage) setChatMessage('');
+
       const response = await sendChatMessage(formData);
       setReportData(response);
       setAiMessage(response.message || '');
