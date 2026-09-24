@@ -225,7 +225,10 @@ const Workspace = () => {
           if (data && data.messages && data.messages.length > 0) {
             setChatHistory(data.messages);
 
-            const lastAiMsg = data.messages.slice().reverse().find(m => m.sender === 'AI' || m.sender === 'ai');
+            const lastAiMsg = data.messages.slice().reverse().find(m => {
+              const isUser = m.sender === 'USER' || m.sender === 'user';
+              return !isUser;
+            });
             if (lastAiMsg) {
               try {
                 const parsed = JSON.parse(lastAiMsg.content);
@@ -255,7 +258,8 @@ const Workspace = () => {
             let foundData = null;
             for (let i = data.messages.length - 1; i >= 0; i--) {
               const m = data.messages[i];
-              if (m.sender === 'AI' || m.sender === 'ai') {
+              const isUserMessage = m.sender === 'USER' || m.sender === 'user';
+              if (!isUserMessage) {
                 if (m.monday || m.compiled_report) {
                   foundData = m;
                   break;
