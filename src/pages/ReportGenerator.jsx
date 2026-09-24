@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, UploadSimple, FileDoc, PresentationChart, CaretDown, MagicWand, WarningCircle, PaperPlaneRight } from '@phosphor-icons/react';
+import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, UploadSimple, FileDoc, PresentationChart, CaretDown, MagicWand, WarningCircle, PaperPlaneRight, Info } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
@@ -26,6 +26,7 @@ const ReportGenerator = () => {
   const [internshipPeriod, setInternshipPeriod] = useState('');
   const [academicSupervisor, setAcademicSupervisor] = useState('');
   const [industrySupervisor, setIndustrySupervisor] = useState('');
+  const [extraInstruction, setExtraInstruction] = useState('');
   
   const [guideSource, setGuideSource] = useState('verified'); // 'verified' | 'custom'
   const [selectedGuideId, setSelectedGuideId] = useState('');
@@ -108,6 +109,9 @@ const ReportGenerator = () => {
       formData.append('internship_period', internshipPeriod);
       formData.append('academic_supervisor', academicSupervisor);
       formData.append('industry_supervisor', industrySupervisor);
+      if (extraInstruction) {
+        formData.append('extra_instruction', extraInstruction);
+      }
 
       await generateDocument(formData);
       
@@ -353,6 +357,20 @@ const ReportGenerator = () => {
                       <label htmlFor="industrySupervisor" className="absolute text-sm font-semibold text-white/40 duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3">
                         Industry-based Supervisor Name
                       </label>
+                    </div>
+
+                    <div className="relative group">
+                      <textarea id="extraInstruction" value={extraInstruction} onChange={(e) => setExtraInstruction(e.target.value)}
+                        className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors resize-none min-h-[100px]" placeholder=" "></textarea>
+                      <label htmlFor="extraInstruction" className="absolute text-sm font-semibold text-white/40 duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3">
+                        Extra Instructions (Optional info & context)
+                      </label>
+                      <div className="absolute right-4 top-5 text-white/30 hover:text-white/70 transition-colors cursor-help group/tooltip z-20">
+                        <Info weight="fill" size={20} />
+                        <div className="absolute right-0 bottom-full mb-3 w-64 p-3 bg-black/90 border border-white/10 rounded-xl text-xs text-white/90 leading-relaxed opacity-0 invisible group-hover/tooltip:opacity-100 group-hover/tooltip:visible transition-all pointer-events-none shadow-xl transform translate-y-1 group-hover/tooltip:translate-y-0">
+                          Provide details about your specific role, the tasks you completed, and any unique aspects of your workplace so the generated report can be highly tailored to you.
+                        </div>
+                      </div>
                     </div>
                   </div>
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { X, Gear as SettingsIcon, User, Shield, Link as LinkIcon, CreditCard, CircleNotch } from '@phosphor-icons/react';
+import { X, Gear as SettingsIcon, User, Shield, Link as LinkIcon, CreditCard, CircleNotch, Users } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router-dom';
 import { getSubscriptions, austRequestVerification, austVerifyCode, deleteAccount, logout } from '../../services/api.js';
 import { useToast } from './ToastContext';
@@ -29,7 +29,8 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
     { id: 'general', label: 'General', icon: SettingsIcon, keywords: ['profile', 'avatar', 'name', 'department', 'institution', 'company', 'siwes', 'matric', 'tier', 'preferences', 'instructions', 'verification', 'student'] },
     { id: 'account', label: 'Account', icon: User, keywords: ['password', 'change', 'log out', 'delete', 'account'] },
     { id: 'privacy', label: 'Privacy', icon: Shield, keywords: ['privacy', 'policy', 'terms', 'service', 'data'] },
-    { id: 'payment', label: 'Payment', icon: CreditCard, keywords: ['payment', 'subscription', 'billing', 'history', 'plan', 'upgrade'] }
+    { id: 'payment', label: 'Payment', icon: CreditCard, keywords: ['payment', 'subscription', 'billing', 'history', 'plan', 'upgrade'] },
+    { id: 'referrals', label: 'Refer & Earn', icon: Users, keywords: ['referrals', 'earn', 'invite', 'code', 'wallet', 'bonus'] }
   ];
 
   const filteredTabs = tabsList.filter(tab => 
@@ -512,6 +513,29 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                       })}
                     </div>
                   )}
+                </div>
+              </div>
+            )}
+
+            {/* Referrals Tab */}
+            {activeTab === 'referrals' && (
+              <div className="space-y-8 animate-in fade-in">
+                <h2 className="text-xl font-semibold text-white mb-6">Refer & Earn</h2>
+                
+                <div className="bg-[#2C2C2E]/60 border border-white/10 rounded-2xl p-6 text-center">
+                  <div className="w-12 h-12 bg-[#5D5FEF]/20 text-[#5D5FEF] rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Users weight="fill" size={24} />
+                  </div>
+                  <h3 className="text-white font-medium mb-2">Invite Friends, Get Rewarded</h3>
+                  <p className="text-sm text-white/60 mb-6 max-w-sm mx-auto">
+                    Manage your referrals, view your earnings, and share your unique invite code.
+                  </p>
+                  <button
+                    onClick={() => { onClose(); navigate('/referrals'); }}
+                    className="px-6 py-2.5 bg-[#5D5FEF] hover:bg-[#4C4EDC] text-white text-sm font-semibold rounded-xl transition-colors"
+                  >
+                    Go to Referral Dashboard
+                  </button>
                 </div>
               </div>
             )}

@@ -337,7 +337,30 @@ export function getRecentReports() {
  *   message: string
  * }>}
  */
-export function sendChatMessage(payload) {
+export async function sendChatMessage(payload) {
+  if (payload instanceof FormData) {
+    const token = tokenStorage.get();
+    const headers = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const response = await fetch(`${BASE_URL}/api/reports/chat`, {
+      method: 'POST',
+      headers,
+      body: payload,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      let detail = errorText;
+      try {
+        const errJson = JSON.parse(errorText);
+        detail = errJson.detail || errorText;
+      } catch(e) {}
+      throw new ApiError(response.status, detail);
+    }
+    return await response.json();
+  }
+  
   return post('/api/reports/chat', payload);
 }
 
@@ -595,4 +618,44 @@ export function verifyPayment(reference) {
  */
 export function getSubscriptions() {
   return get('/api/payments/subscriptions');
+}
+
+// ---------------------------------------------------------------------------
+// Referrals API  –  /api/referrals
+// ---------------------------------------------------------------------------
+
+/**
+ * Get the authenticated user's referral details.
+ * @returns {Promise<{
+ *   referral_code: string,
+ *   referral_link: string,
+ *   referred_by_id: number,
+ *   referred_by_name: string,
+ *   referral_wallet_balance: number,
+ *   total_referral_earnings: number,
+ *   referral_money_used: number,
+ *   total_referrals_count: number,
+ *   total_qualified_referrals: number
+ * }>}
+ */
+export function getReferralDetails() {
+  return get('/api/referrals/details');
+}
+
+/**
+ * Retrieve all users referred by the current user.
+ * @returns {Promise<{
+ *   total_number: number,
+ *   referred_users: Array<{
+ *     id: number,
+ *     name: string,
+ *     email: string,
+ *     registered_at: string,
+ *     has_purchased: boolean,
+ *     reward_status: string
+ *   }>
+ * }>}
+ */
+export function getReferredUsers() {
+  return get('/api/referrals/referred-users');
 }

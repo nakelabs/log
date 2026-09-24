@@ -15,6 +15,8 @@ import Reports from './pages/Reports'
 import Workspace from './pages/Workspace'
 import ReportGenerator from './pages/ReportGenerator'
 import SlideGenerator from './pages/SlideGenerator'
+import Referrals from './pages/Referrals'
+import ReferredUsers from './pages/ReferredUsers'
 import NotFound from './pages/NotFound'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
@@ -65,6 +67,12 @@ function App() {
           } />
           <Route path="/reports" element={
             <ProtectedRoute><Reports /></ProtectedRoute>
+          } />
+          <Route path="/referrals" element={
+            <ProtectedRoute><Referrals /></ProtectedRoute>
+          } />
+          <Route path="/referrals/users" element={
+            <ProtectedRoute><ReferredUsers /></ProtectedRoute>
           } />
           <Route path="/generate-report" element={
             <ProtectedRoute><ReportGenerator /></ProtectedRoute>

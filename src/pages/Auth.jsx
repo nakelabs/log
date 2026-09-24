@@ -23,6 +23,9 @@ const calculateStrength = (password) => {
 const Auth = ({ initialMode }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const searchParams = new URLSearchParams(location.search);
+  const initialRefCode = searchParams.get('ref') || '';
+  
   const { success, error: toastError } = useToast();
   const [isSignUp, setIsSignUp] = useState(
     initialMode === 'signup' || location.pathname === '/signup'
@@ -40,6 +43,7 @@ const Auth = ({ initialMode }) => {
     matricNumber: '',
     institution: '',
     department: '',
+    referralCode: initialRefCode,
     password: '',
     confirmPassword: '',
     rememberMe: false,
@@ -95,6 +99,7 @@ const Auth = ({ initialMode }) => {
           institution: formData.institution,
           department: formData.department,
           password: formData.password,
+          referral_code: formData.referralCode,
         });
         // register returns an access_token — store it so user is signed in
         if (data?.access_token) {
@@ -231,6 +236,14 @@ const Auth = ({ initialMode }) => {
                     className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors" placeholder=" " />
                   <label htmlFor="department" className="absolute text-sm font-semibold text-white/40 duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3">
                     Department
+                  </label>
+                </div>
+
+                <div className="relative">
+                  <input type="text" id="referralCode" name="referralCode" value={formData.referralCode} onChange={handleChange}
+                    className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors" placeholder=" " />
+                  <label htmlFor="referralCode" className="absolute text-sm font-semibold text-white/40 duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3">
+                    Referral Code (Optional)
                   </label>
                 </div>
               </>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Play, DownloadSimple, Sparkle, PaperPlaneRight, FileText, Briefcase, CheckCircle, X, Plus, CaretDown, Image as ImageIcon, Microphone, PencilSimple } from '@phosphor-icons/react';
+import { ArrowLeft, Play, DownloadSimple, Sparkle, PaperPlaneRight, FileText, Briefcase, CheckCircle, X, Plus, CaretDown, Image as ImageIcon, Microphone, PencilSimple, Paperclip } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { sendChatMessage, getChatHistory, getReports, getProfile } from '../services/api';
 import { useToast } from '../components/shared/ToastContext';
@@ -38,6 +38,50 @@ const Workspace = () => {
   const [listeningTarget, setListeningTarget] = useState(null); // 'roughNotes' | 'chat' | null
   const recognitionRef = useRef(null);
   const baselineNotesRef = useRef('');
+  const audioInputRef = useRef(null);
+
+  const handleAudioUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (listeningTarget) {
+      recognitionRef.current?.stop();
+      setListeningTarget(null);
+    }
+    baselineNotesRef.current = '';
+
+    setWorkspaceMode('split');
+    setIsCompiling(true);
+    setMobileTab('preview');
+    
+    // Optimistically add user message to indicate audio upload
+    setChatHistory(prev => [...prev, { id: Date.now(), sender: 'USER', content: `[Uploaded Audio File: ${file.name}]` }]);
+
+    try {
+      const formData = new FormData();
+      formData.append('week_number', parseInt(selectedWeek) || 1);
+      formData.append('audio_file', file);
+      
+      const response = await sendChatMessage(formData);
+      setReportData(response);
+      setAiMessage(response.message || '');
+      setChatHistory(prev => [...prev, { id: Date.now() + 1, sender: 'AI', content: JSON.stringify(response) }]);
+      setShowRightPane(true);
+      setIsCompiled(true);
+    } catch (err) {
+      console.error(err);
+      if (err.status === 402) {
+        toastError("Your subscription has expired. Please renew your plan to continue.");
+        navigate('/upgrade');
+      } else {
+        toastError(err.detail || 'Failed to process audio file');
+        if (!isExistingLog) setWorkspaceMode('initial');
+      }
+    } finally {
+      setIsCompiling(false);
+      e.target.value = null; // reset input
+    }
+  };
 
   const { data: profile } = useQuery({
     queryKey: ['profile'],
@@ -194,6 +238,7 @@ const Workspace = () => {
               wednesday: currentReport.wednesday_log || '',
               thursday: currentReport.thursday_log || '',
               friday: currentReport.friday_log || '',
+              compiled_report: currentReport.compiled_content || '',
               image_url: currentReport.image_url || '',
               drawing_concept: currentReport.drawing_concept || ''
             });
@@ -361,6 +406,8 @@ const Workspace = () => {
   if (workspaceMode === 'initial') {
     return (
       <div className="min-h-screen bg-[#1C1C1E] flex font-sans animate-in fade-in duration-500 relative overflow-hidden">
+        <input type="file" accept="audio/*" ref={audioInputRef} onChange={handleAudioUpload} className="hidden" />
+
 
         {/* Minimal Left Sidebar */}
         <div className="hidden md:flex w-[70px] h-full flex-col items-center py-6 shrink-0 z-10 border-r border-white/5">
@@ -442,6 +489,13 @@ const Workspace = () => {
                 >
                   <Microphone weight={listeningTarget === 'roughNotes' ? "fill" : "bold"} size={18} />
                 </button>
+                <button
+                  onClick={() => audioInputRef.current?.click()}
+                  className="w-9 h-9 rounded-full flex items-center justify-center transition-all bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
+                  title="Upload audio file"
+                >
+                  <Paperclip weight="bold" size={18} />
+                </button>
               </div>
               <div className="flex items-center gap-3">
                 <button
@@ -471,6 +525,8 @@ const Workspace = () => {
   // --- PHASE 2: SPLIT SCREEN WORKSPACE ---
   return (
     <div className="h-screen w-full flex flex-col md:flex-row bg-[#1C1C1E] font-sans overflow-hidden animate-in fade-in duration-500">
+      <input type="file" accept="audio/*" ref={audioInputRef} onChange={handleAudioUpload} className="hidden" />
+
 
       {/* Mobile Tab Switcher */}
       <div className="md:hidden flex items-center bg-[#2C2C2E] p-2 border-b border-white/5 shrink-0 z-20">
@@ -600,6 +656,13 @@ const Workspace = () => {
               />
               <div className="flex items-center gap-1 shrink-0 pl-2">
                 <button
+                  onClick={() => audioInputRef.current?.click()}
+                  className="w-10 h-10 rounded-full flex items-center justify-center transition-all text-gray-400 hover:text-white"
+                  title="Upload audio file"
+                >
+                  <Paperclip weight="bold" size={20} />
+                </button>
+                <button
                   onClick={() => toggleListening('chat')}
                   className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${listeningTarget === 'chat'
                       ? 'text-red-500 animate-pulse'
@@ -644,6 +707,16 @@ const Workspace = () => {
           <X weight="bold" size={18} />
         </button>
 
+        {/* Disclaimer / Helper Banner */}
+        {isCompiled && !isCompiling && (
+          <div className="absolute top-20 md:top-8 left-1/2 -translate-x-1/2 z-30 w-[90%] md:w-auto max-w-lg bg-[#2C2C2E]/90 backdrop-blur-md px-6 py-4 md:py-3 rounded-2xl border border-white/10 shadow-2xl flex flex-col md:flex-row items-center gap-3 animate-in fade-in slide-in-from-top-4 text-center md:text-left">
+            <Sparkle weight="fill" className="text-orange-400 shrink-0" size={20} />
+            <p className="text-sm text-white/90 font-medium leading-relaxed">
+              Tell Log AI to <strong className="text-white">"save"</strong> to keep this log, or ask it to <strong className="text-white">"generate a drawing"</strong> for this week!
+            </p>
+          </div>
+        )}
+
         {/* Canvas Area (The Document) */}
         <div className="flex-1 overflow-hidden p-8 lg:px-12 lg:pt-8 flex justify-center relative">
 
@@ -676,6 +749,17 @@ const Workspace = () => {
                 </div>
 
                 <div className="space-y-12">
+                  {reportData?.compiled_report && (
+                    <div className="mb-10 pb-10 border-b border-gray-200 border-dashed">
+                      <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
+                        <span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Weekly Overview
+                      </h3>
+                      <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap italic">
+                        {reportData.compiled_report}
+                      </p>
+                    </div>
+                  )}
+
                   <div>
                     <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
                       <span className="w-2.5 h-2.5 rounded-full bg-[#5D5FEF]"></span> Monday

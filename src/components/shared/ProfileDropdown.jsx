@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Gear, Question, ArrowCircleUp, Info, SignOut, LockKey } from '@phosphor-icons/react';
+import { Gear, Question, ArrowCircleUp, Info, SignOut, LockKey, Users } from '@phosphor-icons/react';
 import { logout } from '../../services/api.js';
 
 const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile }) => {
@@ -51,6 +51,17 @@ const ProfileDropdown = ({ isOpen, onClose, onOpenSettings, onOpenHelp, profile 
         </button>
         
         <div className="h-px bg-white/5 my-1 mx-2"></div>
+
+        <button 
+          onClick={() => { onClose(); navigate('/referrals'); }}
+          className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-white/10 rounded-xl text-white transition-colors mt-2"
+        >
+          <div className="flex items-center gap-3">
+            <Users weight="bold" size={18} className="text-white/70" />
+            <span className="font-medium text-sm">Refer & Earn</span>
+          </div>
+          <span className="text-white/30">&rsaquo;</span>
+        </button>
 
         <button 
           onClick={() => { onClose(); navigate('/upgrade'); }}
