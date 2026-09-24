@@ -22,7 +22,7 @@ const Upgrade = () => {
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [useReferralBalance, setUseReferralBalance] = useState(false);
 
-  const { error: toastError, warning: toastWarning } = useToast();
+  const { error: toastError, warning: toastWarning, success } = useToast();
 
   const { data, isLoading: isProfileLoading } = useQuery({
     queryKey: ['profile_and_referrals'],
@@ -46,6 +46,23 @@ const Upgrade = () => {
   const profile = data?.profile;
   const referrals = data?.referrals;
 
+  const getPlanPrice = (planName) => {
+    switch(planName) {
+      case "MONTHLY_PASS": return 2999;
+      case "OPTIMIZATION_BUNDLE": return 4999;
+      case "REPORT_GENERATION": return profile?.is_aust_verified ? 5500 : 7999;
+      case "DEFENSE_SLIDE": return profile?.is_aust_verified ? 2000 : 2999;
+      default: return 0;
+    }
+  };
+
+  const getButtonText = (planName, defaultText) => {
+    if (useReferralBalance && referrals?.referral_wallet_balance >= getPlanPrice(planName)) {
+      return "Pay with Wallet";
+    }
+    return defaultText;
+  };
+
   const handleCheckout = async (planName) => {
     if (!profile) {
       toastWarning("Please ensure you are signed in to upgrade.");
@@ -62,6 +79,10 @@ const Upgrade = () => {
       });
       if (response && response.authorization_url) {
         window.location.href = response.authorization_url; // Redirect to Paystack secure checkout
+      } else {
+        // If no authorization url, assume the backend processed it successfully with wallet balance
+        success("Payment successful using wallet balance!");
+        navigate('/dashboard');
       }
     } catch (err) {
       console.error("Payment initialization error:", err);
@@ -148,17 +169,12 @@ const Upgrade = () => {
           )}
 
           {referrals?.referral_wallet_balance > 0 && (
-            <div className="bg-gradient-to-r from-green-500/10 to-[#2C2C2E]/60 border border-green-500/30 rounded-2xl p-5 mb-12 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-lg shadow-green-500/5">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center shrink-0">
-                  <Wallet size={24} weight="fill" className="text-green-400" />
-                </div>
-                <div>
-                  <h3 className="text-white font-semibold flex items-center gap-2">
-                    Referral Wallet Balance: <span className="text-green-400 font-black tracking-tight text-lg">₦{referrals.referral_wallet_balance.toLocaleString()}</span>
-                  </h3>
-                  <p className="text-white/60 text-sm mt-0.5">You can apply this balance to offset the price of any purchase.</p>
-                </div>
+            <div className="bg-gradient-to-r from-[#5D5FEF]/10 to-[#2C2C2E]/60 border border-[#5D5FEF]/30 rounded-2xl p-5 md:px-8 mb-12 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-lg shadow-[#5D5FEF]/5">
+              <div>
+                <h3 className="text-white font-semibold flex items-center gap-2 mb-1">
+                  Referral Wallet Balance: <span className="text-[#5D5FEF] font-black tracking-tight text-xl">₦ {referrals.referral_wallet_balance.toLocaleString()}</span>
+                </h3>
+                <p className="text-white/60 text-sm">You can apply this balance to offset the price of any purchase.</p>
               </div>
               <label className="relative inline-flex items-center cursor-pointer shrink-0 group">
                 <input 
@@ -167,7 +183,7 @@ const Upgrade = () => {
                   checked={useReferralBalance}
                   onChange={() => setUseReferralBalance(!useReferralBalance)}
                 />
-                <div className="w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-green-500 group-hover:bg-white/20 peer-checked:group-hover:bg-green-400"></div>
+                <div className="w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#5D5FEF] after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-[#5D5FEF] group-hover:bg-white/20 peer-checked:group-hover:bg-[#4C4EDC]"></div>
                 <span className="ml-3 text-sm font-bold text-white transition-colors uppercase tracking-wider">{useReferralBalance ? 'Applied' : 'Apply'}</span>
               </label>
             </div>
@@ -193,7 +209,7 @@ const Upgrade = () => {
                   className="group relative overflow-hidden flex items-center justify-center w-full py-3.5 bg-[#2C2C2E] hover:bg-[#3a3a3c] disabled:opacity-100 disabled:cursor-wait text-white rounded-2xl font-medium text-sm transition-colors shadow-lg shadow-black/10"
                 >
                   <div className={`flex items-center justify-center gap-2 transition-all duration-300 ease-in-out ${isCheckingOut ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
-                    Get Monthly Pass
+                    {getButtonText("MONTHLY_PASS", "Get Monthly Pass")}
                     <PaperPlaneRight weight="fill" size={16} className="opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
                   </div>
                   <div className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ease-in-out ${isCheckingOut ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
@@ -252,7 +268,7 @@ const Upgrade = () => {
                   className="group relative overflow-hidden flex items-center justify-center w-full py-3.5 bg-[#5D5FEF] hover:bg-[#4C4EDC] disabled:opacity-100 disabled:cursor-wait text-white rounded-2xl font-medium text-sm transition-colors"
                 >
                   <div className={`flex items-center justify-center gap-2 transition-all duration-300 ease-in-out ${isCheckingOut ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
-                    Get Bundle
+                    {getButtonText("OPTIMIZATION_BUNDLE", "Get Bundle")}
                     <PaperPlaneRight weight="fill" size={16} className="opacity-0 -ml-3 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
                   </div>
                   <div className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ease-in-out ${isCheckingOut ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
