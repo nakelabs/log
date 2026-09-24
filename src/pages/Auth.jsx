@@ -239,9 +239,9 @@ const Auth = ({ initialMode }) => {
                   </label>
                 </div>
 
-                <div className="bg-white rounded-xl p-3 my-2 text-center shadow-sm">
-                  <p className="text-xs text-black font-medium">
-                    <span className="font-black uppercase tracking-wide">Special Offer:</span> Refer a friend with your referral code and get <span className="font-black">₦500 per referral!</span>
+                <div className="bg-[#1C1C1E] border border-white/10 rounded-xl p-3 my-2 text-center shadow-sm">
+                  <p className="text-xs text-white/70 font-medium">
+                    <span className="font-black text-white uppercase tracking-wide">Special Offer:</span> Refer a friend with your referral code and get <span className="font-black text-white">₦500 per referral!</span>
                   </p>
                 </div>
 

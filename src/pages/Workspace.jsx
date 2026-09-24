@@ -499,10 +499,15 @@ const Workspace = () => {
                 </button>
                 <button
                   onClick={() => audioInputRef.current?.click()}
-                  className="w-9 h-9 rounded-full flex items-center justify-center transition-all bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
-                  title="Upload audio file"
+                  className="group relative w-9 h-9 rounded-full flex items-center justify-center transition-all bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
                 >
                   <Paperclip weight="bold" size={18} />
+                  
+                  {/* Custom Tooltip */}
+                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-56 p-3 bg-[#1C1C1E] border border-white/10 shadow-2xl rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 text-left">
+                    <p className="text-white text-[13px] font-bold mb-1">Upload Audio</p>
+                    <p className="text-white/60 text-xs leading-relaxed">Upload a voice memo or audio file. AI will transcribe it and generate your logs.</p>
+                  </div>
                 </button>
               </div>
               <div className="flex items-center gap-3">
@@ -665,10 +670,15 @@ const Workspace = () => {
               <div className="flex items-center gap-1 shrink-0 pl-2">
                 <button
                   onClick={() => audioInputRef.current?.click()}
-                  className="w-10 h-10 rounded-full flex items-center justify-center transition-all text-gray-400 hover:text-white"
-                  title="Upload audio file"
+                  className="group relative w-10 h-10 rounded-full flex items-center justify-center transition-all text-gray-400 hover:text-white"
                 >
                   <Paperclip weight="bold" size={20} />
+                  
+                  {/* Custom Tooltip */}
+                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-56 p-3 bg-[#1C1C1E] border border-white/10 shadow-2xl rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 text-left">
+                    <p className="text-white text-[13px] font-bold mb-1">Upload Audio</p>
+                    <p className="text-white/60 text-xs leading-relaxed">Upload a voice memo or audio file. AI will transcribe it and use it as instructions.</p>
+                  </div>
                 </button>
                 <button
                   onClick={() => toggleListening('chat')}
