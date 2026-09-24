@@ -251,25 +251,51 @@ const Workspace = () => {
             });
           } else if (data && data.messages && data.messages.length > 0) {
             // If they haven't explicitly saved a report yet, try to load it from the last AI chat message
-            const lastDataMessage = data.messages.slice().reverse().find(m => (m.sender === 'AI' || m.sender === 'ai') && (m.monday || m.compiled_report));
-            if (lastDataMessage) {
+            // Support both top-level fields (as per new API) and JSON parsed content (if it's stored in content)
+            let foundData = null;
+            for (let i = data.messages.length - 1; i >= 0; i--) {
+              const m = data.messages[i];
+              if (m.sender === 'AI' || m.sender === 'ai') {
+                if (m.monday || m.compiled_report) {
+                  foundData = m;
+                  break;
+                }
+                try {
+                  const parsed = JSON.parse(m.content);
+                  if (parsed && (parsed.monday || parsed.compiled_report)) {
+                    foundData = parsed;
+                    break;
+                  }
+                } catch (e) {
+                  // ignore parse error
+                }
+              }
+            }
+
+            if (foundData) {
               setReportData({
                 is_log_data: true,
-                monday: lastDataMessage.monday || '',
-                tuesday: lastDataMessage.tuesday || '',
-                wednesday: lastDataMessage.wednesday || '',
-                thursday: lastDataMessage.thursday || '',
-                friday: lastDataMessage.friday || '',
-                compiled_report: lastDataMessage.compiled_report || '',
-                image_url: lastDataMessage.image_url || '',
-                drawing_concept: lastDataMessage.drawing_concept || ''
+                monday: foundData.monday || '',
+                tuesday: foundData.tuesday || '',
+                wednesday: foundData.wednesday || '',
+                thursday: foundData.thursday || '',
+                friday: foundData.friday || '',
+                compiled_report: foundData.compiled_report || '',
+                image_url: foundData.image_url || '',
+                drawing_concept: foundData.drawing_concept || ''
               });
             }
           }
 
-          setWorkspaceMode('split');
-          setShowRightPane(true);
-          setIsCompiled(true);
+          if (currentReport || foundData) {
+            setWorkspaceMode('split');
+            setShowRightPane(true);
+            setIsCompiled(true);
+          } else {
+            setWorkspaceMode('initial');
+            setShowRightPane(false);
+            setIsCompiled(false);
+          }
         } catch (err) {
           console.error('Failed to load history', err);
         }
