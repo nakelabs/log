@@ -51,7 +51,7 @@ const Pricing = () => {
       }
     } catch (err) {
       console.error("Payment initialization error:", err);
-      toastError("Failed to initialize payment. Please try again.");
+      toastError(err.detail || err.message || "Failed to initialize payment. Please try again.");
     } finally {
       setIsCheckingOut(false);
     }

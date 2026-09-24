@@ -14,6 +14,7 @@
     "@react-oauth/google": "^0.13.5",
     "@tanstack/react-query": "^5.102.8",
     "html2pdf.js": "^0.14.0",
+    "nigerian-institutions": "^1.0.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-markdown": "^10.1.0",

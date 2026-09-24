@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeClosed, PaperPlaneRight } from '@phosphor-icons/react';
 import { GoogleLogin } from '@react-oauth/google';
+import ni from 'nigerian-institutions';
 
 import { login, register, googleLogin, tokenStorage } from '../services/api.js';
 import { useToast } from '../components/shared/ToastContext';
@@ -36,6 +37,18 @@ const Auth = ({ initialMode }) => {
   useEffect(() => {
     setIsSignUp(initialMode === 'signup' || location.pathname === '/signup' || location.pathname === '/register');
   }, [location.pathname, initialMode]);
+
+  const [institutionsList, setInstitutionsList] = useState([]);
+  const [showInstitutionDropdown, setShowInstitutionDropdown] = useState(false);
+  const [institutionSearch, setInstitutionSearch] = useState('');
+
+  useEffect(() => {
+    setInstitutionsList(ni.allSchools() || []);
+  }, []);
+
+  const filteredInstitutions = institutionsList.filter(school => 
+    school.name.toLowerCase().includes(institutionSearch.toLowerCase())
+  );
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -224,11 +237,56 @@ const Auth = ({ initialMode }) => {
                 </div>
 
                 <div className="relative">
-                  <input type="text" id="institution" name="institution" value={formData.institution} onChange={handleChange} required
-                    className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors" placeholder=" " />
-                  <label htmlFor="institution" className="absolute text-sm font-semibold text-white/40 duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3">
-                    Institution
-                  </label>
+                  <div className="relative">
+                    <input 
+                      type="text" 
+                      id="institution" 
+                      name="institution" 
+                      value={formData.institution} 
+                      onChange={(e) => {
+                        handleChange(e);
+                        setInstitutionSearch(e.target.value);
+                        setShowInstitutionDropdown(true);
+                      }} 
+                      onFocus={() => {
+                        setInstitutionSearch(formData.institution);
+                        setShowInstitutionDropdown(true);
+                      }}
+                      onBlur={() => setTimeout(() => setShowInstitutionDropdown(false), 200)}
+                      required
+                      autoComplete="off"
+                      className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors" 
+                      placeholder=" " 
+                    />
+                    <label htmlFor="institution" className="absolute text-sm font-semibold text-white/40 duration-300 transform -translate-y-3 scale-75 top-5 z-10 origin-[0] left-5 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3">
+                      Institution (Search or Type)
+                    </label>
+                  </div>
+                  
+                  {showInstitutionDropdown && (
+                    <div className="absolute z-[100] w-full mt-2 bg-[#2C2C2E] border border-white/10 rounded-2xl shadow-2xl max-h-56 overflow-y-auto custom-scrollbar flex flex-col">
+                      {filteredInstitutions.length > 0 ? (
+                        <>
+                          {filteredInstitutions.slice(0, 50).map((school, index) => (
+                            <div 
+                              key={`${school.name}-${index}`}
+                              className="px-5 py-3 hover:bg-white/10 cursor-pointer text-sm text-white/90 transition-colors border-b border-white/5 last:border-b-0"
+                              onClick={() => {
+                                setFormData(prev => ({ ...prev, institution: school.name }));
+                                setShowInstitutionDropdown(false);
+                              }}
+                            >
+                              {school.name}
+                            </div>
+                          ))}
+                        </>
+                      ) : (
+                        <div className="px-5 py-4 text-sm text-white/50 text-center italic">
+                          School not found. Just press continue to use <span className="text-white font-medium">"{institutionSearch}"</span>!
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="relative">
