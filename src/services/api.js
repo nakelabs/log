@@ -659,3 +659,17 @@ export function getReferralDetails() {
 export function getReferredUsers() {
   return get('/api/referrals/referred-users');
 }
+
+/**
+ * Retrieve detailed referral transaction history for the authenticated user.
+ * @returns {Promise<Array<{
+ *   id: number,
+ *   type: string,
+ *   amount: number,
+ *   description: string,
+ *   created_at: string
+ * }>>}
+ */
+export function getReferralHistory() {
+  return get('/api/referrals/history');
+}

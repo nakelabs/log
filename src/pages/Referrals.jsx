@@ -14,6 +14,7 @@ const Referrals = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [codeCopied, setCodeCopied] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ['referrals_data'],
@@ -38,13 +39,20 @@ const Referrals = () => {
   const referrals = data?.referrals;
 
   const referralCode = referrals?.referral_code || 'PENDING';
-  const referralLink = referrals?.referral_link || `https://logai.online/signup?ref=${referralCode}`;
+  const referralLink = `${window.location.origin}/register?ref=${referralCode}`;
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(referralLink);
     setCopied(true);
     success('Referral link copied to clipboard!');
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const copyCodeToClipboard = () => {
+    navigator.clipboard.writeText(referralCode);
+    setCodeCopied(true);
+    success('Referral code copied to clipboard!');
+    setTimeout(() => setCodeCopied(false), 2000);
   };
 
   const shareLink = () => {
@@ -94,30 +102,48 @@ const Referrals = () => {
             {/* Top Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               
-              <div className="bg-[#2C2C2E]/60 border border-white/10 rounded-3xl p-8 relative overflow-hidden group">
-                <div className="absolute -right-6 -top-6 w-32 h-32 bg-green-500/10 rounded-full blur-3xl group-hover:bg-green-500/20 transition-all"></div>
-                <Wallet size={32} weight="fill" className="text-green-400 mb-6 relative z-10" />
-                <h3 className="text-white/50 text-xs font-bold uppercase tracking-wider mb-2 relative z-10">Available Balance</h3>
-                <div className="flex items-end gap-2 relative z-10">
-                  <span className="text-4xl font-black text-white tracking-tight">₦{referrals?.referral_wallet_balance?.toLocaleString() || '0'}</span>
+              <div className="relative group cursor-pointer" onClick={() => navigate('/referrals/history')}>
+                <div className="bg-[#2C2C2E]/60 border border-white/10 rounded-3xl p-8 relative overflow-hidden group-hover:bg-[#3C3C3E]/60 transition-all h-full">
+                  <div className="absolute -right-6 -top-6 w-32 h-32 bg-green-500/10 rounded-full blur-3xl group-hover:bg-green-500/20 transition-all"></div>
+                  <Wallet size={32} weight="fill" className="text-green-400 mb-6 relative z-10" />
+                  <h3 className="text-white/50 text-xs font-bold uppercase tracking-wider mb-2 relative z-10">Available Balance</h3>
+                  <div className="flex items-end gap-2 relative z-10">
+                    <span className="text-4xl font-black text-white tracking-tight">₦{referrals?.referral_wallet_balance?.toLocaleString() || '0'}</span>
+                  </div>
+                </div>
+                <div className="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-black text-white text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-xl z-20">
+                  Tap to view history
+                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-black"></div>
                 </div>
               </div>
 
-              <div className="bg-[#2C2C2E]/60 border border-white/10 rounded-3xl p-8 relative overflow-hidden group">
-                <div className="absolute -right-6 -top-6 w-32 h-32 bg-purple-500/10 rounded-full blur-3xl group-hover:bg-purple-500/20 transition-all"></div>
-                <CurrencyCircleDollar size={32} weight="fill" className="text-purple-400 mb-6 relative z-10" />
-                <h3 className="text-white/50 text-xs font-bold uppercase tracking-wider mb-2 relative z-10">Total Earnings</h3>
-                <div className="flex items-end gap-2 relative z-10">
-                  <span className="text-4xl font-black text-white tracking-tight">₦{referrals?.total_referral_earnings?.toLocaleString() || '0'}</span>
+              <div className="relative group cursor-pointer" onClick={() => navigate('/referrals/history')}>
+                <div className="bg-[#2C2C2E]/60 border border-white/10 rounded-3xl p-8 relative overflow-hidden group-hover:bg-[#3C3C3E]/60 transition-all h-full">
+                  <div className="absolute -right-6 -top-6 w-32 h-32 bg-purple-500/10 rounded-full blur-3xl group-hover:bg-purple-500/20 transition-all"></div>
+                  <CurrencyCircleDollar size={32} weight="fill" className="text-purple-400 mb-6 relative z-10" />
+                  <h3 className="text-white/50 text-xs font-bold uppercase tracking-wider mb-2 relative z-10">Total Earnings</h3>
+                  <div className="flex items-end gap-2 relative z-10">
+                    <span className="text-4xl font-black text-white tracking-tight">₦{referrals?.total_referral_earnings?.toLocaleString() || '0'}</span>
+                  </div>
+                </div>
+                <div className="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-black text-white text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-xl z-20">
+                  Tap to view history
+                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-black"></div>
                 </div>
               </div>
 
-              <div className="bg-[#2C2C2E]/60 border border-white/10 rounded-3xl p-8 relative overflow-hidden group">
-                <div className="absolute -right-6 -top-6 w-32 h-32 bg-orange-500/10 rounded-full blur-3xl group-hover:bg-orange-500/20 transition-all"></div>
-                <Money size={32} weight="fill" className="text-orange-400 mb-6 relative z-10" />
-                <h3 className="text-white/50 text-xs font-bold uppercase tracking-wider mb-2 relative z-10">Money Withdrawn/Used</h3>
-                <div className="flex items-end gap-2 relative z-10">
-                  <span className="text-4xl font-black text-white tracking-tight">₦{referrals?.referral_money_used?.toLocaleString() || '0'}</span>
+              <div className="relative group cursor-pointer" onClick={() => navigate('/referrals/history')}>
+                <div className="bg-[#2C2C2E]/60 border border-white/10 rounded-3xl p-8 relative overflow-hidden group-hover:bg-[#3C3C3E]/60 transition-all h-full">
+                  <div className="absolute -right-6 -top-6 w-32 h-32 bg-orange-500/10 rounded-full blur-3xl group-hover:bg-orange-500/20 transition-all"></div>
+                  <Money size={32} weight="fill" className="text-orange-400 mb-6 relative z-10" />
+                  <h3 className="text-white/50 text-xs font-bold uppercase tracking-wider mb-2 relative z-10">Money Withdrawn/Used</h3>
+                  <div className="flex items-end gap-2 relative z-10">
+                    <span className="text-4xl font-black text-white tracking-tight">₦{referrals?.referral_money_used?.toLocaleString() || '0'}</span>
+                  </div>
+                </div>
+                <div className="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-black text-white text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-xl z-20">
+                  Tap to view history
+                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 border-[5px] border-transparent border-t-black"></div>
                 </div>
               </div>
 
@@ -158,39 +184,57 @@ const Referrals = () => {
             {/* Main Action Area */}
             <div className="bg-[#2C2C2E]/30 backdrop-blur-3xl rounded-[2.5rem] p-6 lg:p-12 border border-white/[0.05] shadow-2xl relative overflow-hidden mt-6">
               
-              <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start relative z-10">
+              <div className="flex flex-col xl:flex-row gap-8 xl:gap-12 items-start relative z-10">
                 <div className="flex-1 w-full">
                   <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center mb-6 shadow-sm">
                     <Users size={32} weight="fill" className="text-white" />
                   </div>
                   <h2 className="text-3xl font-black text-white tracking-tight mb-4">Invite your friends. Get paid.</h2>
                   <p className="text-white/60 text-lg leading-relaxed mb-8 max-w-md">
-                    Share Log AI with your classmates. Whenever someone signs up and purchases a premium plan using your link, you instantly get ₦500 credited straight into your wallet.
+                    Share Log AI with your classmates. Whenever someone signs up and purchases a premium plan using your link, you instantly get ₦ 500 credited straight into your wallet.
                   </p>
                   
-                  <div className="space-y-3">
-                    <label className="text-xs font-bold text-white/50 uppercase tracking-wider pl-2">Your Unique Referral Link</label>
-                    <div className="flex items-center gap-3 bg-[#1C1C1E] border border-white/10 p-2 pl-6 rounded-2xl">
-                      <span className="text-white font-medium text-sm flex-1 truncate opacity-80">{referralLink}</span>
-                      <button 
-                        onClick={copyToClipboard}
-                        className={`flex items-center justify-center w-12 h-12 rounded-xl transition-all ${copied ? 'bg-green-500 text-white' : 'bg-white/10 hover:bg-white/20 text-white'}`}
-                        title="Copy to clipboard"
-                      >
-                        {copied ? <CheckCircle weight="bold" size={20} /> : <Copy weight="bold" size={20} />}
-                      </button>
-                      <button 
-                        onClick={shareLink}
-                        className="flex items-center justify-center px-6 h-12 rounded-xl bg-white hover:bg-gray-200 text-black font-bold text-sm transition-all"
-                      >
-                        <ShareNetwork weight="bold" size={18} className="mr-2" />
-                        Share
-                      </button>
+                  <div className="flex flex-col xl:flex-row gap-6 mt-12">
+                    {/* Link Section */}
+                    <div className="space-y-3 flex-1">
+                      <label className="text-xs font-bold text-white/50 uppercase tracking-wider pl-2">Your Unique Referral Link</label>
+                      <div className="flex items-center gap-3 bg-[#1C1C1E] border border-white/10 p-2 pl-6 rounded-2xl shadow-inner">
+                        <span className="text-white font-medium text-sm flex-1 truncate opacity-80">{referralLink}</span>
+                        <button 
+                          onClick={copyToClipboard}
+                          className={`flex items-center justify-center w-12 h-12 rounded-xl transition-all ${copied ? 'bg-green-500 text-white' : 'bg-white/10 hover:bg-white/20 text-white'}`}
+                          title="Copy Link"
+                        >
+                          {copied ? <CheckCircle weight="bold" size={20} /> : <Copy weight="bold" size={20} />}
+                        </button>
+                        <button 
+                          onClick={shareLink}
+                          className="hidden sm:flex items-center justify-center px-6 h-12 rounded-xl bg-white hover:bg-gray-200 text-black font-bold text-sm transition-all"
+                        >
+                          <ShareNetwork weight="bold" size={18} className="mr-2" />
+                          Share
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Code Section */}
+                    <div className="space-y-3 w-full xl:w-[260px] shrink-0">
+                      <label className="text-xs font-bold text-white/50 uppercase tracking-wider pl-2">Referral Code</label>
+                      <div className="flex items-center gap-3 bg-[#1C1C1E] border border-white/10 p-2 pl-6 rounded-2xl shadow-inner">
+                        <span className="text-white font-black text-sm flex-1 truncate tracking-widest">{referralCode}</span>
+                        <button 
+                          onClick={copyCodeToClipboard}
+                          className={`flex items-center justify-center w-12 h-12 rounded-xl transition-all ${codeCopied ? 'bg-green-500 text-white' : 'bg-white/10 hover:bg-white/20 text-white'}`}
+                          title="Copy Code"
+                        >
+                          {codeCopied ? <CheckCircle weight="bold" size={20} /> : <Copy weight="bold" size={20} />}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="w-full lg:w-[360px] shrink-0 bg-[#1C1C1E] rounded-3xl p-6 lg:p-8 border border-white/5 shadow-inner">
+                <div className="w-full xl:w-[340px] shrink-0 bg-[#1C1C1E] rounded-3xl p-6 lg:p-8 border border-white/5 shadow-inner">
                   <h3 className="text-lg font-bold text-white mb-6">How it works</h3>
                   <div className="space-y-6">
                     <div className="flex gap-4">
@@ -210,8 +254,8 @@ const Referrals = () => {
                     <div className="flex gap-4">
                       <div className="w-8 h-8 rounded-full bg-white/10 text-white font-bold flex items-center justify-center shrink-0 text-sm">3</div>
                       <div>
-                        <h4 className="text-white font-semibold text-sm">You Earn ₦500</h4>
-                        <p className="text-white/50 text-xs mt-1 leading-relaxed">You instantly earn ₦500 credited to your referral wallet.</p>
+                        <h4 className="text-white font-semibold text-sm">You Earn ₦ 500</h4>
+                        <p className="text-white/50 text-xs mt-1 leading-relaxed">You instantly earn ₦ 500 credited to your referral wallet.</p>
                       </div>
                     </div>
                   </div>

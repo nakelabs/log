@@ -17,6 +17,7 @@ import ReportGenerator from './pages/ReportGenerator'
 import SlideGenerator from './pages/SlideGenerator'
 import Referrals from './pages/Referrals'
 import ReferredUsers from './pages/ReferredUsers'
+import ReferralHistory from './pages/ReferralHistory'
 import NotFound from './pages/NotFound'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
@@ -49,6 +50,9 @@ function App() {
           <Route path="/signup" element={
             <PublicRoute><Auth initialMode="signup" /></PublicRoute>
           } />
+          <Route path="/register" element={
+            <PublicRoute><Auth initialMode="signup" /></PublicRoute>
+          } />
           <Route path="/forgot-password" element={
             <PublicRoute><ForgotPassword /></PublicRoute>
           } />
@@ -73,6 +77,9 @@ function App() {
           } />
           <Route path="/referrals/users" element={
             <ProtectedRoute><ReferredUsers /></ProtectedRoute>
+          } />
+          <Route path="/referrals/history" element={
+            <ProtectedRoute><ReferralHistory /></ProtectedRoute>
           } />
           <Route path="/generate-report" element={
             <ProtectedRoute><ReportGenerator /></ProtectedRoute>

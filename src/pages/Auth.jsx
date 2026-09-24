@@ -28,13 +28,13 @@ const Auth = ({ initialMode }) => {
   
   const { success, error: toastError } = useToast();
   const [isSignUp, setIsSignUp] = useState(
-    initialMode === 'signup' || location.pathname === '/signup'
+    initialMode === 'signup' || location.pathname === '/signup' || location.pathname === '/register'
   );
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   useEffect(() => {
-    setIsSignUp(initialMode === 'signup' || location.pathname === '/signup');
+    setIsSignUp(initialMode === 'signup' || location.pathname === '/signup' || location.pathname === '/register');
   }, [location.pathname, initialMode]);
 
   const [formData, setFormData] = useState({
