@@ -36,6 +36,7 @@ const Workspace = () => {
   const [selectedWeek, setSelectedWeek] = useState(week_id === 'new' ? '1' : (week_id || '1'));
   const [reportData, setReportData] = useState(null);
   const [listeningTarget, setListeningTarget] = useState(null); // 'roughNotes' | 'chat' | null
+  const [isScrolled, setIsScrolled] = useState(false);
   const recognitionRef = useRef(null);
   const baselineNotesRef = useRef('');
   const audioInputRef = useRef(null);
@@ -291,10 +292,11 @@ const Workspace = () => {
     setMobileTab('preview');
 
     try {
-      const response = await sendChatMessage({
-        week_number: parseInt(selectedWeek) || 1,
-        user_message: roughNotes
-      });
+      const formData = new FormData();
+      formData.append('week_number', parseInt(selectedWeek) || 1);
+      formData.append('user_message', roughNotes);
+
+      const response = await sendChatMessage(formData);
       setReportData(response);
       setAiMessage(response.message || '');
       setChatHistory([
@@ -331,10 +333,11 @@ const Workspace = () => {
     setMobileTab('preview');
 
     try {
-      const response = await sendChatMessage({
-        week_number: parseInt(selectedWeek) || 1,
-        user_message: roughNotes
-      });
+      const formData = new FormData();
+      formData.append('week_number', parseInt(selectedWeek) || 1);
+      formData.append('user_message', roughNotes);
+
+      const response = await sendChatMessage(formData);
       setReportData(response);
       setAiMessage(response.message || '');
       setIsCompiled(true);
@@ -371,10 +374,11 @@ const Workspace = () => {
     setChatHistory(prev => [...prev, { id: Date.now(), sender: 'USER', content: msg }]);
 
     try {
-      const response = await sendChatMessage({
-        week_number: parseInt(selectedWeek) || 1,
-        user_message: msg
-      });
+      const formData = new FormData();
+      formData.append('week_number', parseInt(selectedWeek) || 1);
+      formData.append('user_message', msg);
+
+      const response = await sendChatMessage(formData);
       setReportData(response);
       setAiMessage(response.message || '');
       setChatHistory(prev => [...prev, { id: Date.now() + 1, sender: 'AI', content: JSON.stringify(response) }]);
@@ -715,7 +719,7 @@ const Workspace = () => {
 
         {/* Disclaimer / Helper Banner */}
         {isCompiled && !isCompiling && (
-          <div className="absolute top-20 md:top-8 left-1/2 -translate-x-1/2 z-30 w-[90%] md:w-auto max-w-lg bg-[#2C2C2E]/90 backdrop-blur-md px-6 py-4 md:py-3 rounded-2xl border border-white/10 shadow-2xl flex flex-col md:flex-row items-center gap-3 animate-in fade-in slide-in-from-top-4 text-center md:text-left">
+          <div className={`absolute top-20 md:top-8 left-1/2 -translate-x-1/2 z-30 w-[90%] md:w-auto max-w-lg bg-[#2C2C2E]/90 backdrop-blur-md px-6 py-4 md:py-3 rounded-2xl border border-white/10 shadow-2xl flex flex-col md:flex-row items-center gap-3 animate-in fade-in slide-in-from-top-4 text-center md:text-left transition-all duration-300 ${isScrolled ? 'opacity-0 -translate-y-4 pointer-events-none' : 'opacity-100'}`}>
             <Sparkle weight="fill" className="text-orange-400 shrink-0" size={20} />
             <p className="text-sm text-white/90 font-medium leading-relaxed">
               Tell Log AI to <strong className="text-white">"save"</strong> to keep this log, or ask it to <strong className="text-white">"generate a drawing"</strong> for this week!
@@ -737,7 +741,11 @@ const Workspace = () => {
           ) : null}
 
           {reportData?.is_log_data ? (
-            <div id="print-container" className={`w-full max-w-[900px] h-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-y-auto transition-all duration-700 ease-in-out relative flex flex-col ${isCompiled && !isCompiling ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-12 scale-95'}`}>
+            <div 
+              id="print-container" 
+              onScroll={(e) => setIsScrolled(e.target.scrollTop > 20)}
+              className={`w-full max-w-[900px] h-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-y-auto transition-all duration-700 ease-in-out relative flex flex-col ${isCompiled && !isCompiling ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-12 scale-95'}`}
+            >
 
               {/* Binder Rings decoration */}
               <div className="absolute left-6 top-16 bottom-16 flex flex-col justify-between py-10 opacity-20">
@@ -755,16 +763,6 @@ const Workspace = () => {
                 </div>
 
                 <div className="space-y-12">
-                  {reportData?.compiled_report && (
-                    <div className="mb-10 pb-10 border-b border-gray-200 border-dashed">
-                      <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
-                        <span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Weekly Overview
-                      </h3>
-                      <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap italic">
-                        {reportData.compiled_report}
-                      </p>
-                    </div>
-                  )}
 
                   <div>
                     <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
@@ -806,6 +804,17 @@ const Workspace = () => {
                       {reportData?.friday || 'No data generated for Friday.'}
                     </p>
                   </div>
+
+                  {reportData?.compiled_report && (
+                    <div className="mt-12 pt-10 border-t-2 border-gray-200 border-dashed">
+                      <h3 className="text-sm font-black text-black mb-4 uppercase tracking-widest flex items-center gap-3">
+                        <span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Weekly Overview
+                      </h3>
+                      <p className="leading-relaxed text-gray-700 text-lg whitespace-pre-wrap italic">
+                        {reportData.compiled_report}
+                      </p>
+                    </div>
+                  )}
 
                   {/* Technical Drawing Section */}
                   {(reportData?.image_url || reportData?.drawing_concept) && (
