@@ -239,6 +239,12 @@ const Auth = ({ initialMode }) => {
                   </label>
                 </div>
 
+                <div className="bg-white rounded-xl p-3 my-2 text-center shadow-sm">
+                  <p className="text-xs text-black font-medium">
+                    <span className="font-black uppercase tracking-wide">Special Offer:</span> Refer a friend with your referral code and get <span className="font-black">₦500 per referral!</span>
+                  </p>
+                </div>
+
                 <div className="relative">
                   <input type="text" id="referralCode" name="referralCode" value={formData.referralCode} onChange={handleChange}
                     className="block px-5 pb-3 pt-7 w-full text-sm text-white bg-white/5 rounded-2xl border border-white/10 appearance-none focus:outline-none focus:border-white/30 peer transition-colors" placeholder=" " />

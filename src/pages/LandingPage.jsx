@@ -8,7 +8,7 @@ const LandingPage = () => {
       {/* Main Container Wrapper */}
       <div className="px-4 md:px-6 pb-6 pt-4 flex-1 flex flex-col h-full overflow-hidden">
         {/* The Rounded Container */}
-        <div className="relative bg-[#2C2C2E] rounded-[2.5rem] border border-white/5 shadow-sm flex-1 flex flex-col overflow-hidden min-h-0">
+        <div className="relative bg-[#2C2C2E] rounded-[2.5rem] border border-white/5 shadow-sm flex-1 flex flex-col overflow-y-auto overflow-x-hidden min-h-0">
           
           {/* Dotted Background restricted to this inner container */}
           <div 
@@ -20,7 +20,7 @@ const LandingPage = () => {
           />
 
           {/* Hero Section */}
-          <main className="relative z-10 w-full max-w-7xl mx-auto px-8 pt-24 pb-40 flex-1 flex flex-col items-center justify-center">
+          <main className="relative z-10 w-full max-w-7xl mx-auto px-8 py-20 min-h-min flex-1 flex flex-col items-center justify-center">
             <div className="text-center max-w-4xl mx-auto">
               <h1 className="text-5xl md:text-7xl font-semibold tracking-tight text-white mb-6 leading-tight animate-in fade-in slide-in-from-bottom-8 duration-1000 fill-mode-both">
                 <span className="text-orange-500">SIWES made</span> <br/>
@@ -36,12 +36,17 @@ const LandingPage = () => {
                 GET STARTED FREE
                 <PaperPlaneRight weight="fill" size={18} className="opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300 text-[#1A1A1D]" />
               </Link>
+              <div className="mt-8 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-500 fill-mode-both">
+                <p className="text-base md:text-lg font-medium text-white/70">
+                  <span className="text-orange-400 font-bold">Special Offer:</span> Refer a friend with your referral code and get <span className="text-white font-bold">₦500 per referral!</span>
+                </p>
+              </div>
             </div>
 
             {/* Floating Elements */}
             
             {/* Top Left Sticky Note */}
-            <div className="hidden xl:block absolute top-12 left-8 transform -rotate-6 animate-pulse" style={{animationDuration: '5s'}}>
+            <div className="hidden lg:block absolute top-12 left-8 lg:-left-4 xl:left-8 transform -rotate-6 animate-pulse lg:scale-75 xl:scale-100 origin-top-left" style={{animationDuration: '5s'}}>
               <div className="bg-[#fef08a] w-56 h-56 rounded-br-3xl shadow-lg p-6 relative border border-yellow-200">
                 <div className="absolute top-3 left-1/2 w-4 h-4 bg-red-500 rounded-full shadow-md -translate-x-1/2 border border-red-600"></div>
                 <p className="font-handwriting text-white/90 text-lg leading-relaxed mt-4">
@@ -56,7 +61,7 @@ const LandingPage = () => {
             </div>
 
             {/* Top Right Card */}
-            <div className="hidden xl:block absolute top-16 right-10 transform rotate-3">
+            <div className="hidden lg:block absolute top-16 right-10 lg:-right-4 xl:right-10 transform rotate-3 lg:scale-75 xl:scale-100 origin-top-right">
               <div className="bg-[#1C1C1E]/80 backdrop-blur-md rounded-2xl shadow-xl p-5 w-64 border border-white">
                 <h3 className="font-semibold text-white/90 mb-3 text-sm">Submission Reminder</h3>
                 <div className="space-y-3">
@@ -76,7 +81,7 @@ const LandingPage = () => {
             </div>
 
             {/* Bottom Left Card */}
-            <div className="hidden xl:block absolute bottom-16 left-24 transform -rotate-2">
+            <div className="hidden lg:block absolute bottom-16 left-24 lg:left-4 xl:left-24 transform -rotate-2 lg:scale-75 xl:scale-100 origin-bottom-left">
               <div className="bg-[#1C1C1E]/90 backdrop-blur-md rounded-2xl shadow-xl p-6 w-72 border border-white">
                 <h3 className="font-semibold text-white/90 mb-4 text-sm">Formatting Progress</h3>
                 <div className="space-y-4">
@@ -105,7 +110,7 @@ const LandingPage = () => {
             </div>
 
             {/* Bottom Right Card */}
-            <div className="hidden xl:block absolute bottom-12 right-32 transform rotate-6">
+            <div className="hidden lg:block absolute bottom-12 right-32 lg:right-10 xl:right-32 transform rotate-6 lg:scale-75 xl:scale-100 origin-bottom-right">
               <div className="bg-[#1C1C1E]/90 backdrop-blur-md rounded-2xl shadow-xl p-6 w-64 border border-white">
                 <h3 className="font-semibold text-white/90 mb-4 text-sm">Supported Exports</h3>
                 <div className="flex gap-3 items-center">
@@ -124,7 +129,7 @@ const LandingPage = () => {
           </main>
 
           {/* Simple Footer / Contact Info */}
-          <div className="absolute bottom-6 left-0 right-0 text-center z-40 pointer-events-none px-4">
+          <div className="w-full text-center z-40 pointer-events-none px-4 mt-auto pb-6">
             <p className="text-white/40 text-xs md:text-sm font-medium pointer-events-auto">
               If you have any issues, reach out to us at <a href="mailto:support@logai.online" className="text-white/70 hover:text-white transition-colors underline underline-offset-2">support@logai.online</a>
             </p>

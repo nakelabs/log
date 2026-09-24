@@ -523,16 +523,16 @@ const SettingsModal = ({ isOpen, onClose, profile, setProfile }) => {
                 <h2 className="text-xl font-semibold text-white mb-6">Refer & Earn</h2>
                 
                 <div className="bg-[#2C2C2E]/60 border border-white/10 rounded-2xl p-6 text-center">
-                  <div className="w-12 h-12 bg-[#5D5FEF]/20 text-[#5D5FEF] rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Users weight="fill" size={24} />
+                  <div className="w-14 h-14 bg-white text-black rounded-full flex items-center justify-center mx-auto mb-5">
+                    <Users weight="fill" size={28} />
                   </div>
-                  <h3 className="text-white font-medium mb-2">Invite Friends, Get Rewarded</h3>
-                  <p className="text-sm text-white/60 mb-6 max-w-sm mx-auto">
+                  <h3 className="text-white font-bold text-lg mb-2">Invite Friends, Get Rewarded</h3>
+                  <p className="text-sm text-white/70 mb-7 max-w-sm mx-auto leading-relaxed">
                     Manage your referrals, view your earnings, and share your unique invite code.
                   </p>
                   <button
                     onClick={() => { onClose(); navigate('/referrals'); }}
-                    className="px-6 py-2.5 bg-[#5D5FEF] hover:bg-[#4C4EDC] text-white text-sm font-semibold rounded-xl transition-colors"
+                    className="w-full sm:w-auto px-8 py-3 bg-white hover:bg-gray-200 text-black text-sm font-bold rounded-xl transition-all shadow-sm hover:-translate-y-0.5"
                   >
                     Go to Referral Dashboard
                   </button>
