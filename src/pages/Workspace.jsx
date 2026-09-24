@@ -328,7 +328,6 @@ const Workspace = () => {
     }
     baselineNotesRef.current = '';
 
-    setIsCompiled(false);
     setIsCompiling(true);
     setMobileTab('preview');
 
@@ -367,7 +366,6 @@ const Workspace = () => {
     const msg = chatMessage;
     setChatMessage('');
     setIsChatExpanded(false);
-    setIsCompiled(false);
     setIsCompiling(true);
 
     // Optimistically add user message to history
@@ -730,7 +728,7 @@ const Workspace = () => {
         {/* Canvas Area (The Document) */}
         <div className="flex-1 overflow-hidden p-8 lg:px-12 lg:pt-8 flex justify-center relative">
 
-          {isCompiling ? (
+          {isCompiling && !isCompiled ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center z-20 bg-[#1C1C1E]/90 backdrop-blur-sm animate-in fade-in duration-300">
               <div className="w-16 h-16 bg-[#1A1A1E] rounded-full shadow-lg flex items-center justify-center mb-6">
                 <div className="w-8 h-8 border-4 border-[#5D5FEF]/30 border-t-[#5D5FEF] rounded-full animate-spin"></div>
@@ -740,11 +738,19 @@ const Workspace = () => {
             </div>
           ) : null}
 
+          {isCompiling && isCompiled && (
+            <div className="absolute top-8 lg:top-8 bottom-8 left-1/2 -translate-x-1/2 w-[calc(100%-4rem)] lg:w-[calc(100%-6rem)] max-w-[900px] z-20 bg-white/50 backdrop-blur-[1px] rounded-2xl flex items-center justify-center animate-pulse shadow-inner">
+               <div className="w-12 h-12 bg-white rounded-full shadow-2xl flex items-center justify-center">
+                 <div className="w-6 h-6 border-4 border-[#5D5FEF]/30 border-t-[#5D5FEF] rounded-full animate-spin"></div>
+               </div>
+            </div>
+          )}
+
           {reportData?.is_log_data ? (
             <div 
               id="print-container" 
               onScroll={(e) => setIsScrolled(e.target.scrollTop > 20)}
-              className={`w-full max-w-[900px] h-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-y-auto transition-all duration-700 ease-in-out relative flex flex-col ${isCompiled && !isCompiling ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-12 scale-95'}`}
+              className={`w-full max-w-[900px] h-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-y-auto transition-all duration-700 ease-in-out relative flex flex-col ${isCompiled ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-12 scale-95'}`}
             >
 
               {/* Binder Rings decoration */}
