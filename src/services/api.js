@@ -246,6 +246,15 @@ export function updateGoogleProfile(data) {
 }
 
 /**
+ * Set want_slides_generation column to True or False based on client input.
+ * @param {{ want_slides_generation: boolean }} data 
+ * @returns {Promise<any>}
+ */
+export function updateWantSlidesGeneration(data) {
+  return post('/api/user/want-slides-generation', data);
+}
+
+/**
  * Soft delete the authenticated user's account.
  * @returns {Promise<any>}
  */

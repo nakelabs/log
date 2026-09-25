@@ -1,17 +1,18 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, PresentationChart, PaperPlaneRight } from '@phosphor-icons/react';
+import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, PresentationChart, PaperPlaneRight, CircleNotch } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
 import GenerationLoader from '../components/shared/GenerationLoader';
 import Sidebar from '../components/shared/Sidebar';
 import { useToast } from '../components/shared/ToastContext';
-import { getProfile, logout, generateSlides } from '../services/api.js';
+import { getProfile, logout, generateSlides, updateWantSlidesGeneration } from '../services/api.js';
 
 const SlideGenerator = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -24,13 +25,19 @@ const SlideGenerator = () => {
   const [level, setLevel] = useState('');
   
   const [isGenerating, setIsGenerating] = useState(false);
+  const [showPoll, setShowPoll] = useState(false);
+  const [pollSubmitting, setPollSubmitting] = useState(false);
   const { success, error: toastError } = useToast();
 
   const { data: profile } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
       try {
-        return await getProfile();
+        const p = await getProfile();
+        if (p.want_slides_generation === null) {
+          setShowPoll(true);
+        }
+        return p;
       } catch (err) {
         if (err.status === 401) {
           await logout();
@@ -68,9 +75,59 @@ const SlideGenerator = () => {
 
 
 
+  const handlePollSubmit = async (wantsSlides) => {
+    setPollSubmitting(true);
+    try {
+      await updateWantSlidesGeneration({ want_slides_generation: wantsSlides });
+      setShowPoll(false);
+      queryClient.invalidateQueries(['profile']);
+      if (!wantsSlides) {
+        navigate('/dashboard');
+        success("No problem! Taking you back to dashboard.");
+      }
+    } catch (err) {
+      console.error('Failed to update preference:', err);
+      toastError('Failed to save preference. Please try again.');
+    } finally {
+      setPollSubmitting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#1C1C1E] flex font-sans relative">
       
+      {showPoll && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-in fade-in duration-300">
+          <div className="bg-[#2C2C2E] rounded-3xl p-8 max-w-md w-full shadow-2xl border border-white/10 text-center animate-in zoom-in-95 duration-300 relative overflow-hidden">
+            <div className="w-16 h-16 bg-[#5D5FEF]/20 text-[#5D5FEF] rounded-full flex items-center justify-center mx-auto mb-6">
+              <PresentationChart weight="fill" size={32} />
+            </div>
+            
+            <h2 className="text-2xl font-black text-white mb-3">Quick Question!</h2>
+            <p className="text-white/60 text-[15px] mb-8 leading-relaxed">
+              Does your institution require a <strong className="text-white">Slide Deck Presentation</strong> (PowerPoint) for your SIWES defense?
+            </p>
+            
+            <div className="flex flex-col gap-3">
+              <button 
+                onClick={() => handlePollSubmit(true)}
+                disabled={pollSubmitting}
+                className="w-full py-4 bg-white hover:bg-gray-200 text-black font-black text-sm uppercase tracking-widest rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
+              >
+                {pollSubmitting ? <CircleNotch weight="bold" className="animate-spin" size={20} /> : "Yes, We Do"}
+              </button>
+              <button 
+                onClick={() => handlePollSubmit(false)}
+                disabled={pollSubmitting}
+                className="w-full py-4 bg-transparent hover:bg-white/5 border border-white/10 text-white/70 hover:text-white font-bold text-sm uppercase tracking-widest rounded-xl transition-all"
+              >
+                No, We Don't
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {isGenerating && <GenerationLoader type="slides" />}
 
       {/* Mobile Menu Overlay */}
