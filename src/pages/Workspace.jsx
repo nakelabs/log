@@ -32,7 +32,9 @@ const Workspace = () => {
   // App State
   const isExistingLog = week_id && week_id !== 'new';
   const [workspaceMode, setWorkspaceMode] = useState(isExistingLog ? 'split' : 'initial'); // 'initial' | 'split'
-  const [roughNotes, setRoughNotes] = useState('');
+  const [roughNotes, setRoughNotes] = useState(() => {
+    return localStorage.getItem(`logai_workspace_draft_${week_id === 'new' ? '1' : (week_id || '1')}`) || '';
+  });
   const [selectedWeek, setSelectedWeek] = useState(week_id === 'new' ? '1' : (week_id || '1'));
   const [reportData, setReportData] = useState(null);
   const [listeningTarget, setListeningTarget] = useState(null); // 'roughNotes' | 'chat' | null
@@ -40,6 +42,23 @@ const Workspace = () => {
   const recognitionRef = useRef(null);
   const baselineNotesRef = useRef('');
   const audioInputRef = useRef(null);
+
+  useEffect(() => {
+    const saved = localStorage.getItem(`logai_workspace_draft_${selectedWeek}`);
+    if (saved) {
+      setRoughNotes(saved);
+    } else {
+      setRoughNotes('');
+    }
+  }, [selectedWeek]);
+
+  useEffect(() => {
+    if (roughNotes !== '') {
+      localStorage.setItem(`logai_workspace_draft_${selectedWeek}`, roughNotes);
+    } else {
+      localStorage.removeItem(`logai_workspace_draft_${selectedWeek}`);
+    }
+  }, [roughNotes, selectedWeek]);
 
   const handleAudioUpload = async (e) => {
     const file = e.target.files[0];
@@ -349,6 +368,7 @@ const Workspace = () => {
         { id: Date.now(), sender: 'USER', content: roughNotes },
         { id: Date.now() + 1, sender: 'AI', content: JSON.stringify(response) }
       ]);
+      setRoughNotes('');
       setShowRightPane(true);
       setIsCompiled(true);
     } catch (err) {

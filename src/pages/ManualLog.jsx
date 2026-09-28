@@ -12,9 +12,23 @@ const ManualLog = () => {
   
   const fileInputRef = useRef(null);
 
-  const [weeksData, setWeeksData] = useState([
-    { week_number: '', monday_log: '', tuesday_log: '', wednesday_log: '', thursday_log: '', friday_log: '' }
-  ]);
+  const [weeksData, setWeeksData] = useState(() => {
+    const saved = localStorage.getItem('logai_manual_log_draft');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        // ignore
+      }
+    }
+    return [
+      { week_number: '', monday_log: '', tuesday_log: '', wednesday_log: '', thursday_log: '', friday_log: '' }
+    ];
+  });
+
+  React.useEffect(() => {
+    localStorage.setItem('logai_manual_log_draft', JSON.stringify(weeksData));
+  }, [weeksData]);
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isExtracting, setIsExtracting] = useState(false);
@@ -135,6 +149,7 @@ const ManualLog = () => {
       }
       
       success(`All ${weeksData.length} weeks saved successfully!`);
+      localStorage.removeItem('logai_manual_log_draft');
       navigate('/dashboard');
     } catch (err) {
       console.error('Failed to save manual log:', err);
