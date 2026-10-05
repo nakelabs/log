@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Users, Wallet, Copy, CheckCircle, ShareNetwork, CurrencyCircleDollar, Money } from '@phosphor-icons/react';
 import { getProfile, getReferralDetails, logout } from '../services/api';
 import Sidebar from '../components/shared/Sidebar';
 import SettingsModal from '../components/shared/SettingsModal';
+import WithdrawalModal from '../components/shared/WithdrawalModal';
 import { useToast } from '../components/shared/ToastContext';
 
 const Referrals = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { success, error } = useToast();
   
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isWithdrawModalOpen, setIsWithdrawModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
 
@@ -107,8 +110,14 @@ const Referrals = () => {
                   <div className="absolute -right-6 -top-6 w-32 h-32 bg-green-500/10 rounded-full blur-3xl group-hover:bg-green-500/20 transition-all"></div>
                   <Wallet size={32} weight="fill" className="text-green-400 mb-6 relative z-10" />
                   <h3 className="text-white/50 text-xs font-bold uppercase tracking-wider mb-2 relative z-10">Available Balance</h3>
-                  <div className="flex items-end gap-2 relative z-10">
+                  <div className="flex items-center justify-between relative z-10">
                     <span className="text-4xl font-black text-white tracking-tight">₦{referrals?.referral_wallet_balance?.toLocaleString() || '0'}</span>
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); setIsWithdrawModalOpen(true); }}
+                      className="bg-white hover:bg-gray-200 text-black text-xs font-bold py-2 px-4 rounded-xl transition-colors shadow-lg"
+                    >
+                      Withdraw
+                    </button>
                   </div>
                 </div>
                 <div className="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1.5 bg-black text-white text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-xl z-20">
@@ -190,8 +199,11 @@ const Referrals = () => {
                     <Users size={32} weight="fill" className="text-white" />
                   </div>
                   <h2 className="text-3xl font-black text-white tracking-tight mb-4">Invite your friends. Get paid.</h2>
-                  <p className="text-white/60 text-lg leading-relaxed mb-8 max-w-md">
+                  <p className="text-white/60 text-lg leading-relaxed mb-2 max-w-md">
                     Share Log AI with your classmates. Whenever someone signs up and purchases a premium plan using your link, you instantly get <span className="font-sans pr-0.5">₦</span>500 credited straight into your wallet.
+                  </p>
+                  <p className="text-white/40 text-xs mb-8 max-w-md italic">
+                    *Terms and conditions apply
                   </p>
                   
                   <div className="flex flex-col gap-6 mt-12 max-w-[450px]">
@@ -271,6 +283,16 @@ const Referrals = () => {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         profile={profile}
+      />
+
+      <WithdrawalModal 
+        isOpen={isWithdrawModalOpen}
+        onClose={() => setIsWithdrawModalOpen(false)}
+        balance={referrals?.referral_wallet_balance || 0}
+        qualifiedReferrals={referrals?.total_qualified_referrals || 0}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ['referrals_data'] });
+        }}
       />
     </div>
   );

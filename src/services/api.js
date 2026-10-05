@@ -682,3 +682,107 @@ export function getReferredUsers() {
 export function getReferralHistory() {
   return get('/api/referrals/history');
 }
+
+/**
+ * Retrieve list of Nigerian banks supported by Paystack for transfer payouts.
+ * @returns {Promise<Array<{
+ *   name: string,
+ *   code: string,
+ *   slug: string
+ * }>>}
+ */
+export function getBanks() {
+  return get('/api/referrals/banks');
+}
+
+/**
+ * Resolve and verify a bank account number against a bank code using Paystack.
+ * @param {string} account_number 
+ * @param {string} bank_code 
+ * @returns {Promise<{
+ *   account_number: string,
+ *   account_name: string,
+ *   bank_code: string
+ * }>}
+ */
+export function resolveAccount(account_number, bank_code) {
+  return get('/api/referrals/resolve-account', { params: { account_number, bank_code } });
+}
+
+/**
+ * Place a withdrawal request for the user's referral balance.
+ * @param {{
+ *   amount: number,
+ *   bank_code: string,
+ *   bank_name: string,
+ *   account_number: string,
+ *   account_name: string
+ * }} payload
+ * @returns {Promise<{
+ *   id: number,
+ *   user_id: number,
+ *   amount: number,
+ *   bank_code: string,
+ *   bank_name: string,
+ *   account_number: string,
+ *   account_name: string,
+ *   transfer_code: string,
+ *   status: string,
+ *   created_at: string,
+ *   updated_at: string
+ * }>}
+ */
+export function createWithdrawal(payload) {
+  return post('/api/referrals/withdraw', payload);
+}
+
+/**
+ * Finalize a pending Paystack withdrawal request by providing the OTP sent to the admin email.
+ * @param {{ transfer_code: string, otp: string }} payload 
+ * @returns {Promise<{ success: boolean, status: string, message: string }>}
+ */
+export function finalizeWithdrawal(payload) {
+  return post('/api/referrals/withdraw/finalize', payload);
+}
+
+/**
+ * Retrieve the latest active or pending withdrawal request for a user.
+ * Used by the admin frontend approval portal at /withdrawal-request/{user_id}.
+ * @param {number|string} user_id 
+ * @returns {Promise<{
+ *   id: number,
+ *   user_id: number,
+ *   amount: number,
+ *   bank_code: string,
+ *   bank_name: string,
+ *   account_number: string,
+ *   account_name: string,
+ *   transfer_code: string,
+ *   status: string,
+ *   created_at: string,
+ *   updated_at: string
+ * }>}
+ */
+export function getUserWithdrawalRequest(user_id) {
+  return get(`/api/referrals/withdraw/user/${user_id}`);
+}
+
+/**
+ * Retrieve all withdrawal requests placed by the currently authenticated user.
+ * @returns {Promise<Array<{
+ *   id: number,
+ *   user_id: number,
+ *   amount: number,
+ *   bank_code: string,
+ *   bank_name: string,
+ *   account_number: string,
+ *   account_name: string,
+ *   transfer_code: string,
+ *   status: string,
+ *   created_at: string,
+ *   updated_at: string
+ * }>>}
+ */
+export function getMyWithdrawalRequests() {
+  return get('/api/referrals/withdraw/my-requests');
+}
