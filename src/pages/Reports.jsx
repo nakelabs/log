@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, DownloadSimple, Trash, CaretDown, MagicWand, FileDoc, PresentationChart } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
@@ -8,10 +8,13 @@ import HelpModal from '../components/shared/HelpModal';
 import Sidebar from '../components/shared/Sidebar';
 import Skeleton from '../components/shared/Skeleton';
 import EmptyState from '../components/shared/EmptyState';
-import { getProfile, getReports, getGeneratedDocuments, getGeneratedSlides, logout, downloadReport } from '../services/api.js';
+import { useToast } from '../components/shared/ToastContext';
+import { getProfile, getReports, getGeneratedDocuments, getGeneratedSlides, logout, downloadReport, deleteReport } from '../services/api.js';
 
 const Reports = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { success: toastSuccess, error: toastError } = useToast();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -19,6 +22,8 @@ const Reports = () => {
   const [isLoggingOpen, setIsLoggingOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('logs'); // 'logs', 'documents', 'slides'
   const [downloadingId, setDownloadingId] = useState(null);
+  const [reportToDelete, setReportToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const location = useLocation();
 
   const { data: profile, isLoading: isProfileLoading } = useQuery({
@@ -62,6 +67,24 @@ const Reports = () => {
       alert('Failed to download report. Please try again.');
     } finally {
       setDownloadingId(null);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!reportToDelete) return;
+    try {
+      setIsDeleting(true);
+      await deleteReport(reportToDelete.week_number);
+      toastSuccess(`Week ${reportToDelete.week_number} report deleted successfully.`);
+      queryClient.invalidateQueries({ queryKey: ['reports'] });
+      queryClient.invalidateQueries({ queryKey: ['recent-reports'] });
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      setReportToDelete(null);
+    } catch (err) {
+      console.error('Delete report failed', err);
+      toastError(err?.detail || err?.message || 'Failed to delete report.');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -235,13 +258,30 @@ const Reports = () => {
                             <div className="text-xs text-white/50 font-medium">
                               {dateStr} &nbsp;•&nbsp; {timeStr}
                             </div>
-                            {report.image_url && (
-                              <div className="flex items-center gap-1 md:gap-2 shrink-0">
-                                 <button className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" title="View Image Attachment">
-                                   <FilePlus size={18} />
-                                 </button>
-                              </div>
-                            )}
+                            <div className="flex items-center gap-1 md:gap-2 shrink-0">
+                              {report.image_url && (
+                                <button 
+                                  className="p-2 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all" 
+                                  title="View Image Attachment"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    window.open(report.image_url, '_blank');
+                                  }}
+                                >
+                                  <FilePlus size={18} />
+                                </button>
+                              )}
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setReportToDelete(report);
+                                }}
+                                className="p-2 text-white/40 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all"
+                                title={`Delete Week ${report.week_number}`}
+                              >
+                                <Trash size={18} />
+                              </button>
+                            </div>
                           </div>
                           
                         </div>
@@ -362,6 +402,44 @@ const Reports = () => {
         isOpen={isHelpOpen}
         onClose={() => setIsHelpOpen(false)}
       />
+
+      {/* Delete Report Confirmation Modal */}
+      {reportToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in p-4">
+          <div className="bg-[#1C1C1E] border border-white/10 p-6 md:p-8 rounded-2xl max-w-sm w-full text-center shadow-2xl">
+            <div className="w-12 h-12 bg-red-500/10 text-red-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-500/20">
+              <Trash size={24} weight="bold" />
+            </div>
+            <h3 className="text-xl font-bold text-white mb-2">Delete Week {reportToDelete.week_number}?</h3>
+            <p className="text-sm text-white/70 mb-6 leading-relaxed">
+              Are you sure you want to delete Week {reportToDelete.week_number}? This will permanently remove this report and its associated chat history.
+            </p>
+            <div className="flex gap-3 justify-center">
+              <button
+                onClick={() => setReportToDelete(null)}
+                disabled={isDeleting}
+                className="flex-1 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmDelete}
+                disabled={isDeleting}
+                className="flex-1 px-4 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 disabled:opacity-50 text-white font-bold transition-colors flex items-center justify-center gap-2"
+              >
+                {isDeleting ? (
+                  <>
+                    <CircleNotch size={18} className="animate-spin" />
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  'Yes, Delete'
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

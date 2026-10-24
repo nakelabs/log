@@ -305,6 +305,15 @@ export function getReports() {
 }
 
 /**
+ * Delete a report and its associated ChatSession (and ChatMessages) for a specific week_number.
+ * @param {number|string} weekNumber
+ * @returns {Promise<any>}
+ */
+export function deleteReport(weekNumber) {
+  return request(`/api/reports/${weekNumber}`, { method: 'DELETE' });
+}
+
+/**
  * Get all generated documents for the authenticated user.
  * @returns {Promise<Array<any>>}
  */
