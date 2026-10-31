@@ -1,26 +1,25 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, Play, DownloadSimple, Sparkle, PaperPlaneRight, FileText, Briefcase, CheckCircle, X, Plus, CaretDown, Image as ImageIcon, Microphone, PencilSimple, Paperclip } from '@phosphor-icons/react';
+import { ArrowLeft, Sparkle, PaperPlaneRight, FileText, X, Microphone, PencilSimple, Paperclip } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { sendChatMessage, getChatHistory, getReports, getProfile } from '../services/api';
 import { useToast } from '../components/shared/ToastContext';
-import html2pdf from 'html2pdf.js';
 import ReactMarkdown from 'react-markdown';
 
 const MarkdownComponents = {
-  h1: ({ node, ...props }) => <h1 className="text-2xl font-bold mt-6 mb-4 text-white" {...props} />,
-  h2: ({ node, ...props }) => <h2 className="text-xl font-bold mt-5 mb-3 text-white" {...props} />,
-  h3: ({ node, ...props }) => <h3 className="text-lg font-bold mt-4 mb-2 text-white" {...props} />,
-  p: ({ node, ...props }) => <p className="mb-4 leading-relaxed" {...props} />,
-  ul: ({ node, ...props }) => <ul className="list-disc pl-5 mb-4 space-y-2" {...props} />,
-  ol: ({ node, ...props }) => <ol className="list-decimal pl-5 mb-4 space-y-2" {...props} />,
-  li: ({ node, ...props }) => <li className="leading-relaxed" {...props} />,
-  strong: ({ node, ...props }) => <strong className="font-bold text-gray-100" {...props} />,
-  code: ({ node, inline, ...props }) =>
+  h1: ({ ...props }) => <h1 className="text-2xl font-bold mt-6 mb-4 text-white" {...props} />,
+  h2: ({ ...props }) => <h2 className="text-xl font-bold mt-5 mb-3 text-white" {...props} />,
+  h3: ({ ...props }) => <h3 className="text-lg font-bold mt-4 mb-2 text-white" {...props} />,
+  p: ({ ...props }) => <p className="mb-4 leading-relaxed" {...props} />,
+  ul: ({ ...props }) => <ul className="list-disc pl-5 mb-4 space-y-2" {...props} />,
+  ol: ({ ...props }) => <ol className="list-decimal pl-5 mb-4 space-y-2" {...props} />,
+  li: ({ ...props }) => <li className="leading-relaxed" {...props} />,
+  strong: ({ ...props }) => <strong className="font-bold text-gray-100" {...props} />,
+  code: ({ inline = false, ...props }) =>
     inline
       ? <code className="bg-[#2A2A2C] px-1.5 py-0.5 rounded text-sm text-gray-200 font-mono" {...props} />
       : <pre className="bg-[#1A1A1E] p-4 rounded-xl mb-4 overflow-x-auto"><code className="text-sm text-gray-300 font-mono" {...props} /></pre>,
-  blockquote: ({ node, ...props }) => <blockquote className="border-l-4 border-gray-500 pl-4 py-1 italic text-gray-400 mb-4" {...props} />
+  blockquote: ({ ...props }) => <blockquote className="border-l-4 border-gray-500 pl-4 py-1 italic text-gray-400 mb-4" {...props} />
 };
 
 const Workspace = () => {
@@ -81,7 +80,7 @@ const Workspace = () => {
       const msg = workspaceMode === 'initial' ? roughNotes : chatMessage;
       
       const formData = new FormData();
-      formData.append('week_number', parseInt(selectedWeek) || 1);
+      formData.append('week_number', String(parseInt(selectedWeek, 10) || 1));
       formData.append('user_message', msg || "Please process this audio recording.");
       formData.append('audio_file', file);
       
@@ -90,7 +89,6 @@ const Workspace = () => {
 
       const response = await sendChatMessage(formData);
       setReportData(response);
-      setAiMessage(response.message || '');
       setChatHistory(prev => [...prev, { id: Date.now() + 1, sender: 'AI', content: JSON.stringify(response) }]);
       setShowRightPane(true);
       setIsCompiled(true);
@@ -212,9 +210,7 @@ const Workspace = () => {
   const [isCompiled, setIsCompiled] = useState(isExistingLog);
   const [isCompiling, setIsCompiling] = useState(false);
   const [chatMessage, setChatMessage] = useState('');
-  const [aiMessage, setAiMessage] = useState('');
   const [showRightPane, setShowRightPane] = useState(isExistingLog);
-  const [isChatExpanded, setIsChatExpanded] = useState(false);
   const [mobileTab, setMobileTab] = useState('editor');
   const [chatHistory, setChatHistory] = useState([]);
 
@@ -236,29 +232,17 @@ const Workspace = () => {
     if (week_id && week_id !== 'new') {
       const fetchHistory = async () => {
         try {
+          let foundData = null;
           const [data, allReports] = await Promise.all([
-            getChatHistory(week_id),
+            getChatHistory(parseInt(week_id, 10)),
             getReports()
           ]);
 
           if (data && data.messages && data.messages.length > 0) {
             setChatHistory(data.messages);
-
-            const lastAiMsg = data.messages.slice().reverse().find(m => {
-              const isUser = m.sender === 'USER' || m.sender === 'user';
-              return !isUser;
-            });
-            if (lastAiMsg) {
-              try {
-                const parsed = JSON.parse(lastAiMsg.content);
-                setAiMessage(parsed.message || '');
-              } catch (e) {
-                setAiMessage('');
-              }
-            }
           }
 
-          const currentReport = allReports.find(r => r.week_number === parseInt(week_id));
+          const currentReport = allReports.find(r => r.week_number === parseInt(week_id, 10));
           if (currentReport) {
             setReportData({
               is_log_data: true,
@@ -274,7 +258,6 @@ const Workspace = () => {
           } else if (data && data.messages && data.messages.length > 0) {
             // If they haven't explicitly saved a report yet, try to load it from the last AI chat message
             // Support both top-level fields (as per new API) and JSON parsed content (if it's stored in content)
-            let foundData = null;
             for (let i = data.messages.length - 1; i >= 0; i--) {
               const m = data.messages[i];
               const isUserMessage = m.sender === 'USER' || m.sender === 'user';
@@ -289,7 +272,7 @@ const Workspace = () => {
                     foundData = parsed;
                     break;
                   }
-                } catch (e) {
+                } catch {
                   // ignore parse error
                 }
               }
@@ -358,12 +341,11 @@ const Workspace = () => {
 
     try {
       const formData = new FormData();
-      formData.append('week_number', parseInt(selectedWeek) || 1);
+      formData.append('week_number', String(parseInt(selectedWeek, 10) || 1));
       formData.append('user_message', roughNotes);
 
       const response = await sendChatMessage(formData);
       setReportData(response);
-      setAiMessage(response.message || '');
       setChatHistory([
         { id: Date.now(), sender: 'USER', content: roughNotes },
         { id: Date.now() + 1, sender: 'AI', content: JSON.stringify(response) }
@@ -385,41 +367,6 @@ const Workspace = () => {
     }
   };
 
-  const handleRecompile = async () => {
-    if (!roughNotes.trim()) return;
-
-    if (listeningTarget) {
-      recognitionRef.current?.stop();
-      setListeningTarget(null);
-    }
-    baselineNotesRef.current = '';
-
-    setIsCompiling(true);
-    setMobileTab('preview');
-
-    try {
-      const formData = new FormData();
-      formData.append('week_number', parseInt(selectedWeek) || 1);
-      formData.append('user_message', roughNotes);
-
-      const response = await sendChatMessage(formData);
-      setReportData(response);
-      setAiMessage(response.message || '');
-      setIsCompiled(true);
-    } catch (err) {
-      console.error(err);
-      if (err.status === 402) {
-        toastError("Your subscription has expired. Please renew your plan to continue.");
-        navigate('/upgrade');
-      } else {
-        toastError(err.detail || 'Failed to regenerate logbook');
-        setIsCompiled(true);
-      }
-    } finally {
-      setIsCompiling(false);
-    }
-  };
-
   const handleToneChat = async () => {
     if (!chatMessage.trim()) return;
 
@@ -431,7 +378,6 @@ const Workspace = () => {
 
     const msg = chatMessage;
     setChatMessage('');
-    setIsChatExpanded(false);
     setIsCompiling(true);
 
     // Optimistically add user message to history
@@ -439,12 +385,11 @@ const Workspace = () => {
 
     try {
       const formData = new FormData();
-      formData.append('week_number', parseInt(selectedWeek) || 1);
+      formData.append('week_number', String(parseInt(selectedWeek, 10) || 1));
       formData.append('user_message', msg);
 
       const response = await sendChatMessage(formData);
       setReportData(response);
-      setAiMessage(response.message || '');
       setChatHistory(prev => [...prev, { id: Date.now() + 1, sender: 'AI', content: JSON.stringify(response) }]);
       setIsCompiled(true);
     } catch (err) {
@@ -459,21 +404,6 @@ const Workspace = () => {
     } finally {
       setIsCompiling(false);
     }
-  };
-
-  const handleDownloadPDF = () => {
-    const element = document.getElementById('print-container');
-    if (!element) return;
-
-    const opt = {
-      margin: 0.5,
-      filename: `SIWES_Week_${selectedWeek}_Logbook.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, logging: false },
-      jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
-    };
-
-    html2pdf().set(opt).from(element).save();
   };
 
   // --- PHASE 1: INITIAL PROMPT SCREEN (Gemini Style) ---
@@ -627,24 +557,30 @@ const Workspace = () => {
       <div className={`flex-1 flex-col md:h-full min-h-0 z-10 shrink-0 relative transition-all duration-500 ease-in-out ${mobileTab === 'editor' ? 'flex' : 'hidden md:flex'} ${showRightPane ? 'md:flex-none w-full md:w-[450px] lg:w-[500px] bg-[#2C2C2E] border-r border-white/5 shadow-xl' : 'w-full bg-[#131314]'}`}>
 
         {/* Header */}
-        <div className={`p-6 border-b border-white/5 flex items-center justify-between shrink-0 transition-colors ${showRightPane ? 'bg-[#2C2C2E]' : 'bg-[#131314] w-full'}`}>
-          <div className="flex items-center gap-4">
-            <Link to="/dashboard" className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors text-gray-300">
-              <ArrowLeft weight="bold" size={18} />
+        <div className={`px-4 py-3 sm:p-6 border-b border-white/5 flex items-center justify-between gap-2 shrink-0 transition-colors ${showRightPane ? 'bg-[#2C2C2E]' : 'bg-[#131314] w-full'}`}>
+          <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+            <Link to="/dashboard" className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors text-gray-300">
+              <ArrowLeft weight="bold" size={16} className="sm:hidden" />
+              <ArrowLeft weight="bold" size={18} className="hidden sm:block" />
             </Link>
-            <div className="flex items-center gap-3">
-              <h1 className="text-lg font-black text-white tracking-tight">Week {selectedWeek}</h1>
-              <span className="w-1.5 h-1.5 rounded-full bg-white/20"></span>
-              <p className="text-xs font-bold text-white/50 uppercase tracking-widest mt-0.5">Rough Notes</p>
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <h1 className="text-base sm:text-lg font-black text-white tracking-tight whitespace-nowrap shrink-0">Week {selectedWeek}</h1>
+              <span className="w-1.5 h-1.5 rounded-full bg-white/20 shrink-0"></span>
+              <p className="text-[11px] sm:text-xs font-bold text-white/50 uppercase tracking-wider sm:tracking-widest whitespace-nowrap truncate max-w-[110px] sm:max-w-none">
+                {reportData?.is_log_data ? 'AI Assistant' : 'Rough Notes'}
+              </p>
             </div>
           </div>
           {!showRightPane && (
             <button
-              onClick={() => setShowRightPane(true)}
-              className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white text-sm font-bold flex items-center gap-2 transition-colors shadow-sm"
+              onClick={() => {
+                setShowRightPane(true);
+                setMobileTab('preview');
+              }}
+              className="shrink-0 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 transition-colors shadow-sm whitespace-nowrap"
             >
-              <FileText weight="bold" size={16} />
-              View Logbook
+              <FileText weight="bold" size={15} />
+              <span>View Logbook</span>
             </button>
           )}
         </div>
@@ -663,7 +599,7 @@ const Workspace = () => {
                   try {
                     const parsed = JSON.parse(msg.content);
                     displayContent = parsed.message || 'Logbook updated.';
-                  } catch (e) { }
+                  } catch { }
                 }
 
                 return (
@@ -687,23 +623,37 @@ const Workspace = () => {
               <div ref={messagesEndRef} />
             </div>
           ) : (
-            <div className={`flex-1 flex flex-col relative group ${!showRightPane ? 'max-w-3xl mx-auto w-full' : ''}`}>
-              <textarea
-                value={roughNotes}
-                onChange={(e) => setRoughNotes(e.target.value)}
-                placeholder="Dump all your rough notes here..."
-                className="w-full flex-1 bg-[#2C2C2E] border border-white/10 group-hover:border-white/20 text-gray-200 text-base rounded-3xl p-6 pb-20 focus:outline-none focus:ring-2 focus:ring-white/20 transition-all resize-none placeholder:text-white/60 leading-relaxed"
-              />
-              <div className="absolute bottom-6 right-6">
+            <div className={`flex-1 flex flex-col items-center justify-center text-center p-6 my-auto ${!showRightPane ? 'max-w-3xl mx-auto w-full' : ''}`}>
+              <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-4 text-orange-400 shadow-inner">
+                <Sparkle size={26} weight="fill" />
+              </div>
+              <h2 className="text-lg font-bold text-white mb-2">Week {selectedWeek} Logbook</h2>
+              <p className="text-sm text-gray-400 max-w-sm mb-6 leading-relaxed">
+                {reportData?.is_log_data
+                  ? "Your logbook entries are loaded. Use Log AI below to modify entries, adjust tone, or ask questions."
+                  : "Use Log AI below to ask questions or describe what you did this week."}
+              </p>
+              <div className="flex flex-wrap justify-center gap-2 max-w-md">
                 <button
-                  onClick={() => toggleListening('roughNotes')}
-                  className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${listeningTarget === 'roughNotes'
-                      ? 'bg-red-500 text-white animate-pulse shadow-[0_0_15px_rgba(239,68,68,0.5)]'
-                      : 'bg-white/10 text-white/60 hover:bg-white/20 hover:text-white'
-                    }`}
-                  title={listeningTarget === 'roughNotes' ? "Stop recording" : "Start voice recording"}
+                  type="button"
+                  onClick={() => setChatMessage("Make my logbook entries sound more technical and professional.")}
+                  className="text-xs bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 rounded-full px-3.5 py-2 transition-all hover:border-white/20 text-left cursor-pointer"
                 >
-                  <Microphone weight={listeningTarget === 'roughNotes' ? "fill" : "bold"} size={22} />
+                  💡 Make tone more technical
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChatMessage("Generate a technical drawing concept for this week.")}
+                  className="text-xs bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 rounded-full px-3.5 py-2 transition-all hover:border-white/20 text-left cursor-pointer"
+                >
+                  🎨 Generate a drawing concept
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChatMessage("Add more detail to my daily activities.")}
+                  className="text-xs bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 rounded-full px-3.5 py-2 transition-all hover:border-white/20 text-left cursor-pointer"
+                >
+                  📝 Expand daily activities
                 </button>
               </div>
             </div>

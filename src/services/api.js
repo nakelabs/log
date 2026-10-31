@@ -339,7 +339,7 @@ export function getRecentReports() {
 
 /**
  * Send a chat message to compile / refine a weekly report.
- * @param {{ week_number: number, user_message: string }} payload
+ * @param {{ week_number: number, user_message: string } | FormData} payload
  * @returns {Promise<{
  *   is_log_data: boolean,
  *   should_save: boolean,
@@ -406,6 +406,15 @@ export function getVerifiedGuides() {
  */
 export function saveManualLog(payload) {
   return post('/api/reports/logs', payload);
+}
+
+/**
+ * Transform a single day's log text using AI ('polish', 'elaborate', or 'formalize').
+ * @param {{ text: string, action: 'polish' | 'elaborate' | 'formalize' }} payload
+ * @returns {Promise<{ original_text: string, transformed_text: string, action: string }>}
+ */
+export function transformDayLog(payload) {
+  return post('/api/reports/transform-log', payload);
 }
 
 /**

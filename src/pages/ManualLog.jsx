@@ -1,8 +1,8 @@
-import React, { useState, useRef } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, FloppyDisk, CircleNotch, Info, UploadSimple, CaretLeft, CaretRight } from '@phosphor-icons/react';
+import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { ArrowLeft, FloppyDisk, CircleNotch, Info, UploadSimple, CaretLeft, CaretRight, Microphone, Sparkle, MagicWand, ArrowUUpLeft, CheckCircle } from '@phosphor-icons/react';
 import { useToast } from '../components/shared/ToastContext';
-import { saveManualLog, extractLogsFromImages } from '../services/api';
+import { saveManualLog, extractLogsFromImages, transformDayLog } from '../services/api';
 
 const ManualLog = () => {
   const navigate = useNavigate();
@@ -17,7 +17,7 @@ const ManualLog = () => {
     if (saved) {
       try {
         return JSON.parse(saved);
-      } catch (e) {
+      } catch {
         // ignore
       }
     }
@@ -26,12 +26,163 @@ const ManualLog = () => {
     ];
   });
 
-  React.useEffect(() => {
+  useEffect(() => {
     localStorage.setItem('logai_manual_log_draft', JSON.stringify(weeksData));
   }, [weeksData]);
+
   const [currentWeekIndex, setCurrentWeekIndex] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isExtracting, setIsExtracting] = useState(false);
+
+  // Voice Dictation State
+  const [listeningDay, setListeningDay] = useState(null); // 'monday_log' | 'tuesday_log' | etc.
+  const recognitionRef = useRef(null);
+  const baselineTextRef = useRef('');
+  const currentWeekIndexRef = useRef(currentWeekIndex);
+
+  // AI Transformation State ('monday_log-polish', etc.)
+  const [transformingDayAction, setTransformingDayAction] = useState(null);
+  const [undoHistory, setUndoHistory] = useState({});
+
+  useEffect(() => {
+    currentWeekIndexRef.current = currentWeekIndex;
+  }, [currentWeekIndex]);
+
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.stop();
+    };
+  }, []);
+
+  const handleTransform = async (dayId, action) => {
+    const currentText = weeksData[currentWeekIndexRef.current]?.[dayId]?.trim();
+    if (!currentText) {
+      toastError(`Please enter or dictate some text for ${dayId.replace('_log', '')} first.`);
+      return;
+    }
+
+    if (listeningDay === dayId) {
+      recognitionRef.current?.stop();
+      setListeningDay(null);
+    }
+
+    const stateKey = `${dayId}-${action}`;
+    setTransformingDayAction(stateKey);
+
+    try {
+      const response = await transformDayLog({
+        text: currentText,
+        action: action
+      });
+
+      if (response && response.transformed_text) {
+        // Save previous text for undo
+        const historyKey = `${currentWeekIndexRef.current}-${dayId}`;
+        setUndoHistory(prev => ({
+          ...prev,
+          [historyKey]: currentText
+        }));
+
+        handleLogChange(dayId, response.transformed_text);
+        const actionLabels = {
+          polish: 'Polished',
+          elaborate: 'Elaborated',
+          formalize: 'Formalized'
+        };
+        success(`${actionLabels[action] || 'Transformed'} successfully!`);
+      }
+    } catch (err) {
+      console.error('Failed to transform log:', err);
+      toastError(err.detail || err.message || `Failed to ${action} log entry. Please try again.`);
+    } finally {
+      setTransformingDayAction(null);
+    }
+  };
+
+  const handleUndo = (dayId) => {
+    const historyKey = `${currentWeekIndexRef.current}-${dayId}`;
+    const previous = undoHistory[historyKey];
+    if (previous) {
+      handleLogChange(dayId, previous);
+      setUndoHistory(prev => {
+        const next = { ...prev };
+        delete next[historyKey];
+        return next;
+      });
+      success('Reverted back to previous text.');
+    }
+  };
+
+  const toggleListening = (dayId) => {
+    if (listeningDay === dayId) {
+      recognitionRef.current?.stop();
+      setListeningDay(null);
+      return;
+    }
+
+    if (listeningDay) {
+      recognitionRef.current?.stop();
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toastError("Speech recognition is not supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+
+    if (!recognitionRef.current) {
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = true;
+      recognitionRef.current.interimResults = true;
+    }
+
+    const currentText = weeksData[currentWeekIndexRef.current]?.[dayId] || '';
+    baselineTextRef.current = currentText + (currentText && !currentText.endsWith(' ') && !currentText.endsWith('\n') ? ' ' : '');
+
+    recognitionRef.current.onresult = (event) => {
+      let finalTranscript = '';
+      let interimTranscript = '';
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript;
+        } else {
+          interimTranscript += event.results[i][0].transcript;
+        }
+      }
+
+      if (finalTranscript) {
+        baselineTextRef.current += finalTranscript;
+      }
+
+      const activeWeek = currentWeekIndexRef.current;
+      const updatedText = baselineTextRef.current + interimTranscript;
+      setWeeksData((prev) => {
+        const newData = [...prev];
+        if (newData[activeWeek]) {
+          newData[activeWeek] = { ...newData[activeWeek], [dayId]: updatedText };
+        }
+        return newData;
+      });
+    };
+
+    recognitionRef.current.onerror = (event) => {
+      console.error("Speech recognition error", event.error);
+      if (event.error !== 'no-speech') {
+        setListeningDay(null);
+      }
+    };
+
+    recognitionRef.current.onend = () => {
+      setListeningDay(null);
+    };
+
+    try {
+      recognitionRef.current.start();
+      setListeningDay(dayId);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const handleLogChange = (day, value) => {
     setWeeksData((prev) => {
@@ -50,6 +201,10 @@ const ManualLog = () => {
   };
 
   const nextWeek = () => {
+    if (listeningDay) {
+      recognitionRef.current?.stop();
+      setListeningDay(null);
+    }
     if (currentWeekIndex === weeksData.length - 1) {
       // Add a new empty week
       const currentWeekNum = parseInt(weeksData[weeksData.length - 1].week_number, 10);
@@ -63,6 +218,10 @@ const ManualLog = () => {
   };
 
   const prevWeek = () => {
+    if (listeningDay) {
+      recognitionRef.current?.stop();
+      setListeningDay(null);
+    }
     if (currentWeekIndex > 0) {
       setCurrentWeekIndex(prev => prev - 1);
     }
@@ -256,17 +415,126 @@ const ManualLog = () => {
               { id: 'wednesday_log', label: 'Wednesday' },
               { id: 'thursday_log', label: 'Thursday' },
               { id: 'friday_log', label: 'Friday' },
-            ].map(day => (
-              <div key={day.id}>
-                <label className="block text-sm font-bold text-white mb-2">{day.label}</label>
-                <textarea 
-                  value={weeksData[currentWeekIndex][day.id]}
-                  onChange={(e) => handleLogChange(day.id, e.target.value)}
-                  className="w-full bg-[#1C1C1E] border border-white/10 rounded-xl px-5 py-4 text-white text-sm focus:outline-none focus:border-[#5D5FEF] transition-colors resize-none min-h-[100px]"
-                  placeholder={`What did you do on ${day.label}?`}
-                />
-              </div>
-            ))}
+            ].map(day => {
+              const currentText = weeksData[currentWeekIndex]?.[day.id] || '';
+              const hasText = !!currentText.trim();
+              const historyKey = `${currentWeekIndex}-${day.id}`;
+              const canUndo = !!undoHistory[historyKey];
+              const isTransformingThis = transformingDayAction?.startsWith(`${day.id}-`);
+
+              return (
+                <div key={day.id} className="bg-[#242426]/70 border border-white/5 rounded-2xl p-5 md:p-6 transition-all hover:border-white/10">
+                  <div className="flex items-center justify-between mb-3">
+                    <label className="text-sm font-bold text-white flex items-center gap-2">
+                      {day.label}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => toggleListening(day.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                        listeningDay === day.id
+                          ? 'bg-red-500 text-white animate-pulse shadow-[0_0_12px_rgba(239,68,68,0.5)]'
+                          : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10'
+                      }`}
+                      title={listeningDay === day.id ? `Stop dictating for ${day.label}` : `Dictate ${day.label}'s log`}
+                    >
+                      <Microphone weight={listeningDay === day.id ? "fill" : "bold"} size={15} />
+                      <span>{listeningDay === day.id ? 'Listening...' : 'Voice Dictate'}</span>
+                    </button>
+                  </div>
+
+                  <div className="relative">
+                    <textarea 
+                      value={currentText}
+                      onChange={(e) => handleLogChange(day.id, e.target.value)}
+                      className={`w-full bg-[#1C1C1E] border rounded-xl px-5 py-4 text-white text-sm focus:outline-none transition-all resize-none min-h-[110px] leading-relaxed placeholder:text-white/30 ${
+                        listeningDay === day.id 
+                          ? 'border-red-500/50 ring-2 ring-red-500/20' 
+                          : 'border-white/10 focus:border-[#5D5FEF]'
+                      }`}
+                      placeholder={`What did you do on ${day.label}? (Type or dictate rough notes...)`}
+                    />
+                    {listeningDay === day.id && (
+                      <div className="absolute bottom-3 right-3 flex items-center gap-2 bg-red-500/20 text-red-400 border border-red-500/30 px-2.5 py-1 rounded-lg text-[11px] font-semibold pointer-events-none">
+                        <span className="w-1.5 h-1.5 bg-red-400 rounded-full animate-ping"></span>
+                        Recording voice...
+                      </div>
+                    )}
+                  </div>
+
+                  {/* AI Transformation Options */}
+                  <div className="mt-3.5 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-xs text-white/50">
+                      <Sparkle size={14} weight="fill" className="text-orange-400" />
+                      <span className="font-semibold text-white/70 text-[11px] uppercase tracking-wider">AI Enhance:</span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {/* Polish */}
+                      <button
+                        type="button"
+                        onClick={() => handleTransform(day.id, 'polish')}
+                        disabled={isTransformingThis || !hasText}
+                        className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-white/90 hover:text-white border border-white/10 hover:border-white/20 disabled:opacity-35 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                        title="Polish grammar, phrasing, and clean up typos"
+                      >
+                        {transformingDayAction === `${day.id}-polish` ? (
+                          <CircleNotch size={14} className="animate-spin text-orange-400" />
+                        ) : (
+                          <Sparkle size={14} weight="fill" className="text-orange-400" />
+                        )}
+                        <span>Polish</span>
+                      </button>
+
+                      {/* Elaborate */}
+                      <button
+                        type="button"
+                        onClick={() => handleTransform(day.id, 'elaborate')}
+                        disabled={isTransformingThis || !hasText}
+                        className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-white/90 hover:text-white border border-white/10 hover:border-white/20 disabled:opacity-35 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                        title="Elaborate with deeper technical explanations and activities"
+                      >
+                        {transformingDayAction === `${day.id}-elaborate` ? (
+                          <CircleNotch size={14} className="animate-spin text-blue-400" />
+                        ) : (
+                          <MagicWand size={14} weight="fill" className="text-blue-400" />
+                        )}
+                        <span>Elaborate</span>
+                      </button>
+
+                      {/* Formalize */}
+                      <button
+                        type="button"
+                        onClick={() => handleTransform(day.id, 'formalize')}
+                        disabled={isTransformingThis || !hasText}
+                        className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-white/90 hover:text-white border border-white/10 hover:border-white/20 disabled:opacity-35 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                        title="Formalize into standard academic / ITF report tone"
+                      >
+                        {transformingDayAction === `${day.id}-formalize` ? (
+                          <CircleNotch size={14} className="animate-spin text-purple-400" />
+                        ) : (
+                          <CheckCircle size={14} weight="fill" className="text-purple-400" />
+                        )}
+                        <span>Formalize</span>
+                      </button>
+
+                      {/* Undo / Revert */}
+                      {canUndo && (
+                        <button
+                          type="button"
+                          onClick={() => handleUndo(day.id)}
+                          className="px-2.5 py-1.5 rounded-xl text-xs font-medium text-white/60 hover:text-white bg-white/5 hover:bg-white/10 transition-colors flex items-center gap-1 cursor-pointer border border-white/10"
+                          title="Undo transformation and revert to previous text"
+                        >
+                          <ArrowUUpLeft size={13} weight="bold" />
+                          <span>Undo</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           <div className="mt-10 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">

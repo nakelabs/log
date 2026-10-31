@@ -9,6 +9,7 @@ import CompleteProfileBanner from '../components/shared/CompleteProfileBanner';
 import Sidebar from '../components/shared/Sidebar';
 import Skeleton from '../components/shared/Skeleton';
 import EmptyState from '../components/shared/EmptyState';
+import SupportChat from '../components/shared/SupportChat';
 import { useToast } from '../components/shared/ToastContext';
 import { getProfile, getRecentReports, logout, verifyPayment, deleteReport } from '../services/api.js';
 
@@ -452,6 +453,8 @@ const Dashboard = () => {
           </div>
         </div>
       )}
+      {/* Floating Simulated AI Support Chat */}
+      <SupportChat />
     </div>
   );
 };
