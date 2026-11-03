@@ -15,7 +15,7 @@ const MarkdownComponents = {
   ol: ({ ...props }) => <ol className="list-decimal pl-5 mb-4 space-y-2" {...props} />,
   li: ({ ...props }) => <li className="leading-relaxed" {...props} />,
   strong: ({ ...props }) => <strong className="font-bold text-gray-100" {...props} />,
-  code: ({ inline = false, ...props }) =>
+  code: ({ inline, ...props }) =>
     inline
       ? <code className="bg-[#2A2A2C] px-1.5 py-0.5 rounded text-sm text-gray-200 font-mono" {...props} />
       : <pre className="bg-[#1A1A1E] p-4 rounded-xl mb-4 overflow-x-auto"><code className="text-sm text-gray-300 font-mono" {...props} /></pre>,
@@ -72,18 +72,18 @@ const Workspace = () => {
     setWorkspaceMode('split');
     setIsCompiling(true);
     setMobileTab('preview');
-    
+
     // Optimistically add user message to indicate audio upload
     setChatHistory(prev => [...prev, { id: Date.now(), sender: 'USER', content: `[Uploaded Audio File: ${file.name}]` }]);
 
     try {
       const msg = workspaceMode === 'initial' ? roughNotes : chatMessage;
-      
+
       const formData = new FormData();
       formData.append('week_number', String(parseInt(selectedWeek, 10) || 1));
       formData.append('user_message', msg || "Please process this audio recording.");
       formData.append('audio_file', file);
-      
+
       if (workspaceMode === 'initial' && roughNotes) setRoughNotes('');
       if (workspaceMode !== 'initial' && chatMessage) setChatMessage('');
 
@@ -120,7 +120,7 @@ const Workspace = () => {
     if (hour < 12) setGreeting('Good morning');
     else if (hour < 18) setGreeting('Good afternoon');
     else setGreeting('Good evening');
-    
+
     setHeadingIndex(Math.floor(Math.random() * 5));
   }, []);
 
@@ -234,7 +234,7 @@ const Workspace = () => {
         try {
           let foundData = null;
           const [data, allReports] = await Promise.all([
-            getChatHistory(parseInt(week_id, 10)),
+            getChatHistory(week_id),
             getReports()
           ]);
 
@@ -486,8 +486,8 @@ const Workspace = () => {
                 <button
                   onClick={() => toggleListening('roughNotes')}
                   className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${listeningTarget === 'roughNotes'
-                      ? 'bg-red-500 text-white animate-pulse shadow-[0_0_15px_rgba(239,68,68,0.5)]'
-                      : 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'
+                    ? 'bg-red-500 text-white animate-pulse shadow-[0_0_15px_rgba(239,68,68,0.5)]'
+                    : 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'
                     }`}
                   title={listeningTarget === 'roughNotes' ? "Stop recording" : "Start voice recording"}
                 >
@@ -498,7 +498,7 @@ const Workspace = () => {
                   className="group relative w-9 h-9 rounded-full flex items-center justify-center transition-all bg-white/5 text-white/60 hover:bg-white/10 hover:text-white"
                 >
                   <Paperclip weight="bold" size={18} />
-                  
+
                   {/* Custom Tooltip */}
                   <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-56 p-3 bg-[#1C1C1E] border border-white/10 shadow-2xl rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 text-left">
                     <p className="text-white text-[13px] font-bold mb-1">Upload Audio</p>
@@ -511,8 +511,8 @@ const Workspace = () => {
                   onClick={handleInitialCompile}
                   disabled={!roughNotes.trim()}
                   className={`w-8 h-8 rounded-full flex items-center justify-center transition-all shrink-0 ${roughNotes.trim()
-                      ? 'bg-white text-black hover:bg-gray-200 shadow-[0_0_12px_rgba(255,255,255,0.25)]'
-                      : 'bg-white/5 text-white/60 cursor-not-allowed'
+                    ? 'bg-white text-black hover:bg-gray-200 shadow-[0_0_12px_rgba(255,255,255,0.25)]'
+                    : 'bg-white/5 text-white/60 cursor-not-allowed'
                     }`}
                 >
                   <PaperPlaneRight weight="bold" size={14} className={roughNotes.trim() ? "ml-0.5" : ""} />
@@ -689,7 +689,7 @@ const Workspace = () => {
                   className="group relative w-10 h-10 rounded-full flex items-center justify-center transition-all text-gray-400 hover:text-white"
                 >
                   <Paperclip weight="bold" size={20} />
-                  
+
                   {/* Custom Tooltip */}
                   <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-56 p-3 bg-[#1C1C1E] border border-white/10 shadow-2xl rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 text-left">
                     <p className="text-white text-[13px] font-bold mb-1">Upload Audio</p>
@@ -699,8 +699,8 @@ const Workspace = () => {
                 <button
                   onClick={() => toggleListening('chat')}
                   className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${listeningTarget === 'chat'
-                      ? 'text-red-500 animate-pulse'
-                      : 'text-gray-400 hover:text-white'
+                    ? 'text-red-500 animate-pulse'
+                    : 'text-gray-400 hover:text-white'
                     }`}
                   title={listeningTarget === 'chat' ? "Stop recording" : "Start voice recording"}
                 >
@@ -766,15 +766,15 @@ const Workspace = () => {
 
           {isCompiling && isCompiled && (
             <div className="absolute top-8 lg:top-8 bottom-8 left-1/2 -translate-x-1/2 w-[calc(100%-4rem)] lg:w-[calc(100%-6rem)] max-w-[900px] z-20 bg-white/50 backdrop-blur-[1px] rounded-2xl flex items-center justify-center animate-pulse shadow-inner">
-               <div className="w-12 h-12 bg-white rounded-full shadow-2xl flex items-center justify-center">
-                 <div className="w-6 h-6 border-4 border-[#5D5FEF]/30 border-t-[#5D5FEF] rounded-full animate-spin"></div>
-               </div>
+              <div className="w-12 h-12 bg-white rounded-full shadow-2xl flex items-center justify-center">
+                <div className="w-6 h-6 border-4 border-[#5D5FEF]/30 border-t-[#5D5FEF] rounded-full animate-spin"></div>
+              </div>
             </div>
           )}
 
           {reportData?.is_log_data ? (
-            <div 
-              id="print-container" 
+            <div
+              id="print-container"
               onScroll={(e) => setIsScrolled(e.target.scrollTop > 20)}
               className={`w-full max-w-[900px] h-full bg-white rounded-2xl shadow-sm border border-gray-200 overflow-y-auto transition-all duration-700 ease-in-out relative flex flex-col ${isCompiled ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-12 scale-95'}`}
             >

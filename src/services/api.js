@@ -448,8 +448,9 @@ export async function extractLogsFromImages(formData) {
 
 /**
  * Generate a full SIWES Technical Report Word Document.
+ * Note: The document is forwarded directly to the user's email by the server.
  * @param {FormData} formData - Contains report_guide (file or string), internship_period, academic_supervisor, industry_supervisor
- * @returns {Promise<boolean>} Resolves when download is triggered
+ * @returns {Promise<any>}
  */
 export async function generateDocument(formData) {
   const token = tokenStorage.get();
@@ -474,29 +475,11 @@ export async function generateDocument(formData) {
     throw new ApiError(response.status, detail);
   }
 
-  const blob = await response.blob();
-  
-  // Try to get filename from Content-Disposition header
-  let filename = 'SIWES_Technical_Report.docx';
-  const contentDisposition = response.headers.get('content-disposition');
-  if (contentDisposition && contentDisposition.includes('attachment')) {
-    const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
-    const matches = filenameRegex.exec(contentDisposition);
-    if (matches != null && matches[1]) { 
-      filename = matches[1].replace(/['"]/g, '');
-    }
+  const contentType = response.headers.get('content-type');
+  if (contentType && contentType.includes('application/json')) {
+    return await response.json();
   }
 
-  // Programmatically trigger download
-  const downloadUrl = window.URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = downloadUrl;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.URL.revokeObjectURL(downloadUrl);
-  
   return true;
 }
 

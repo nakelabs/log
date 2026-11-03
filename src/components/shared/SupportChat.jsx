@@ -116,7 +116,7 @@ const FAQ_DATABASE = [
     id: 'technical_report',
     title: 'Final Technical Report',
     keywords: ['report', '5-chapter', 'technical report', 'final report', 'docx', 'word', 'chapter 1', 'chapter 5', 'download report'],
-    answer: "Purchase the **Technical Report add-on (₦8,000)** toward the end of your SIWES. It compiles all your weekly entries and industrial experience into a formatted 5-chapter academic report formatted in Microsoft Word (.docx) ready for binding.",
+    answer: "Purchase the **Technical Report add-on (₦8,000)** toward the end of your SIWES. It compiles all your weekly entries and industrial experience into a formatted 5-chapter academic report in Microsoft Word (.docx) format delivered directly to your registered email address ready for binding.",
     suggestions: ['How much does it cost?', 'AUST discount', 'Defense slides']
   },
   {

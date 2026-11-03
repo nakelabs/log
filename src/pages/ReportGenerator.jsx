@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, UploadSimple, FileDoc, PresentationChart, CaretDown, MagicWand, WarningCircle, PaperPlaneRight, Info } from '@phosphor-icons/react';
+import { House, FilePlus, Gear, SignOut, Bell, FileText, List, X, CircleNotch, UploadSimple, FileDoc, PresentationChart, CaretDown, MagicWand, WarningCircle, PaperPlaneRight, Info, EnvelopeSimple } from '@phosphor-icons/react';
 import ProfileDropdown from '../components/shared/ProfileDropdown';
 import SettingsModal from '../components/shared/SettingsModal';
 import HelpModal from '../components/shared/HelpModal';
@@ -21,6 +21,7 @@ const ReportGenerator = () => {
   const location = useLocation();
 
   const [missingWeeksError, setMissingWeeksError] = useState(null);
+  const [emailSentSuccess, setEmailSentSuccess] = useState(false);
 
   // Form state
   const [internshipPeriod, setInternshipPeriod] = useState('');
@@ -115,7 +116,8 @@ const ReportGenerator = () => {
 
       await generateDocument(formData);
       
-      success('Document generated successfully! Check your downloads.');
+      setEmailSentSuccess(true);
+      success('Please check your email shortly. Your technical report has been forwarded to your email.');
       
     } catch (err) {
       console.error('Generation failed:', err);
@@ -374,6 +376,13 @@ const ReportGenerator = () => {
                     </div>
                   </div>
 
+                  <div className="flex items-center gap-3 p-3.5 bg-blue-500/10 border border-blue-500/20 rounded-2xl mb-6 text-xs text-blue-200">
+                    <EnvelopeSimple size={20} weight="fill" className="text-blue-400 shrink-0" />
+                    <span>
+                      Your completed report will be forwarded directly to your email address {profile?.email ? <strong className="text-white">({profile.email})</strong> : ''}. It is no longer downloaded directly from the site.
+                    </span>
+                  </div>
+
                   <div className="flex gap-4">
                     <button 
                       type="button" 
@@ -447,6 +456,46 @@ const ReportGenerator = () => {
             >
               Go to Manual Log Page
             </button>
+          </div>
+        </div>
+      )}
+      {/* Email Sent Success Modal */}
+      {emailSentSuccess && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-[#2C2C2E] border border-white/10 p-8 rounded-[2rem] max-w-md w-full shadow-2xl relative text-center">
+            <button 
+              onClick={() => setEmailSentSuccess(false)}
+              className="absolute top-6 right-6 text-white/40 hover:text-white transition-colors"
+            >
+              <X weight="bold" size={24} />
+            </button>
+            
+            <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-6 border border-emerald-500/20">
+              <EnvelopeSimple weight="fill" size={32} className="text-emerald-400" />
+            </div>
+            
+            <h2 className="text-2xl font-black text-white mb-2">Check Your Email</h2>
+            <p className="text-white/90 font-medium text-sm mb-3">
+              Please check your email shortly!
+            </p>
+            <p className="text-white/60 text-xs leading-relaxed mb-8">
+              Your final technical report document has been generated and forwarded directly to {profile?.email ? <span className="text-white font-semibold">{profile.email}</span> : 'your registered email'}. It is no longer downloaded from the site.
+            </p>
+            
+            <div className="flex gap-3">
+              <button
+                onClick={() => setEmailSentSuccess(false)}
+                className="flex-1 py-3.5 bg-white/10 hover:bg-white/20 text-white font-black text-xs tracking-widest uppercase rounded-2xl transition-colors"
+              >
+                Close
+              </button>
+              <button
+                onClick={() => navigate('/dashboard')}
+                className="flex-1 py-3.5 bg-white text-black font-black text-xs tracking-widest uppercase rounded-2xl hover:bg-gray-200 transition-colors shadow-xl"
+              >
+                Go to Dashboard
+              </button>
+            </div>
           </div>
         </div>
       )}
